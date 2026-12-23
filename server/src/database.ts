@@ -9,7 +9,6 @@ import {
   ChecksumAlgorithm,
   MemoryType,
   Permission,
-  SharedLinkType,
   SourceType,
   UserAvatarColor,
   UserStatus,
@@ -18,7 +17,6 @@ import { DB } from 'src/schema/index.js';
 import { AlbumTable } from 'src/schema/tables/album.table.js';
 import { AssetExifTable } from 'src/schema/tables/asset-exif.table.js';
 import { AssetTable } from 'src/schema/tables/asset.table.js';
-import { PluginTable } from 'src/schema/tables/plugin.table.js';
 import type { UserMetadataItem } from 'src/types.js';
 
 export class TransactionHandle {
@@ -62,36 +60,9 @@ export type AssetFile = {
   isEdited: boolean;
 };
 
-export type Library = {
-  id: string;
-  ownerId: string;
-  createdAt: Date;
-  updatedAt: Date;
-  updateId: string;
-  name: string;
-  importPaths: string[];
-  exclusionPatterns: string[];
-  deletedAt: Date | null;
-  refreshedAt: Date | null;
-  assets?: MapAsset[];
-};
-
 export type AuthApiKey = {
   id: string;
   permissions: Permission[];
-};
-
-export type Activity = {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  albumId: string;
-  userId: string;
-  user: ShallowDehydrateObject<User>;
-  assetId: string | null;
-  comment: string | null;
-  isLiked: boolean;
-  updateId: string;
 };
 
 export type ApiKey = {
@@ -101,17 +72,6 @@ export type ApiKey = {
   createdAt: Date;
   updatedAt: Date;
   permissions: Permission[];
-};
-
-export type Passkey = {
-  id: string;
-  name: string | null;
-  userId: string;
-  credentialId: string;
-  transports: string[];
-  createdAt: Date;
-  updatedAt: Date;
-  usedAt: Date | null;
 };
 
 export type Tag = {
@@ -193,35 +153,6 @@ export type Stack = {
   ownerId: string;
   assets: ShallowDehydrateObject<MapAsset>[];
   assetCount?: number;
-};
-
-export type AuthSharedLink = {
-  id: string;
-  expiresAt: Date | null;
-  userId: string;
-  albumId: string | null;
-  showExif: boolean;
-  allowUpload: boolean;
-  allowDownload: boolean;
-  password: string | null;
-};
-
-export type SharedLink = {
-  id: string;
-  album?: ShallowDehydrateObject<Album> | null;
-  albumId: string | null;
-  allowDownload: boolean;
-  allowUpload: boolean;
-  assets: ShallowDehydrateObject<MapAsset>[];
-  createdAt: Date;
-  description: string | null;
-  expiresAt: Date | null;
-  key: Buffer;
-  password: string | null;
-  showExif: boolean;
-  type: SharedLinkType;
-  userId: string;
-  slug: string | null;
 };
 
 export type Album = Selectable<AlbumTable> & {
@@ -318,8 +249,6 @@ export type AssetFace = {
   assetDeletedAt: Date | null;
 };
 
-export type Plugin = Selectable<PluginTable>;
-
 const userColumns = ['id', 'name', 'email', 'avatarColor', 'profileImagePath', 'profileChangedAt'] as const;
 const user2Columns = [
   'user2.id',
@@ -380,32 +309,6 @@ export const columns = {
     'asset.width',
     'asset.height',
   ],
-  workflowAssetV1: [
-    'asset.id',
-    'asset.ownerId',
-    'asset.stackId',
-    'asset.livePhotoVideoId',
-    'asset.libraryId',
-    'asset.duplicateId',
-    'asset.createdAt',
-    'asset.updatedAt',
-    'asset.deletedAt',
-    'asset.fileCreatedAt',
-    'asset.fileModifiedAt',
-    'asset.localDateTime',
-    'asset.type',
-    'asset.status',
-    'asset.visibility',
-    'asset.duration',
-    'asset.checksum',
-    'asset.originalPath',
-    'asset.originalFileName',
-    'asset.isOffline',
-    'asset.isFavorite',
-    'asset.isExternal',
-    'asset.isEdited',
-    'asset.isFavorite',
-  ],
   assetFiles: ['asset_file.id', 'asset_file.path', 'asset_file.type', 'asset_file.isEdited'],
   assetFilesForThumbnail: [
     'asset_file.id',
@@ -445,18 +348,7 @@ export const columns = {
   ],
   tag: ['tag.id', 'tag.value', 'tag.createdAt', 'tag.updatedAt', 'tag.color', 'tag.parentId'],
   apiKey: ['id', 'name', 'userId', 'createdAt', 'updatedAt', 'permissions'],
-  passkey: ['id', 'name', 'userId', 'credentialId', 'transports', 'createdAt', 'updatedAt', 'usedAt'],
   notification: ['id', 'createdAt', 'level', 'type', 'title', 'description', 'data', 'readAt'],
-  pluginMethod: [
-    'plugin_method.name',
-    'plugin_method.title',
-    'plugin_method.description',
-    'plugin_method.types',
-    'plugin_method.schema',
-    'plugin_method.hostFunctions',
-    'plugin_method.allowedHosts',
-    'plugin_method.uiHints',
-  ],
   syncAsset: [
     'asset.id',
     'asset.ownerId',

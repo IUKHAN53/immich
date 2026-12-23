@@ -1,7 +1,6 @@
 import { Route } from '#lib/route.ts';
 import { factory } from '#test/common/factories.ts';
 import { expect, test } from '#test/medium/fixtures.ts';
-import { SharedLinkType } from '@immich/sdk';
 
 test.describe('detail panel', () => {
   test('description edits persist after closing and reopening the panel', async ({ page, data, api, app }) => {
@@ -103,29 +102,6 @@ test.describe('detail panel', () => {
     });
   });
 
-  test('opens on a shared link and stays closed when metadata is hidden', async ({ page, context, data, app }) => {
-    const asset = factory.asset();
-    const other = factory.asset();
-    const visible = factory.sharedLink({ type: SharedLinkType.Individual, assets: [asset, other] });
-    const hidden = factory.sharedLink({ type: SharedLinkType.Individual, assets: [asset, other], showMetadata: false });
-    data.addSharedLinks(visible).addSharedLinks(hidden);
-    await context.clearCookies();
-
-    await page.goto(`${Route.viewSharedLink({ key: visible.key })}/photos/${asset.id}`);
-    await app.viewer.waitForAsset(asset);
-    await expect(app.viewer.infoButton).toBeVisible();
-    await page.keyboard.press('i');
-    await expect(app.viewer.detailPanel).toBeVisible();
-    await page.keyboard.press('i');
-    await expect(app.viewer.detailPanel).toHaveCount(0);
-
-    await page.goto(`${Route.viewSharedLink({ key: hidden.key })}/photos/${asset.id}`);
-    await app.viewer.waitForAsset(asset);
-    await expect(app.viewer.infoButton).toHaveCount(0);
-    await page.keyboard.press('i');
-    await expect(app.viewer.detailPanel).toHaveCount(0);
-  });
-
   test('people are looked up once when opening an asset', async ({ page, data, api, app }) => {
     const asset = factory.asset();
     const alice = factory.person({ name: 'Alice Johnson' });
@@ -140,24 +116,6 @@ test.describe('detail panel', () => {
 
     await expect(app.viewer.personThumbnail(alice.name)).toBeVisible();
     expect(api.getFaces.calls).toEqual([{ params: { id: asset.id } }]);
-  });
-
-  test('a shared link never looks up people', async ({ page, context, data, api, app }) => {
-    const asset = factory.asset();
-    const alice = factory.person({ name: 'Alice Johnson' });
-    const link = factory.sharedLink({ type: SharedLinkType.Individual, assets: [asset, factory.asset()] });
-    data
-      .addSharedLinks(link)
-      .addPeople(alice)
-      .addFaces(asset.id, factory.face({ person: alice }));
-    await context.clearCookies();
-    await page.goto(`${Route.viewSharedLink({ key: link.key })}/photos/${asset.id}`);
-    await app.viewer.waitForAsset(asset);
-
-    await app.viewer.openDetailPanel();
-
-    await expect(app.viewer.detailPanel).toBeVisible();
-    expect(api.getFaces).not.toHaveBeenCalled();
   });
 
   test('people follow the asset when moving away and back', async ({ page, data, app }) => {
@@ -251,18 +209,6 @@ test.describe('detail panel', () => {
 
     await expect(app.viewer.detailPanel.getByText('Nikon Z6')).toBeVisible();
     await expect(app.viewer.detailPanel.getByText('Canon EOS R5')).toHaveCount(0);
-  });
-
-  test('owner can edit the description on a shared link', async ({ page, data, app }) => {
-    const asset = factory.asset();
-    const link = factory.sharedLink({ type: SharedLinkType.Individual, assets: [asset, factory.asset()] });
-    data.addSharedLinks(link);
-    await page.goto(`${Route.viewSharedLink({ key: link.key })}/photos/${asset.id}`);
-    await app.viewer.waitForAsset(asset);
-
-    await app.viewer.infoButton.click();
-    await expect(app.viewer.description).toBeVisible();
-    await expect(app.viewer.description).toBeEnabled();
   });
 
   for (const { key, rating } of [

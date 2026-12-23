@@ -21,14 +21,6 @@ RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immi
 COPY ./packages/sdk ./packages/sdk/
 RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/sdk build
 
-FROM sdk AS plugin-sdk
-
-COPY ./packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
-RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk install --frozen-lockfile
-
-COPY ./packages/plugin-sdk ./packages/plugin-sdk/
-RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk build
-
 FROM ghcr.io/immich-app/base-server-dev:202612190043@sha256:e71d7c0dd51e25069d7b295b698bd5a91156df4d917250debb42790c6c459d5b AS rust
 
 COPY --from=ghcr.io/jdx/mise:2026.12.0@sha256:ba22384217d0fd1272aa780aa2b227fb5d08478b1cdf3e9bc4a6558cd4fc3263 /usr/local/bin/mise /usr/local/bin/mise
@@ -59,7 +51,7 @@ RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store \
   --mount=type=cache,id=native-target-${TARGETPLATFORM},target=/usr/src/app/native/target \
   pnpm --filter @immich/native-core build
 
-FROM plugin-sdk AS server
+FROM builder AS server
 
 COPY ./server/package.json ./server/package.json
 COPY ./native/crates/native_core_node/package.json ./native/crates/native_core_node/package.json
@@ -94,28 +86,6 @@ RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store \
   pnpm --filter @immich/cli build && \
   pnpm --filter @immich/cli --prod --no-optional deploy /output/cli-pruned
 
-FROM plugin-sdk AS plugins
-
-ARG TARGETPLATFORM
-
-COPY --from=ghcr.io/jdx/mise:2026.12.0@sha256:ba22384217d0fd1272aa780aa2b227fb5d08478b1cdf3e9bc4a6558cd4fc3263 /usr/local/bin/mise /usr/local/bin/mise
-
-COPY ./mise.toml ./mise.toml
-COPY ./mise.lock ./mise.lock
-COPY ./.mise ./.mise
-COPY ./packages/plugin-core/mise.toml ./packages/plugin-core/
-ENV MISE_TRUSTED_CONFIG_PATHS=/usr/src/app/mise.toml
-ENV MISE_DATA_DIR=/buildcache/mise
-ENV MISE_DISABLE_TOOLS=flutter,rust
-RUN --mount=type=cache,id=mise-tools-${TARGETPLATFORM},target=/buildcache/mise \
-  mise install --locked
-COPY ./packages/plugin-core ./packages/plugin-core/
-
-# Build plugins
-RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store \
-  --mount=type=cache,id=mise-tools-${TARGETPLATFORM},target=/buildcache/mise \
-  mise //:plugins
-
 FROM ghcr.io/immich-app/base-server-prod:202612190043@sha256:ebb91b9309e41bace24fc3f51c313c7e904ac9af4c3a4307302ae26ab361fc4c
 
 WORKDIR /usr/src/app
@@ -126,8 +96,6 @@ ENV NODE_ENV=production \
 COPY --from=server /output/server-pruned ./server
 COPY --from=web /usr/src/app/web/build /build/www
 COPY --from=cli /output/cli-pruned ./cli
-COPY --from=plugins /usr/src/app/packages/plugin-core/dist /build/plugins/immich-plugin-core/dist
-COPY --from=plugins /usr/src/app/packages/plugin-core/manifest.json /build/plugins/immich-plugin-core/manifest.json
 RUN ln -s ../../cli/bin/immich server/bin/immich
 COPY LICENSE /licenses/LICENSE.txt
 COPY LICENSE /LICENSE
@@ -148,9 +116,6 @@ ENV IMMICH_REPOSITORY_URL=https://github.com/immich-app/immich
 ENV IMMICH_SOURCE_REF=${BUILD_SOURCE_REF}
 ENV IMMICH_SOURCE_COMMIT=${BUILD_SOURCE_COMMIT}
 ENV IMMICH_SOURCE_URL=https://github.com/immich-app/immich/commit/${BUILD_SOURCE_COMMIT}
-
-COPY --from=ghcr.io/futo-org/backups/restic-proxy:v1.47.0@sha256:1550f2197b216e603db0b5cd260ade10fbf99d85a97faf1ce33970aac0552109 /usr/local/bin/restic-proxy /usr/local/bin/restic-proxy
-COPY --from=ghcr.io/futo-org/restic:0.19.1-futo.3@sha256:663297c5a713409a7ea86722f069f62014325e86f4d8255325e8d3682b434757 /usr/bin/restic /usr/local/bin/restic
 
 VOLUME /data
 EXPOSE 2283

@@ -7,7 +7,6 @@
   import SingleGridRow from '#lib/components/shared-components/SingleGridRow.svelte';
   import Portal from '#lib/elements/Portal.svelte';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { getAssetInfoQuery } from '#lib/queries/asset.query.ts';
   import { createPreloadedQuery, queryClient } from '#lib/queries/client.ts';
   import { getAllPeopleQuery } from '#lib/queries/person.query.ts';
@@ -57,7 +56,7 @@
   const hasPeople = $derived(queries.people.data.total > 0);
 
   const onViewAsset = async (id: string) => {
-    const asset = await queryClient.query(getAssetInfoQuery({ ...authManager.params, id }));
+    const asset = await queryClient.query(getAssetInfoQuery({ id }));
     assetViewerManager.setAsset(asset);
   };
 

@@ -6,7 +6,6 @@ import {
   getAssetInfo,
   getMyUser,
   LoginResponseDto,
-  SharedLinkType,
 } from '@immich/sdk';
 import { exiftool } from 'exiftool-vendored';
 import { DateTime } from 'luxon';
@@ -175,18 +174,7 @@ describe('/asset', () => {
       });
     });
 
-    it('should work with a shared link', async () => {
-      const sharedLink = await utils.createSharedLink(user1.accessToken, {
-        type: SharedLinkType.Individual,
-        assetIds: [user1Assets[0].id],
-      });
-
-      const { status, body } = await request(app).get(`/assets/${user1Assets[0].id}?key=${sharedLink.key}`);
-      expect(status).toBe(200);
-      expect(body).toMatchObject({ id: user1Assets[0].id });
-    });
-
-    it('should not send people data for shared links for un-authenticated users', async () => {
+    it('should send people data for authenticated users', async () => {
       const { status, body } = await request(app)
         .get(`/assets/${user1Assets[0].id}`)
         .set('Authorization', `Bearer ${user1.accessToken}`);
@@ -205,15 +193,6 @@ describe('/asset', () => {
           },
         ],
       });
-
-      const sharedLink = await utils.createSharedLink(user1.accessToken, {
-        type: SharedLinkType.Individual,
-        assetIds: [user1Assets[0].id],
-      });
-
-      const data = await request(app).get(`/assets/${user1Assets[0].id}?key=${sharedLink.key}`);
-      expect(data.status).toBe(200);
-      expect(data.body).toMatchObject({ people: [] });
     });
 
     describe('partner assets', () => {

@@ -49,7 +49,7 @@ export class AssetMediaController {
   ) {}
 
   @Post()
-  @Authenticated({ permission: Permission.AssetUpload, sharedLink: true })
+  @Authenticated({ permission: Permission.AssetUpload })
   @UseInterceptors(AssetUploadInterceptor, FileUploadInterceptor)
   @ApiConsumes('multipart/form-data')
   @ApiHeader({
@@ -91,7 +91,7 @@ export class AssetMediaController {
 
   @Get(':id/original')
   @FileResponse()
-  @Authenticated({ permission: Permission.AssetDownload, sharedLink: true })
+  @Authenticated({ permission: Permission.AssetDownload })
   @CrossOriginResource()
   @Endpoint({
     summary: 'Download original asset',
@@ -110,7 +110,7 @@ export class AssetMediaController {
 
   @Get(':id/thumbnail')
   @FileResponse()
-  @Authenticated({ permission: Permission.AssetView, sharedLink: true })
+  @Authenticated({ permission: Permission.AssetView })
   @CrossOriginResource()
   @Endpoint({
     summary: 'View asset thumbnail',
@@ -154,7 +154,7 @@ export class AssetMediaController {
 
   @Get(':id/video/playback')
   @FileResponse()
-  @Authenticated({ permission: Permission.AssetView, sharedLink: true })
+  @Authenticated({ permission: Permission.AssetView })
   @CrossOriginResource()
   @Endpoint({
     summary: 'Play asset video',

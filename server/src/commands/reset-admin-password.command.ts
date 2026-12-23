@@ -4,10 +4,9 @@ import { CliService } from 'src/services/cli.service.js';
 
 const prompt = (inquirer: InquirerService) => {
   return (admin: UserAdminResponseDto) => {
-    const { id, oauthId, email, name } = admin;
+    const { id, email, name } = admin;
     console.log(`Found Admin:
 - ID=${id}
-- OAuth ID=${oauthId}
 - Email=${email}
 - Name=${name}`);
 

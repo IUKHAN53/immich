@@ -1,4 +1,4 @@
-import { OpenQueryParam, type SharedLinkTab } from '#lib/constants.ts';
+import { OpenQueryParam } from '#lib/constants.ts';
 import { IntegrityReport, QueueName, getBaseUrl, type MetadataSearchDto, type SmartSearchDto } from '@immich/sdk';
 import { omitBy } from 'lodash-es';
 
@@ -36,7 +36,7 @@ const asQueryString = (params?: Record<string, QueryValue | undefined>) => {
 
 export const Route = {
   // auth
-  login: (params?: { continue?: string; autoLaunch?: 0 | 1 }) => '/auth/login' + asQueryString(params),
+  login: (params?: { continue?: string }) => '/auth/login' + asQueryString(params),
   logout: (params?: { continue?: string }) => '/auth/logout' + asQueryString(params),
   register: () => '/auth/register',
   changePassword: () => '/auth/change-password',
@@ -49,21 +49,12 @@ export const Route = {
   viewAlbumAsset: ({ albumId, assetId }: { albumId: string; assetId: string }) =>
     `/albums/${albumId}/photos/${assetId}`,
 
-  // buy
-  buy: () => '/buy',
-
   // explore
   explore: () => '/explore',
   places: () => '/places',
 
   // folders
   folders: (params?: { path?: string }) => '/folders' + asQueryString(params),
-
-  // libraries
-  libraries: () => '/admin/library-management',
-  newLibrary: () => '/admin/library-management/new',
-  viewLibrary: ({ id }: { id: string }) => `/admin/library-management/${id}`,
-  editLibrary: ({ id }: { id: string }) => `/admin/library-management/${id}/edit`,
 
   // maintenance
   maintenanceMode: (params?: { continue?: string }) => '/maintenance' + asQueryString(params),
@@ -108,12 +99,6 @@ export const Route = {
   // sharing
   sharing: () => '/sharing',
 
-  // shared links
-  sharedLinks: (params?: { filter?: SharedLinkTab }) => '/shared-links' + asQueryString(params),
-  editSharedLink: ({ id }: { id: string }) => `/shared-links/${id}/edit`,
-  viewSharedLink: ({ slug, key }: { slug?: string | null; key: string }) =>
-    slug ? `/s/${encodeURIComponent(slug)}` : `/share/${key}`,
-
   // settings
   userSettings: (params?: { isOpen?: OpenQueryParam }) => '/user-settings' + asQueryString(params),
 
@@ -138,16 +123,6 @@ export const Route = {
   duplicatesUtility: (params?: { index?: number }) => '/utilities/duplicates' + asQueryString(params),
   largeFileUtility: () => '/utilities/large-files',
   geolocationUtility: () => '/utilities/geolocation',
-
-  // workflows
-  workflows: () => '/workflows',
-  viewWorkflow: ({ id }: { id: string }) => `/workflows/${id}`,
-
-  // backups
-  backups: () => '/admin/backups',
-  backupSettings: () => '/admin/backups/settings',
-  backupAttempts: () => '/admin/backups/attempts',
-  backupSnapshots: () => '/admin/backups/snapshots',
 
   // queues
   queues: () => '/admin/queues',

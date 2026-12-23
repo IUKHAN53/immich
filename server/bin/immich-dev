@@ -6,7 +6,6 @@ if [[ "$IMMICH_ENV" == "production" ]]; then
 fi
 
 cd /usr/src/app || exit
-pnpm --filter @immich/plugin-sdk build
 pnpm --filter immich install
 SHARP_FORCE_GLOBAL_LIBVIPS=true pnpm --config.verify-deps-before-run=false --dir server/node_modules/sharp run build
 mise //native:node:build

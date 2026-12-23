@@ -62,7 +62,6 @@ describe(UserAdminController.name, () => {
       ['password', 'Invalid input: expected string, received null'],
       ['email', 'Invalid input: expected email, received object'],
       ['shouldChangePassword', 'Invalid input: expected boolean, received null'],
-      ['notify', 'Invalid input: expected boolean, received null'],
     ] as const) {
       it(`should not allow null ${key}`, async () => {
         const { status, body } = await request(ctx.getHttpServer())

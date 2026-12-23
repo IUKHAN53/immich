@@ -1,19 +1,12 @@
 import { asMutation, queryClient } from '#lib/queries/client.ts';
 import { QueryKeys } from '#lib/queries/query-keys.ts';
-import { getAppriseTags, getNotifications, updateNotification, updateNotifications } from '@immich/sdk';
+import { getNotifications, updateNotification, updateNotifications } from '@immich/sdk';
 import { queryOptions } from '@tanstack/svelte-query';
 
 export const getNotificationsQuery = () =>
   queryOptions({
     queryKey: QueryKeys.notifications({ unread: true }),
     queryFn: ({ signal }) => getNotifications({ unread: true }, { signal }),
-  });
-
-export const getAppriseTagsQuery = () =>
-  queryOptions({
-    queryKey: QueryKeys.appriseTags(),
-    queryFn: ({ signal }) => getAppriseTags({ signal }),
-    meta: { error: { toast: 'errors.unable_to_load_apprise_tags' } },
   });
 
 export const updateNotificationMutation = () =>

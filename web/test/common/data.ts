@@ -1,7 +1,7 @@
 import { adminUserId, editedThumbhash, factory, type TimelineConfig } from '#test/common/factories.ts';
 import { SeededRandom } from '#test/common/helpers.ts';
 import { payload } from '#test/common/payloads.ts';
-import type { Call, ResponseOf } from '#test/common/types.ts';
+import type { ResponseOf } from '#test/common/types.ts';
 import {
   AssetOrder,
   AssetTypeEnum,
@@ -11,12 +11,8 @@ import {
   PeopleUsersUpsertType,
   PersonUserRole,
   QueueCommand,
-  ReactionLevel,
-  ReactionType,
   SearchSuggestionType,
   SharingDirection,
-  type ActivityCreateDto,
-  type ActivityResponseDto,
   type AdminConfigDto,
   type AdminConfigFieldDto,
   type AlbumContributionResponseDto,
@@ -39,9 +35,6 @@ import {
   type ExifResponseDto,
   type IntegrityReport,
   type IntegrityReportResponseDto,
-  type LibraryResponseDto,
-  type LicenseKeyDto,
-  type LicenseResponseDto,
   type LoginResponseDto,
   type MaintenanceStatusResponseDto,
   type MapMarkerResponseDto,
@@ -49,14 +42,12 @@ import {
   type MemoryUpdateDto,
   type MetadataSearchDto,
   type PartnerResponseDto,
-  type PasskeyResponseDto,
   type PeopleUsersUpsertDto,
   type PersonCreateDto,
   type PersonResponseDto,
   type PersonUpdateDto,
   type PersonUsersDeleteDto,
   type PlacesResponseDto,
-  type PluginMethodResponseDto,
   type QueueCommandDto,
   type QueueDeleteDto,
   type QueueName,
@@ -65,7 +56,6 @@ import {
   type SearchExploreResponseDto,
   type SearchResponseDto,
   type SessionResponseDto,
-  type SharedLinkResponseDto,
   type StackCreateDto,
   type StackResponseDto,
   type StackUpdateDto,
@@ -75,7 +65,6 @@ import {
   type TimeBucketsResponseDto,
   type UpdateAlbumDto,
   type UpdateAssetDto,
-  type UpdateLibraryDto,
   type UserAdminCreateDto,
   type UserAdminResponseDto,
   type UserAdminUpdateDto,
@@ -83,11 +72,6 @@ import {
   type UserPreferencesUpdateDto,
   type UserResponseDto,
   type UserUpdateMeDto,
-  type WorkflowCreateDto,
-  type WorkflowLogEntryDto,
-  type WorkflowResponseDto,
-  type WorkflowStepDto,
-  type WorkflowUpdateDto,
 } from '@immich/sdk';
 
 export type TimelineFilter = {
@@ -109,13 +93,6 @@ const unaccent = (value: string) =>
     .normalize('NFD')
     .replaceAll(/\p{Diacritic}/gu, '')
     .toLowerCase();
-
-export type ActivityFilter = {
-  assetId?: string;
-  userId?: string;
-  $type?: ReactionType;
-  level?: ReactionLevel;
-};
 
 export type SuggestionFilter = {
   $type: SearchSuggestionType;
@@ -140,9 +117,6 @@ const monthKey = (iso: string) => {
 
 type MaybeArray<T> = T | T[];
 const toList = <T>(items: MaybeArray<T>) => (Array.isArray(items) ? items : [items]);
-
-const toWorkflowSteps = (steps: WorkflowStepDto[]) =>
-  steps.map(({ method, config, enabled }) => ({ method, config, enabled }));
 
 const hiddenVisibilities = new Set<AssetVisibility>([AssetVisibility.Hidden, AssetVisibility.Locked]);
 
@@ -169,9 +143,6 @@ export class MockData {
   readonly publicConfig = payload.publicConfig();
   readonly userConfig = payload.userConfig();
   readonly serverFeatures = payload.serverFeatures();
-  readonly futoBackupsIntegrations = payload.futoBackupsIntegrations();
-  readonly futoBackupsStatus = payload.futoBackupsStatus();
-  readonly futoBackupsFeatures = payload.futoBackupsFeatures();
   readonly aboutInfo = payload.aboutInfo();
   readonly storage = payload.storage();
   readonly versionHistory = payload.versionHistory();
@@ -186,8 +157,6 @@ export class MockData {
   isOnboarded = true;
 
   private preferences = factory.preferences();
-  private serverLicense: LicenseResponseDto | null = null;
-  private readonly activationKeys = new Map<string, string>();
   private authStatus = factory.authStatus();
   private integrityReport = payload.integrityReport();
   private maintenanceStatus: MaintenanceStatusResponseDto = { action: MaintenanceAction.Start, active: true };
@@ -203,17 +172,10 @@ export class MockData {
   private readonly ocr = new Map<string, AssetOcrResponseDto[]>();
   private readonly assetEdits = new Map<string, AssetEditActionItemResponseDto[]>();
   private readonly brokenAssetIds = new Set<string>();
-  private readonly sharedLinks = new Map<string, SharedLinkResponseDto>();
   private readonly tags = new Map<string, TagResponseDto>();
-  private readonly activities = new Map<string, ActivityResponseDto>();
-  private readonly workflows = new Map<string, WorkflowResponseDto>();
-  private readonly workflowLogs = new Map<string, WorkflowLogEntryDto[]>();
   private readonly apiKeys = new Map<string, ApiKeyResponseDto>();
-  private readonly libraries = new Map<string, LibraryResponseDto>();
   private readonly faces = new Map<string, AssetFaceResponseDto[]>();
   private readonly sessions = new Map<string, SessionResponseDto>();
-  private readonly passkeys = new Map<string, PasskeyResponseDto>();
-  private readonly pluginMethods = new Map<string, PluginMethodResponseDto>();
   private readonly queueStates = new Map<QueueName, QueueResponseDto>();
   private readonly clusterGroupRequests = new Map<string, ClusterGroupRequestResponseDto>();
   private readonly integrityReportItems = new Map<string, IntegrityReportItem>();
@@ -325,39 +287,6 @@ export class MockData {
     return this.user;
   }
 
-  addActivationKey(licenseKey: string, activationKey: string) {
-    this.activationKeys.set(licenseKey, activationKey);
-    return this;
-  }
-
-  getActivationKey(licenseKey: string) {
-    return this.activationKeys.get(licenseKey);
-  }
-
-  getServerLicense() {
-    return this.serverLicense;
-  }
-
-  setServerLicense(dto: LicenseKeyDto) {
-    this.serverLicense = { ...dto, activatedAt: new Date().toISOString() };
-    this.aboutInfo.licensed = true;
-    return this.serverLicense;
-  }
-
-  deleteServerLicense() {
-    this.serverLicense = null;
-    this.aboutInfo.licensed = false;
-  }
-
-  setUserLicense(dto: LicenseKeyDto) {
-    this.user.license = { ...dto, activatedAt: new Date().toISOString() };
-    return this.user.license;
-  }
-
-  deleteUserLicense() {
-    this.user.license = null;
-  }
-
   albumStatistics() {
     const albums = [...this.albums.values()];
     const owned = albums.filter((album) => album.albumUsers[0]?.user.id === this.user.id);
@@ -370,11 +299,6 @@ export class MockData {
 
   changePassword() {
     this.user.shouldChangePassword = false;
-    return this.user;
-  }
-
-  setOAuthId(oauthId: string) {
-    this.user.oauthId = oauthId;
     return this.user;
   }
 
@@ -589,57 +513,11 @@ export class MockData {
     return this;
   }
 
-  addSharedLinks(links: MaybeArray<SharedLinkResponseDto>) {
-    for (const link of toList(links)) {
-      this.sharedLinks.set(link.id, link);
-      this.addAssets(link.assets);
-    }
-    return this;
-  }
-
   addAssets(assets: MaybeArray<AssetResponseDto>) {
     for (const asset of toList(assets)) {
       this.assets.set(asset.id, asset);
     }
     return this;
-  }
-
-  sharedLinkList() {
-    return [...this.sharedLinks.keys()].map((id) => this.getSharedLink({ id })!);
-  }
-
-  getSharedLink({ id, key, slug }: { id?: string; key?: string; slug?: string }) {
-    for (const link of this.sharedLinks.values()) {
-      if (
-        (id !== undefined && link.id === id) ||
-        (key !== undefined && link.key === key) ||
-        (slug !== undefined && link.slug === slug)
-      ) {
-        return { ...link, album: link.album ? this.getAlbum(link.album.id) : undefined };
-      }
-    }
-  }
-
-  removeSharedLink(id: string) {
-    return this.sharedLinks.delete(id);
-  }
-
-  removeSharedLinkAssets(id: string, assetIds: string[]) {
-    const link = this.sharedLinks.get(id);
-    if (!link) {
-      return;
-    }
-    const updated = { ...link, assets: link.assets.filter((asset) => !assetIds.includes(asset.id)) };
-    this.sharedLinks.set(id, updated);
-    return updated;
-  }
-
-  assetForSharedLink(asset: AssetResponseDto, key?: string) {
-    const link = key === undefined ? undefined : this.getSharedLink({ key });
-    if (!link || link.showMetadata) {
-      return asset;
-    }
-    return { ...asset, hasMetadata: false, exifInfo: undefined, people: [] };
   }
 
   downloadInfo({ assetIds, albumId }: DownloadInfoDto) {
@@ -882,10 +760,6 @@ export class MockData {
 
   removeFromAlbum(albumId: string, assetIds: string[]) {
     const members = this.albumAssets.get(albumId);
-    const removed = [...this.activities.values()].filter(({ assetId }) => assetId && assetIds.includes(assetId));
-    for (const { id } of removed) {
-      this.activities.delete(id);
-    }
     return assetIds.map((id) => ({ id, success: members?.delete(id) ?? false }));
   }
 
@@ -1040,36 +914,6 @@ export class MockData {
     return false;
   }
 
-  addLibraries(libraries: MaybeArray<LibraryResponseDto>) {
-    for (const library of toList(libraries)) {
-      this.libraries.set(library.id, library);
-    }
-    return this;
-  }
-
-  libraryList() {
-    return [...this.libraries.values()];
-  }
-
-  getLibrary(id: string) {
-    return this.libraries.get(id);
-  }
-
-  updateLibrary(id: string, dto: UpdateLibraryDto) {
-    const library = this.libraries.get(id);
-    if (!library) {
-      return;
-    }
-
-    const updated = { ...library, ...dto, updatedAt: new Date().toISOString() };
-    this.libraries.set(id, updated);
-    return updated;
-  }
-
-  deleteLibrary(id: string) {
-    return this.libraries.delete(id);
-  }
-
   addApiKeys(apiKeys: MaybeArray<ApiKeyResponseDto>) {
     for (const apiKey of toList(apiKeys)) {
       this.apiKeys.set(apiKey.id, apiKey);
@@ -1117,114 +961,6 @@ export class MockData {
         this.sessions.delete(session.id);
       }
     }
-  }
-
-  addPasskeys(passkeys: MaybeArray<PasskeyResponseDto>) {
-    for (const passkey of toList(passkeys)) {
-      this.passkeys.set(passkey.id, passkey);
-    }
-    return this;
-  }
-
-  passkeyList() {
-    return [...this.passkeys.values()];
-  }
-
-  deletePasskey(id: string) {
-    return this.passkeys.delete(id);
-  }
-
-  addActivities(activities: MaybeArray<ActivityResponseDto>) {
-    for (const activity of toList(activities)) {
-      this.activities.set(activity.id, activity);
-    }
-    return this;
-  }
-
-  createActivity({ assetId, type, comment }: ActivityCreateDto) {
-    const activity = factory.activity({ user: this.user, assetId: assetId ?? null, type, comment: comment ?? null });
-    this.addActivities(activity);
-    return activity;
-  }
-
-  activityStatistics(filter: { assetId?: string } = {}) {
-    const activities = this.activityList(filter);
-    return {
-      comments: activities.filter(({ type }) => type === ReactionType.Comment).length,
-      likes: activities.filter(({ type }) => type === ReactionType.Like).length,
-    };
-  }
-
-  activityList({ assetId, userId, $type, level }: ActivityFilter = {}) {
-    return [...this.activities.values()].filter(
-      (activity) =>
-        (!assetId || activity.assetId === assetId) &&
-        (!userId || activity.user.id === userId) &&
-        (!$type || activity.type === $type) &&
-        (level !== ReactionLevel.Album || activity.assetId === null) &&
-        (level !== ReactionLevel.Asset || activity.assetId !== null) &&
-        (activity.assetId === null || this.assets.get(activity.assetId)?.isTrashed === false),
-    );
-  }
-
-  deleteActivity(id: string) {
-    return this.activities.delete(id);
-  }
-
-  addWorkflows(workflows: MaybeArray<WorkflowResponseDto>) {
-    for (const workflow of toList(workflows)) {
-      this.workflows.set(workflow.id, workflow);
-    }
-    return this;
-  }
-
-  workflowList() {
-    return [...this.workflows.values()];
-  }
-
-  addWorkflowLogs(workflowId: string, entries: MaybeArray<WorkflowLogEntryDto>) {
-    this.workflowLogs.set(workflowId, [...(this.workflowLogs.get(workflowId) ?? []), ...toList(entries)]);
-    return this;
-  }
-
-  workflowLogPage({ id, result, before, limit = 50 }: Call<'getWorkflowLogs'>['params']) {
-    return (this.workflowLogs.get(id) ?? [])
-      .filter((entry) => !result || entry.result === result)
-      .filter((entry) => !before || entry.at < before)
-      .toSorted((a, b) => b.at.localeCompare(a.at))
-      .slice(0, limit);
-  }
-
-  deleteWorkflow(id: string) {
-    return this.workflows.delete(id);
-  }
-
-  createWorkflow(dto: WorkflowCreateDto) {
-    const workflow = factory.workflow({ ...dto, steps: toWorkflowSteps(dto.steps ?? []) });
-    this.workflows.set(workflow.id, workflow);
-    return workflow;
-  }
-
-  updateWorkflow(id: string, dto: WorkflowUpdateDto) {
-    const workflow = this.workflows.get(id);
-    if (!workflow) {
-      return;
-    }
-    const steps = dto.steps ? toWorkflowSteps(dto.steps) : workflow.steps;
-    const updated = { ...workflow, ...dto, steps, updatedAt: new Date().toISOString() };
-    this.workflows.set(id, updated);
-    return updated;
-  }
-
-  addPluginMethods(methods: MaybeArray<PluginMethodResponseDto>) {
-    for (const method of toList(methods)) {
-      this.pluginMethods.set(method.key, method);
-    }
-    return this;
-  }
-
-  pluginMethodList() {
-    return [...this.pluginMethods.values()];
   }
 
   updateAdminConfig(config: AdminConfigDto) {

@@ -6,69 +6,6 @@ import { PersonUserRole } from 'src/dtos/person.dto.js';
 import { AlbumUserRole, AssetVisibility } from 'src/enum.js';
 import { PersonId } from 'src/repositories/person.repository.js';
 import { DB } from 'src/schema/index.js';
-import { asUuid } from 'src/utils/database.js';
-
-class ActivityAccess {
-  constructor(private db: Kysely<DB>) {}
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID_SET] })
-  @ChunkedSet({ paramIndex: 1 })
-  async checkOwnerAccess(userId: string, activityIds: Set<string>) {
-    if (activityIds.size === 0) {
-      return new Set<string>();
-    }
-
-    return this.db
-      .selectFrom('activity')
-      .select('activity.id')
-      .where('activity.id', 'in', [...activityIds])
-      .where('activity.userId', '=', userId)
-      .execute()
-      .then((activities) => new Set(activities.map((activity) => activity.id)));
-  }
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID_SET] })
-  @ChunkedSet({ paramIndex: 1 })
-  async checkAlbumOwnerAccess(userId: string, activityIds: Set<string>) {
-    if (activityIds.size === 0) {
-      return new Set<string>();
-    }
-
-    return this.db
-      .selectFrom('activity')
-      .select('activity.id')
-      .innerJoin('album', (join) => join.onRef('activity.albumId', '=', 'album.id').on('album.deletedAt', 'is', null))
-      .innerJoin('album_user', (join) =>
-        join
-          .onRef('album.id', '=', 'album_user.albumId')
-          .on('album_user.role', '=', sql.lit(AlbumUserRole.Owner))
-          .on('album_user.userId', '=', asUuid(userId)),
-      )
-      .where('activity.id', 'in', [...activityIds])
-      .execute()
-      .then((activities) => new Set(activities.map((activity) => activity.id)));
-  }
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID_SET] })
-  @ChunkedSet({ paramIndex: 1 })
-  async checkCreateAccess(userId: string, albumIds: Set<string>) {
-    if (albumIds.size === 0) {
-      return new Set<string>();
-    }
-
-    return this.db
-      .selectFrom('album')
-      .select('album.id')
-      .innerJoin('album_user as albumUsers', 'albumUsers.albumId', 'album.id')
-      .innerJoin('user', (join) => join.onRef('user.id', '=', 'albumUsers.userId').on('user.deletedAt', 'is', null))
-      .where('album.id', 'in', [...albumIds])
-      .where('album.isActivityEnabled', '=', true)
-      .where((eb) => eb('user.id', '=', userId))
-      .where('album.deletedAt', 'is', null)
-      .execute()
-      .then((albums) => new Set(albums.map((album) => album.id)));
-  }
-}
 
 class AlbumAccess {
   constructor(private db: Kysely<DB>) {}
@@ -116,27 +53,6 @@ class AlbumAccess {
       .where('album_user.role', 'in', [...accessRole])
       .execute()
       .then((albums) => new Set(albums.map((album) => album.id)));
-  }
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID_SET] })
-  @ChunkedSet({ paramIndex: 1 })
-  async checkSharedLinkAccess(sharedLinkId: string, albumIds: Set<string>) {
-    if (albumIds.size === 0) {
-      return new Set<string>();
-    }
-
-    return this.db
-      .selectFrom('shared_link')
-      .select('shared_link.albumId')
-      .where('shared_link.id', '=', sharedLinkId)
-      .where('shared_link.albumId', 'in', [...albumIds])
-      .execute()
-      .then(
-        (sharedLinks) =>
-          new Set(
-            sharedLinks.filter((sharedLink) => sharedLink.albumId).map((sharedLink) => sharedLink.albumId),
-          ) as Set<string>,
-      );
   }
 }
 
@@ -226,67 +142,6 @@ class AssetAccess {
       .where('asset.id', 'in', [...assetIds])
       .execute()
       .then((assets) => new Set(assets.map((asset) => asset.id)));
-  }
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID_SET] })
-  @ChunkedSet({ paramIndex: 1 })
-  async checkSharedLinkAccess(sharedLinkId: string, assetIds: Set<string>) {
-    if (assetIds.size === 0) {
-      return new Set<string>();
-    }
-
-    return this.db
-      .with('target', (qb) => qb.selectNoFrom(sql<string[]>`array[${sql.join([...assetIds])}]::uuid[]`.as('ids')))
-      .with('link', (qb) =>
-        qb
-          .selectFrom('shared_link')
-          .select(['shared_link.id', 'shared_link.albumId'])
-          .where('shared_link.id', '=', sharedLinkId),
-      )
-      .selectFrom('asset')
-      .crossJoin('target')
-      .innerJoinLateral(
-        (eb) =>
-          eb
-            .selectFrom('link')
-            .innerJoin('shared_link_asset', 'shared_link_asset.sharedLinkId', 'link.id')
-            .select(sql.lit(1).as('match'))
-            .whereRef('shared_link_asset.assetId', '=', 'asset.id')
-            .unionAll(
-              eb
-                .selectFrom('link')
-                .innerJoin('album', (join) =>
-                  join.onRef('album.id', '=', 'link.albumId').on('album.deletedAt', 'is', null),
-                )
-                .innerJoin('album_asset', 'album_asset.albumId', 'album.id')
-                .select(sql.lit(1).as('match'))
-                .whereRef('album_asset.assetId', '=', 'asset.id'),
-            )
-            .limit(1)
-            .as('membership'),
-        (join) => join.onTrue(),
-      )
-      .select(['asset.id', 'asset.livePhotoVideoId'])
-      .where('asset.deletedAt', 'is', null)
-      .where((eb) =>
-        eb.or([
-          eb('asset.id', '=', eb.fn.any('target.ids')),
-          eb('asset.livePhotoVideoId', '=', eb.fn.any('target.ids')),
-        ]),
-      )
-      .execute()
-      .then((rows) => {
-        const allowedIds = new Set<string>();
-        for (const row of rows) {
-          if (assetIds.has(row.id)) {
-            allowedIds.add(row.id);
-          }
-          if (row.livePhotoVideoId && assetIds.has(row.livePhotoVideoId)) {
-            allowedIds.add(row.livePhotoVideoId);
-          }
-        }
-        return allowedIds;
-      });
   }
 }
 
@@ -528,26 +383,6 @@ class ClusterGroupRequestAccess {
   }
 }
 
-class PasskeyAccess {
-  constructor(private db: Kysely<DB>) {}
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID_SET] })
-  @ChunkedSet({ paramIndex: 1 })
-  async checkOwnerAccess(userId: string, passkeyIds: Set<string>) {
-    if (passkeyIds.size === 0) {
-      return new Set<string>();
-    }
-
-    return this.db
-      .selectFrom('passkey')
-      .select('passkey.id')
-      .where('passkey.id', 'in', [...passkeyIds])
-      .where('passkey.userId', '=', userId)
-      .execute()
-      .then((passkeys) => new Set(passkeys.map((passkey) => passkey.id)));
-  }
-}
-
 class PersonAccess {
   constructor(private db: Kysely<DB>) {}
 
@@ -659,29 +494,8 @@ class TagAccess {
   }
 }
 
-class WorkflowAccess {
-  constructor(private db: Kysely<DB>) {}
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID_SET] })
-  @ChunkedSet({ paramIndex: 1 })
-  async checkOwnerAccess(userId: string, workflowIds: Set<string>) {
-    if (workflowIds.size === 0) {
-      return new Set<string>();
-    }
-
-    return this.db
-      .selectFrom('workflow')
-      .select('workflow.id')
-      .where('workflow.id', 'in', [...workflowIds])
-      .where('workflow.ownerId', '=', userId)
-      .execute()
-      .then((workflows) => new Set(workflows.map((workflow) => workflow.id)));
-  }
-}
-
 @Injectable()
 export class AccessRepository {
-  activity: ActivityAccess;
   album: AlbumAccess;
   asset: AssetAccess;
   assetFile: AssetFileAccess;
@@ -693,15 +507,12 @@ export class AccessRepository {
   clusterGroupRequest: ClusterGroupRequestAccess;
   person: PersonAccess;
   partner: PartnerAccess;
-  passkey: PasskeyAccess;
   session: SessionAccess;
   stack: StackAccess;
   tag: TagAccess;
   timeline: TimelineAccess;
-  workflow: WorkflowAccess;
 
   constructor(@InjectKysely() db: Kysely<DB>) {
-    this.activity = new ActivityAccess(db);
     this.album = new AlbumAccess(db);
     this.asset = new AssetAccess(db);
     this.assetFile = new AssetFileAccess(db);
@@ -713,11 +524,9 @@ export class AccessRepository {
     this.clusterGroupRequest = new ClusterGroupRequestAccess(db);
     this.person = new PersonAccess(db);
     this.partner = new PartnerAccess(db);
-    this.passkey = new PasskeyAccess(db);
     this.session = new SessionAccess(db);
     this.stack = new StackAccess(db);
     this.tag = new TagAccess(db);
     this.timeline = new TimelineAccess(db);
-    this.workflow = new WorkflowAccess(db);
   }
 }

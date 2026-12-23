@@ -10,12 +10,11 @@
   import { scaleToCover, scaleToFit, type Size } from '#lib/utils/container-utils.ts';
   import { getAltText } from '#lib/utils/thumbnail-util.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
-  import type { AssetResponseDto, SharedLinkResponseDto } from '@immich/sdk';
+  import type { AssetResponseDto } from '@immich/sdk';
   import { untrack, type Snippet } from 'svelte';
 
   type Props = {
     asset: AssetResponseDto;
-    sharedLink?: SharedLinkResponseDto;
     objectFit?: 'contain' | 'cover';
     container: Size;
     onUrlChange?: (url: string) => void;
@@ -32,7 +31,6 @@
 
     imgRef = $bindable(),
     asset,
-    sharedLink,
     objectFit = 'contain',
     container,
     onUrlChange,
@@ -51,7 +49,7 @@
   };
 
   const buildQualityList = () => {
-    const assetUrls = getAssetUrls(asset, sharedLink);
+    const assetUrls = getAssetUrls(asset);
     const qualityList: QualityList = [
       {
         quality: 'thumbnail',
@@ -69,7 +67,7 @@
     return qualityList;
   };
 
-  const loaderKey = $derived(`${asset.id}:${asset.thumbhash}:${sharedLink?.id}`);
+  const loaderKey = $derived(`${asset.id}:${asset.thumbhash}`);
 
   const adaptiveImageLoader = $derived.by(() => {
     void loaderKey;

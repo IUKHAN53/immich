@@ -8,14 +8,8 @@ import {
   IntegrityReport,
   MemoryType,
   PersonUpdateStrategy,
-  ReactionType,
-  SharedLinkType,
   UserAvatarColor,
   UserStatus,
-  WorkflowResult,
-  WorkflowTrigger,
-  WorkflowType,
-  type ActivityResponseDto,
   type AlbumResponseDto,
   type AlbumUserResponseDto,
   type ApiKeyResponseDto,
@@ -26,24 +20,17 @@ import {
   type AuthStatusResponseDto,
   type ClusterGroupRequestResponseDto,
   type IntegrityReportResponseDto,
-  type LibraryResponseDto,
   type MemoryResponseDto,
   type PartnerResponseDto,
-  type PasskeyResponseDto,
   type PersonResponseDto,
-  type PluginMethodResponseDto,
   type QueueResponseDto,
   type QueueStatisticsDto,
   type SessionResponseDto,
-  type SharedLinkResponseDto,
   type StackResponseDto,
   type TagResponseDto,
   type UserAdminResponseDto,
-  type UserLicense,
   type UserPreferencesResponseDto,
   type UserResponseDto,
-  type WorkflowLogEntryDto,
-  type WorkflowResponseDto,
 } from '@immich/sdk';
 import { DateTime } from 'luxon';
 
@@ -52,7 +39,6 @@ export const adminUserId = '0d9a7a2e-0000-4000-8000-00000000ad01';
 let assetIndex = 0;
 let personIndex = 0;
 let tagIndex = 0;
-let pluginMethodIndex = 0;
 const random = new SeededRandom(7);
 
 const names = ['Alice Johnson', 'Bob Smith', 'Charlie Brown', 'Diana Prince', 'Eve Adams', 'Frank Castle'];
@@ -225,7 +211,7 @@ const album = ({
     createdAt,
     updatedAt: createdAt,
     hasSharedLink: false,
-    isActivityEnabled: true,
+    isActivityEnabled: false,
     isPinned: false,
     shared: members.length > 1,
     order: AssetOrder.Desc,
@@ -252,22 +238,11 @@ const user = (overrides: Partial<UserAdminResponseDto> = {}): UserAdminResponseD
     shouldChangePassword: false,
     status: UserStatus.Active,
     storageLabel: 'admin',
-    license: null,
     profileChangedAt: createdAt,
+    license: null,
     ...overrides,
   };
 };
-
-const activity = (
-  overrides: Partial<ActivityResponseDto> & Pick<ActivityResponseDto, 'user'>,
-): ActivityResponseDto => ({
-  id: crypto.randomUUID(),
-  assetId: null,
-  type: ReactionType.Comment,
-  comment: 'A comment',
-  createdAt: new Date().toISOString(),
-  ...overrides,
-});
 
 const person = (overrides: Partial<PersonResponseDto> = {}): PersonResponseDto => {
   const id = overrides.id ?? crypto.randomUUID();
@@ -330,22 +305,6 @@ const face = (overrides: Partial<AssetFaceResponseDto> = {}): AssetFaceResponseD
   ...overrides,
 });
 
-const library = (overrides: Partial<LibraryResponseDto> = {}): LibraryResponseDto => {
-  const now = new Date().toISOString();
-  return {
-    id: crypto.randomUUID(),
-    name: 'Library',
-    ownerId: adminUserId,
-    assetCount: 0,
-    importPaths: [],
-    exclusionPatterns: [],
-    createdAt: now,
-    updatedAt: now,
-    refreshedAt: null,
-    ...overrides,
-  };
-};
-
 const apiKey = (overrides: Partial<ApiKeyResponseDto> = {}): ApiKeyResponseDto => {
   const now = new Date().toISOString();
   return { id: crypto.randomUUID(), name: 'API Key', permissions: [], createdAt: now, updatedAt: now, ...overrides };
@@ -365,65 +324,6 @@ const session = (overrides: Partial<SessionResponseDto> = {}): SessionResponseDt
     ...overrides,
   };
 };
-
-const passkey = (overrides: Partial<PasskeyResponseDto> = {}): PasskeyResponseDto => {
-  const now = new Date().toISOString();
-  return { id: crypto.randomUUID(), name: 'Passkey', createdAt: now, updatedAt: now, usedAt: now, ...overrides };
-};
-
-const workflow = (overrides: Partial<WorkflowResponseDto> = {}): WorkflowResponseDto => {
-  const now = new Date().toISOString();
-  return {
-    id: crypto.randomUUID(),
-    name: 'Workflow',
-    description: null,
-    enabled: true,
-    logging: false,
-    trigger: WorkflowTrigger.AssetCreate,
-    steps: [],
-    createdAt: now,
-    updatedAt: now,
-    ...overrides,
-  };
-};
-
-const workflowLog = (overrides: Partial<WorkflowLogEntryDto> = {}): WorkflowLogEntryDto => ({
-  id: crypto.randomUUID(),
-  at: new Date().toISOString(),
-  result: WorkflowResult.Completed,
-  ...overrides,
-});
-
-const pluginMethod = (overrides: Partial<PluginMethodResponseDto> = {}): PluginMethodResponseDto => {
-  const key = overrides.key ?? `plugin#method-${pluginMethodIndex++}`;
-  return {
-    key,
-    name: key,
-    title: key,
-    description: '',
-    hostFunctions: false,
-    types: [WorkflowType.AssetV1],
-    uiHints: [],
-    ...overrides,
-  };
-};
-
-const sharedLink = (overrides: Partial<SharedLinkResponseDto> = {}): SharedLinkResponseDto => ({
-  id: crypto.randomUUID(),
-  key: alphanumeric(64),
-  slug: null,
-  type: SharedLinkType.Individual,
-  userId: adminUserId,
-  description: null,
-  password: null,
-  expiresAt: null,
-  allowDownload: true,
-  allowUpload: false,
-  showMetadata: true,
-  assets: [],
-  createdAt: new Date().toISOString(),
-  ...overrides,
-});
 
 const queue = ({
   statistics,
@@ -462,13 +362,6 @@ const authStatus = (overrides: Partial<AuthStatusResponseDto> = {}): AuthStatusR
   pinCode: false,
   password: true,
   isElevated: false,
-  ...overrides,
-});
-
-const license = (overrides: Partial<UserLicense> = {}): UserLicense => ({
-  licenseKey: `IMCL-${Array.from({ length: 8 }, () => alphanumeric(4).toUpperCase()).join('-')}`,
-  activationKey: alphanumeric(64),
-  activatedAt: new Date().toISOString(),
   ...overrides,
 });
 
@@ -706,7 +599,6 @@ const defaultMonths = (): MonthSpec[] => {
 };
 
 export const factory = {
-  activity,
   user,
   preferences,
   asset,
@@ -718,20 +610,13 @@ export const factory = {
   stack,
   ocr,
   tag,
-  sharedLink,
-  workflow,
-  workflowLog,
   face,
-  library,
   apiKey,
   session,
-  passkey,
-  pluginMethod,
   queue,
   partner,
   clusterGroupRequest,
   authStatus,
-  license,
   assetEdit,
   integrityReportItem,
   memories,

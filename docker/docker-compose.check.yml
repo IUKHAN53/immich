@@ -1,0 +1,37 @@
+# In-house fork: a long-running dev container for type-checks, tests and codegen (no database, no server).
+#   docker compose -f docker/docker-compose.check.yml up -d --build
+#   docker compose -f docker/docker-compose.check.yml exec dev bash -c "cd server && pnpm check"
+# Source is bind-mounted; node_modules and build caches live in named volumes so they stay fast on Windows.
+
+name: immich-check
+
+services:
+  dev:
+    image: immich-server-dev:latest
+    build:
+      context: ../
+      dockerfile: server/Dockerfile.dev
+      target: dev
+    command: ['exec tail -f /dev/null']
+    tmpfs:
+      - /tmp:exec
+    volumes:
+      - ..:/usr/src/app
+      - build_cache:/buildcache
+      - app_node_modules:/usr/src/app/node_modules
+      - server_node_modules:/usr/src/app/server/node_modules
+      - web_node_modules:/usr/src/app/web/node_modules
+      - sdk_node_modules:/usr/src/app/packages/sdk/node_modules
+      - native_node_modules:/usr/src/app/native/crates/native_core_node/node_modules
+      - native_dist:/usr/src/app/native/crates/native_core_node/dist
+      - sveltekit:/usr/src/app/web/.svelte-kit
+
+volumes:
+  build_cache:
+  app_node_modules:
+  server_node_modules:
+  web_node_modules:
+  sdk_node_modules:
+  native_node_modules:
+  native_dist:
+  sveltekit:

@@ -21,7 +21,7 @@
     );
 </script>
 
-{#if !authManager.isSharedLink && authManager.authenticated && authManager.preferences.ratings.enabled}
+{#if authManager.authenticated && authManager.preferences.ratings.enabled}
   <section class="px-4 pt-4">
     <StarRating {rating} readOnly={!isOwner} onRating={(rating) => void handleChangeRating(rating)} />
   </section>

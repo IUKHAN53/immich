@@ -9,15 +9,8 @@ import { ControllerContext, controllerSetup, mockBaseService } from 'test/utils.
 
 /** Returns a full config that passes Zod validation (required URLs and min lengths). */
 function validConfig() {
-  const config = cloneDeep(defaults) as typeof defaults & {
-    oauth: { mobileRedirectUri: string };
-    notifications: { smtp: { from: string; transport: { host: string } } };
-    server: { externalDomain: string };
-  };
-  config.oauth.mobileRedirectUri ||= 'https://example.com';
+  const config = cloneDeep(defaults) as typeof defaults & { server: { externalDomain: string } };
   config.server.externalDomain ||= 'https://example.com';
-  config.notifications.smtp.from ||= 'noreply@example.com';
-  config.notifications.smtp.transport.host ||= 'localhost';
   return config;
 }
 

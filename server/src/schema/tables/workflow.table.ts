@@ -1,4 +1,3 @@
-import { WorkflowTrigger } from '@immich/plugin-sdk';
 import {
   Column,
   CreateDateColumn,
@@ -10,6 +9,7 @@ import {
   type Generated,
 } from '@immich/sql-tools';
 import { UpdateIdColumn, UpdatedAtTrigger } from 'src/decorators.js';
+import { WorkflowTrigger } from 'src/plugin-sdk.js';
 import { UserTable } from 'src/schema/tables/user.table.js';
 
 @Table('workflow')

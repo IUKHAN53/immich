@@ -107,7 +107,6 @@
 
   <Portal target="body">
     <AssetSelectControlBar>
-      <ActionButton action={Actions.CreateSharedLink} />
       <SelectAllAction {timelineManager} assetInteraction={assetMultiSelectManager} />
       <ActionButton action={Actions.AddToAlbum} />
 

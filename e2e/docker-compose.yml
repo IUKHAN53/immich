@@ -1,14 +1,6 @@
 name: immich-e2e
 
 services:
-  e2e-auth-server:
-    container_name: immich-e2e-auth-server
-    build:
-      context: ../
-      dockerfile: packages/e2e-auth-server/Dockerfile
-    ports:
-      - 2286:2286
-
   immich-server:
     container_name: immich-e2e-server
     image: immich-server:latest
@@ -30,7 +22,6 @@ services:
       DB_PASSWORD: postgres
       DB_DATABASE_NAME: immich
       IMMICH_CONFIG_MACHINE_LEARNING_ENABLED: 'false'
-      IMMICH_TELEMETRY_INCLUDE: all
       IMMICH_ENV: testing
       IMMICH_PORT: '2285'
       IMMICH_IGNORE_MOUNT_CHECK_ERRORS: 'true'

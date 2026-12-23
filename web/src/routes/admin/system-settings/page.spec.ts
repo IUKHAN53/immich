@@ -46,28 +46,6 @@ describe('transcoding settings', () => {
   });
 });
 
-describe('authentication settings', () => {
-  test('unlinks all OAuth accounts after confirmation', async ({ data, router, render, settle, api, app }) => {
-    data.adminConfig.oauth.enabled = true;
-    await router.goto(Route.systemSettings());
-    await render(Page, load);
-    await app.admin.settings.open('admin.authentication_settings');
-    await app.admin.settings.open('admin.oauth_settings');
-
-    await app.admin.settings.unlinkAllOAuthAccountsButton.click();
-    await app.cancelButton.click();
-    await settle();
-
-    expect(api.unlinkAllOAuthAccountsAdmin).not.toHaveBeenCalled();
-
-    await app.admin.settings.unlinkAllOAuthAccountsButton.click();
-    await app.confirmButton.click();
-    await settle();
-
-    expect(api.unlinkAllOAuthAccountsAdmin).toHaveBeenCalled();
-  });
-});
-
 describe('storage template previews', () => {
   test('shows the previews rendered by the server', async ({ data, router, render, api, app }) => {
     data.adminConfig.storageTemplate.enabled = true;
@@ -341,80 +319,5 @@ describe('settings set outside the database', () => {
     await expect
       .element(app.admin.settings.storageTemplate.option('admin.storage_template_option_none'))
       .toBeDisabled();
-  });
-});
-
-describe('email notification settings', () => {
-  const smtp = {
-    enabled: true,
-    from: 'Immich <noreply@example.com>',
-    replyTo: '',
-    transport: {
-      ignoreCert: false,
-      host: 'smtp.example.com',
-      port: 587,
-      secure: false,
-      username: 'immich',
-      password: 'secret',
-    },
-  };
-
-  test.beforeEach(async ({ data, router, render }) => {
-    data.adminConfig.notifications.smtp = structuredClone(smtp);
-    await router.goto(`${Route.systemSettings()}?isOpen=notifications+email`);
-    await render(Page, load);
-  });
-
-  test('sends a test email with the edited settings and saves them', async ({ settle, api, app }) => {
-    await app.admin.settings.notifications.secureSwitch.click();
-
-    await app.admin.settings.notifications.sendTestEmailButton.click();
-    await settle();
-
-    const edited = { ...smtp, transport: { ...smtp.transport, secure: true } };
-    expect(api.sendTestEmailAdmin).toHaveBeenCalledWith({
-      body: { ...edited, replyTo: 'Immich <noreply@example.com>' },
-    });
-    expect(api.updateAdminConfig).toHaveBeenCalledWith({
-      body: expect.objectContaining({ notifications: expect.objectContaining({ smtp: edited }) }),
-    });
-  });
-
-  test('keeps the edited settings when the test email fails', async ({ settle, api, logger, app }) => {
-    api.on({ sendTestEmailAdmin: () => ({ status: 400, json: { message: 'Connection refused', statusCode: 400 } }) });
-    await app.admin.settings.notifications.secureSwitch.click();
-
-    await app.admin.settings.notifications.sendTestEmailButton.click();
-    await settle();
-
-    expect(api.sendTestEmailAdmin).toHaveBeenCalled();
-    expect(api.updateAdminConfig).not.toHaveBeenCalled();
-    expect(logger.error).toHaveBeenCalledWith(/handleError/);
-    await expect.element(app.admin.settings.notifications.secureSwitch).toBeChecked();
-  });
-});
-
-describe('apprise notification settings', () => {
-  const apprise = { enabled: true, url: 'http://apprise:8000', configId: '', username: '', password: '', timeout: 20 };
-
-  test.beforeEach(async ({ data, router, render }) => {
-    data.adminConfig.notifications.smtp.enabled = true;
-    data.adminConfig.notifications.apprise = structuredClone(apprise);
-    await router.goto(`${Route.systemSettings()}?isOpen=notifications+email+apprise`);
-    await render(Page, load);
-  });
-
-  test('tests the edited apprise settings and saves only those', async ({ data, settle, api, app }) => {
-    const smtp = structuredClone(data.adminConfig.notifications.smtp);
-    await app.admin.settings.notifications.secureSwitch.click();
-    await app.admin.settings.notifications.appriseTimeoutInput.fill('30');
-
-    await app.admin.settings.notifications.sendTestAppriseButton.click();
-    await settle();
-
-    expect(api.sendTestAppriseAdmin).toHaveBeenCalledWith({ body: { ...apprise, timeout: 30 } });
-    expect(api.updateAdminConfig).toHaveBeenCalledWith({
-      body: expect.objectContaining({ notifications: { smtp, apprise: { ...apprise, timeout: 30 } } }),
-    });
   });
 });

@@ -1,10 +1,5 @@
 import { emptyMapStyleUrl } from '#test/common/helpers.ts';
 import type { ResponseOf } from '#test/common/types.ts';
-import type {
-  BackendFeaturesResponseDto,
-  ImmichBackupStatusDto,
-  IntegrationsResponseDto,
-} from '@futo-org/backups-orchestrator-ui/sdk';
 import {
   AudioCodec,
   CQMode,
@@ -12,8 +7,6 @@ import {
   ImageEffort,
   ImageFormat,
   LogLevel,
-  OAuthTokenEndpointAuthMethod,
-  ReleaseChannel,
   ToneMapping,
   TranscodeHWAccel,
   TranscodePolicy,
@@ -45,7 +38,7 @@ const publicConfig = (overrides: Partial<ResponseOf<'getPublicConfig'>> = {}): R
     darkStyle: emptyMapStyleUrl,
   },
   oauth: { autoLaunch: false, buttonText: 'Login with OAuth', enabled: false },
-  passkey: { enabled: true },
+  passkey: { enabled: false },
   passwordLogin: { enabled: true },
   server: { loginPageMessage: '' },
   ...overrides,
@@ -68,12 +61,11 @@ const userConfig = (overrides: Partial<ResponseOf<'getUserConfig'>> = {}): Respo
     darkStyle: 'https://tiles.immich.cloud/v1/style/dark.json',
   },
   reverseGeocoding: { enabled: true },
-  oauth: { autoLaunch: false, buttonText: 'Login with OAuth', enabled: false, accountManagementUrl: '' },
-  passkey: { enabled: true },
+  oauth: { autoLaunch: false, buttonText: 'Login with OAuth', enabled: false },
+  passkey: { enabled: false },
   passwordLogin: { enabled: true },
   image: { thumbnail: { size: 250 }, preview: { size: 1440 }, fullsize: { enabled: false } },
   trash: { enabled: true, days: 30 },
-  notifications: { smtp: { enabled: false }, apprise: { enabled: false } },
   server: { externalDomain: '', loginPageMessage: '', publicUsers: true },
   user: { deleteDelay: 7 },
   ...overrides,
@@ -122,7 +114,6 @@ const storageTemplateOptions = (): ResponseOf<'getAdminStorageTemplateOptions'> 
 const aboutInfo = (overrides: Partial<ResponseOf<'getAboutInfo'>> = {}): ResponseOf<'getAboutInfo'> => ({
   version: 'v2.2.3',
   versionUrl: 'https://github.com/immich-app/immich/releases/tag/v2.2.3',
-  licensed: false,
   build: '1234567890',
   buildUrl: 'https://github.com/immich-app/immich/actions/runs/1234567890',
   buildImage: 'test',
@@ -210,10 +201,8 @@ const adminConfig = (overrides: Partial<ResponseOf<'getAdminConfig'>> = {}): Res
     migration: { concurrency: 5 },
     search: { concurrency: 5 },
     sidecar: { concurrency: 5 },
-    library: { concurrency: 5 },
     notifications: { concurrency: 5 },
     ocr: { concurrency: 1 },
-    workflow: { concurrency: 5 },
     editor: { concurrency: 2 },
     integrityCheck: { concurrency: 1 },
   },
@@ -240,31 +229,8 @@ const adminConfig = (overrides: Partial<ResponseOf<'getAdminConfig'>> = {}): Res
   },
   reverseGeocoding: { enabled: true },
   metadata: { faces: { import: false } },
-  oauth: {
-    autoLaunch: false,
-    autoRegister: true,
-    buttonText: 'Login with OAuth',
-    clientId: '',
-    clientSecret: '',
-    defaultStorageQuota: null,
-    enabled: false,
-    issuerUrl: '',
-    accountManagementUrl: '',
-    endSessionEndpoint: '',
-    mobileOverrideEnabled: false,
-    mobileRedirectUri: '',
-    prompt: '',
-    scope: 'openid email profile',
-    signingAlgorithm: 'RS256',
-    profileSigningAlgorithm: 'none',
-    storageLabelClaim: 'preferred_username',
-    storageQuotaClaim: 'immich_quota',
-    roleClaim: 'immich_role',
-    tokenEndpointAuthMethod: OAuthTokenEndpointAuthMethod.ClientSecretPost,
-    timeout: 30_000,
-    allowInsecureRequests: false,
-  },
-  passkey: { enabled: true, domain: null, additionalDomains: [] },
+  oauth: { autoLaunch: false, buttonText: 'Login with OAuth', enabled: false },
+  passkey: { enabled: false },
   passwordLogin: { enabled: true },
   storageTemplate: {
     enabled: false,
@@ -278,7 +244,6 @@ const adminConfig = (overrides: Partial<ResponseOf<'getAdminConfig'>> = {}): Res
     extractEmbedded: false,
     fullsize: { enabled: false, format: ImageFormat.Jpeg, quality: 80, progressive: false, effort: ImageEffort.Medium },
   },
-  newVersionCheck: { enabled: true, channel: ReleaseChannel.Stable },
   nightlyTasks: {
     startTime: '00:00',
     databaseCleanup: true,
@@ -290,18 +255,7 @@ const adminConfig = (overrides: Partial<ResponseOf<'getAdminConfig'>> = {}): Res
   },
   trash: { enabled: true, days: 30 },
   theme: { customCss: '' },
-  library: { scan: { enabled: true, cronExpression: '0 0 * * *' }, watch: { enabled: false } },
   server: { externalDomain: '', loginPageMessage: '', publicUsers: true },
-  notifications: {
-    smtp: {
-      enabled: false,
-      from: '',
-      replyTo: '',
-      transport: { ignoreCert: false, host: '', port: 587, secure: false, username: '', password: '' },
-    },
-    apprise: { enabled: false, url: '', configId: '', username: '', password: '', timeout: 20 },
-  },
-  templates: { email: { welcomeTemplate: '', albumInviteTemplate: '', albumUpdateTemplate: '' } },
   user: { deleteDelay: 7 },
   ...overrides,
 });
@@ -322,7 +276,6 @@ const queues = (): ResponseOf<'getQueuesLegacy'> => ({
   faceDetection: idleQueue(),
   facialRecognition: idleQueue(),
   integrityCheck: idleQueue(),
-  library: idleQueue(),
   metadataExtraction: idleQueue(),
   migration: idleQueue(),
   notifications: idleQueue(),
@@ -333,7 +286,6 @@ const queues = (): ResponseOf<'getQueuesLegacy'> => ({
   storageTemplateMigration: idleQueue(),
   thumbnailGeneration: idleQueue(),
   videoConversion: idleQueue(),
-  workflow: idleQueue(),
 });
 
 const idleQueue = () => ({
@@ -346,12 +298,6 @@ const integrityReport = (): ResponseOf<'getIntegrityReportSummary'> => ({
   missing_file: 0,
   untracked_file: 0,
 });
-
-const futoBackupsIntegrations = (): IntegrationsResponseDto => ({});
-
-const futoBackupsStatus = (): ImmichBackupStatusDto => ({ resticAvailable: true });
-
-const futoBackupsFeatures = (): BackendFeaturesResponseDto => ({ features: {} });
 
 export const payload = {
   serverConfig,
@@ -369,7 +315,4 @@ export const payload = {
   backups,
   storageTemplateOptions,
   integrityReport,
-  futoBackupsIntegrations,
-  futoBackupsStatus,
-  futoBackupsFeatures,
 };

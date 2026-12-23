@@ -5,8 +5,6 @@
   import OnEvents from '#lib/components/OnEvents.svelte';
   import AlbumMap from '#lib/components/album-page/AlbumMap.svelte';
   import AlbumSummary from '#lib/components/album-page/AlbumSummary.svelte';
-  import ActivityStatus from '#lib/components/asset-viewer/ActivityStatus.svelte';
-  import ActivityViewer from '#lib/components/asset-viewer/ActivityViewer.svelte';
   import ControlAppBar from '#lib/components/shared-components/ControlAppBar.svelte';
   import UserAvatar from '#lib/components/shared-components/UserAvatar.svelte';
   import ButtonContextMenu from '#lib/components/shared-components/context-menu/ButtonContextMenu.svelte';
@@ -20,24 +18,16 @@
   import { AlbumPageViewMode } from '#lib/constants.ts';
   import { AssetMultiSelectManager, assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { onResourceDelete } from '#lib/managers/resource-manager.svelte.ts';
   import { TimelineManager } from '#lib/managers/timeline-manager/timeline-manager.svelte.ts';
   import type { TimelineAsset } from '#lib/managers/timeline-manager/types.ts';
-  import {
-    createActivityMutation,
-    deleteActivityMutation,
-    getActivityStatisticsQuery,
-    getMyLikeQuery,
-    invalidateActivities,
-  } from '#lib/queries/activity.query.ts';
   import {
     deleteAlbumMutation,
     getAlbumInfoQuery,
     invalidateAlbum,
     updateAlbumInfoMutation,
   } from '#lib/queries/album.query.ts';
-  import { createPreloadedQuery, createQuery, executeMutation } from '#lib/queries/client.ts';
+  import { createPreloadedQuery, executeMutation } from '#lib/queries/client.ts';
   import { getUserConfigQuery } from '#lib/queries/config-user.query.ts';
   import { Route } from '#lib/route.ts';
   import { getAlbumActions, getAlbumAssetsActions, isAlbumEditor, isAlbumOwner } from '#lib/services/album.service.ts';
@@ -47,7 +37,7 @@
   import { handlePromiseError } from '#lib/utils.ts';
   import { delay } from '#lib/utils/asset-utils.ts';
   import { isAlbumsRoute, navigate, type AssetGridRouteSearchParams } from '#lib/utils/navigation.ts';
-  import { AlbumUserRole, AssetVisibility, ReactionType } from '@immich/sdk';
+  import { AlbumUserRole, AssetVisibility } from '@immich/sdk';
   import { ActionButton, CommandPaletteDefaultProvider, Icon, IconButton } from '@immich/ui';
   import {
     mdiAccountEye,
@@ -57,13 +47,10 @@
     mdiDotsVertical,
     mdiImageOutline,
     mdiImagePlusOutline,
-    mdiLink,
     mdiPlus,
     mdiPresentationPlay,
   } from '@mdi/js';
-  import { type MutationMeta } from '@tanstack/svelte-query';
   import { t } from 'svelte-i18n';
-  import { fly } from 'svelte/transition';
   import { goto, onNavigate } from '$app/navigation';
   import type { PageProps } from './$types';
   import AlbumDescription from './AlbumDescription.svelte';
@@ -78,35 +65,17 @@
     () => void goto(Route.albums()),
   );
   let viewMode: AlbumPageViewMode = $state(AlbumPageViewMode.VIEW);
-  const isShared = $derived(viewMode !== AlbumPageViewMode.SELECT_ASSETS && album.albumUsers.length > 1);
 
   const queries = {
     config: createPreloadedQuery(getUserConfigQuery),
-    activityStatistics: createQuery(() => ({
-      ...getActivityStatisticsQuery({ albumId: album.id }),
-      enabled: isShared,
-    })),
-    myLike: createQuery(() => ({ ...getMyLikeQuery({ albumId: album.id }), enabled: isShared })),
   };
   const config = $derived(queries.config.data);
-  const commentCount = $derived(queries.activityStatistics.data?.comments ?? 0);
-  const myLike = $derived(queries.myLike.data ?? null);
   let { slideshowState, slideshowNavigation } = slideshowStore;
   let oldAt: AssetGridRouteSearchParams | null | undefined = $state();
   let timelineManager = $state<TimelineManager>() as TimelineManager;
   let showAlbumUsers = $derived(timelineManager?.showAssetOwners ?? false);
 
   const timelineMultiSelectManager = new AssetMultiSelectManager();
-
-  const handleFavorite = async () => {
-    const meta: MutationMeta = { error: { toast: 'errors.cant_change_asset_favorite' } };
-    await (myLike
-      ? executeMutation(() => deleteActivityMutation(meta), [{ id: myLike.id }])
-      : executeMutation(
-          () => createActivityMutation(meta),
-          [{ activityCreateDto: { albumId: album.id, type: ReactionType.Like } }],
-        ));
-  };
 
   const handleStartSlideshow = async () => {
     const asset =
@@ -164,7 +133,6 @@
 
   const onAlbumRemoveAssets = async ({ albumIds }: { assetIds: string[]; albumIds: string[] }) => {
     if (albumIds.includes(album.id)) {
-      await invalidateActivities({ albumId: album.id });
       await delay(1000);
       await refreshAlbum();
     }
@@ -225,12 +193,6 @@
   const containsEditors = $derived(album?.shared && album.albumUsers.some(({ role }) => role === AlbumUserRole.Editor));
   const albumUsers = $derived(showAlbumUsers && containsEditors ? album.albumUsers.map(({ user }) => user) : []);
 
-  $effect(() => {
-    if (!album.isActivityEnabled && commentCount === 0) {
-      assetViewerManager.closeActivityPanel();
-    }
-  });
-
   const options = $derived.by(() => {
     if (viewMode === AlbumPageViewMode.SELECT_ASSETS) {
       return {
@@ -244,9 +206,6 @@
 
   const isOwned = $derived(isAlbumOwner(album));
 
-  let showActivityStatus = $derived(
-    album.albumUsers.length > 1 && !assetViewerManager.isViewing && (album.isActivityEnabled || commentCount > 0),
-  );
   const isEditor = $derived(isAlbumEditor(album));
 
   const isSelectionMode = $derived(
@@ -287,11 +246,7 @@
   });
 </script>
 
-<OnEvents
-  {onAlbumAddAssets}
-  {onAlbumRemoveAssets}
-  onAssetsDelete={() => Promise.all([refreshAlbum(), invalidateActivities({ albumId: album.id })])}
-/>
+<OnEvents {onAlbumAddAssets} {onAlbumRemoveAssets} onAssetsDelete={refreshAlbum} />
 
 <CommandPaletteDefaultProvider name={$t('album')} actions={[AddAssets, Upload, Close, ...Object.values(Actions)]} />
 
@@ -305,7 +260,6 @@
         bind:timelineManager
         {options}
         assetInteraction={currentAssetIntersection}
-        {isShared}
         {isSelectionMode}
         {singleSelect}
         {showArchiveIcon}
@@ -324,7 +278,7 @@
               {/if}
 
               <!-- ALBUM SHARING -->
-              {#if album.albumUsers.length > 1 || (album.hasSharedLink && isOwned)}
+              {#if album.albumUsers.length > 1}
                 <div class="my-3 flex gap-x-1">
                   <button
                     class="flex gap-x-1"
@@ -344,16 +298,6 @@
                         color="secondary"
                         size="medium"
                         icon={mdiDotsHorizontal}
-                      />
-                    {/if}
-
-                    {#if album.hasSharedLink && isOwned}
-                      <IconButton
-                        aria-label={$t('shared_link_manage_links')}
-                        color="secondary"
-                        size="medium"
-                        shape="round"
-                        icon={mdiLink}
                       />
                     {/if}
                   </button>
@@ -385,25 +329,12 @@
           {/if}
         {/if}
       </Timeline>
-
-      {#if showActivityStatus}
-        <div class="absolute inset-e-0 bottom-0 z-2 me-12 mb-6">
-          <ActivityStatus
-            disabled={!album.isActivityEnabled}
-            isLiked={myLike}
-            numberOfComments={commentCount}
-            numberOfLikes={undefined}
-            onFavorite={handleFavorite}
-          />
-        </div>
-      {/if}
     </main>
 
     {#if assetMultiSelectManager.selectionActive}
       <AssetSelectControlBar>
         {const Actions = $derived(getAssetBulkActions($t, album))}
         <CommandPaletteDefaultProvider name={$t('assets')} actions={Object.values(Actions)} />
-        <ActionButton action={Actions.CreateSharedLink} />
 
         <SelectAllAction {timelineManager} assetInteraction={assetMultiSelectManager} />
 
@@ -540,18 +471,6 @@
       {/if}
     {/if}
   </div>
-  {#if album.albumUsers.length > 1 && album && assetViewerManager.isShowActivityPanel && authManager.authenticated && !assetViewerManager.isViewing}
-    <div class="flex">
-      <div
-        transition:fly={{ duration: 150 }}
-        id="activity-panel"
-        class="z-2 w-90 overflow-y-auto transition-all md:w-115 dark:border-l dark:border-s-immich-dark-gray"
-        translate="yes"
-      >
-        <ActivityViewer disabled={!album.isActivityEnabled} albumUsers={album.albumUsers} albumId={album.id} />
-      </div>
-    </div>
-  {/if}
 </div>
 
 <style>

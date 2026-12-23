@@ -3,17 +3,15 @@ import { Insertable } from 'kysely';
 import sanitize from 'sanitize-filename';
 import { SALT_ROUNDS } from 'src/constants.js';
 import { StorageCore } from 'src/cores/storage.core.js';
-import { AuthSharedLink, UserAdmin } from 'src/database.js';
+import { UserAdmin } from 'src/database.js';
 import { mapLoginResponse } from 'src/dtos/auth.dto.js';
 import { SystemConfig } from 'src/dtos/config.dto.js';
 import { SystemMetadataKey } from 'src/enum.js';
 import { AccessRepository } from 'src/repositories/access.repository.js';
-import { ActivityRepository } from 'src/repositories/activity.repository.js';
 import { AlbumUserRepository } from 'src/repositories/album-user.repository.js';
 import { AlbumRepository } from 'src/repositories/album.repository.js';
 import { ApiKeyRepository } from 'src/repositories/api-key.repository.js';
 import { AppRepository } from 'src/repositories/app.repository.js';
-import { AppriseRepository } from 'src/repositories/apprise.repository.js';
 import { AssetEditRepository } from 'src/repositories/asset-edit.repository.js';
 import { AssetFileRepository } from 'src/repositories/asset-file.repository.js';
 import { AssetJobRepository } from 'src/repositories/asset-job.repository.js';
@@ -27,11 +25,9 @@ import { CryptoRepository } from 'src/repositories/crypto.repository.js';
 import { DatabaseRepository } from 'src/repositories/database.repository.js';
 import { DownloadRepository } from 'src/repositories/download.repository.js';
 import { DuplicateRepository } from 'src/repositories/duplicate.repository.js';
-import { EmailRepository } from 'src/repositories/email.repository.js';
 import { EventRepository } from 'src/repositories/event.repository.js';
 import { IntegrityRepository } from 'src/repositories/integrity.repository.js';
 import { JobRepository } from 'src/repositories/job.repository.js';
-import { LibraryRepository } from 'src/repositories/library.repository.js';
 import { LockRepository } from 'src/repositories/lock.repository.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { MachineLearningRepository } from 'src/repositories/machine-learning.repository.js';
@@ -41,35 +37,27 @@ import { MemoryRepository } from 'src/repositories/memory.repository.js';
 import { MetadataRepository } from 'src/repositories/metadata.repository.js';
 import { MoveRepository } from 'src/repositories/move.repository.js';
 import { NotificationRepository } from 'src/repositories/notification.repository.js';
-import { OAuthRepository } from 'src/repositories/oauth.repository.js';
 import { OcrRepository } from 'src/repositories/ocr.repository.js';
 import { PartnerRepository } from 'src/repositories/partner.repository.js';
-import { PasskeyRepository } from 'src/repositories/passkey.repository.js';
 import { PersonUserRepository } from 'src/repositories/person-user.repository.js';
 import { PersonRepository } from 'src/repositories/person.repository.js';
-import { PluginRepository } from 'src/repositories/plugin.repository.js';
 import { ProcessRepository } from 'src/repositories/process.repository.js';
 import { ResourceRepository } from 'src/repositories/resource.repository.js';
 import { SearchRepository } from 'src/repositories/search.repository.js';
 import { ServerInfoRepository } from 'src/repositories/server-info.repository.js';
 import { SessionRepository } from 'src/repositories/session.repository.js';
-import { SharedLinkAssetRepository } from 'src/repositories/shared-link-asset.repository.js';
-import { SharedLinkRepository } from 'src/repositories/shared-link.repository.js';
 import { StackRepository } from 'src/repositories/stack.repository.js';
 import { StorageRepository } from 'src/repositories/storage.repository.js';
 import { SyncCheckpointRepository } from 'src/repositories/sync-checkpoint.repository.js';
 import { SyncRepository } from 'src/repositories/sync.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
 import { TagRepository } from 'src/repositories/tag.repository.js';
-import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import { TrashRepository } from 'src/repositories/trash.repository.js';
 import { UserRepository } from 'src/repositories/user.repository.js';
 import { VersionHistoryRepository } from 'src/repositories/version-history.repository.js';
 import { VideoStreamRepository } from 'src/repositories/video-stream.repository.js';
 import { ViewRepository } from 'src/repositories/view-repository.js';
-import { WebAuthnRepository } from 'src/repositories/webauthn.repository.js';
 import { WebsocketRepository } from 'src/repositories/websocket.repository.js';
-import { WorkflowRepository } from 'src/repositories/workflow.repository.js';
 import { UserTable } from 'src/schema/tables/user.table.js';
 import type { LoginDetails } from 'src/services/auth.service.js';
 import type { ClassConstructor } from 'src/types.js';
@@ -86,12 +74,10 @@ import { getConfig, getResolvedConfig, updateConfig } from 'src/utils/config.js'
 export const BASE_SERVICE_DEPENDENCIES = [
   LoggingRepository,
   AccessRepository,
-  ActivityRepository,
   AlbumRepository,
   AlbumUserRepository,
   ApiKeyRepository,
   AppRepository,
-  AppriseRepository,
   AssetRepository,
   AssetEditRepository,
   AssetFileRepository,
@@ -105,11 +91,9 @@ export const BASE_SERVICE_DEPENDENCIES = [
   DatabaseRepository,
   DownloadRepository,
   DuplicateRepository,
-  EmailRepository,
   EventRepository,
   IntegrityRepository,
   JobRepository,
-  LibraryRepository,
   LockRepository,
   MachineLearningRepository,
   MapRepository,
@@ -118,35 +102,27 @@ export const BASE_SERVICE_DEPENDENCIES = [
   MetadataRepository,
   MoveRepository,
   NotificationRepository,
-  OAuthRepository,
   OcrRepository,
   PartnerRepository,
-  PasskeyRepository,
   PersonRepository,
   PersonUserRepository,
-  PluginRepository,
   ProcessRepository,
   ResourceRepository,
   SearchRepository,
   ServerInfoRepository,
   SessionRepository,
-  SharedLinkRepository,
-  SharedLinkAssetRepository,
   StackRepository,
   StorageRepository,
   SyncRepository,
   SyncCheckpointRepository,
   SystemMetadataRepository,
   TagRepository,
-  TelemetryRepository,
   TrashRepository,
   UserRepository,
   VersionHistoryRepository,
   VideoStreamRepository,
   ViewRepository,
-  WebAuthnRepository,
   WebsocketRepository,
-  WorkflowRepository,
 ] as const;
 
 @Injectable()
@@ -156,12 +132,10 @@ export class BaseService {
   constructor(
     protected logger: LoggingRepository,
     protected accessRepository: AccessRepository,
-    protected activityRepository: ActivityRepository,
     protected albumRepository: AlbumRepository,
     protected albumUserRepository: AlbumUserRepository,
     protected apiKeyRepository: ApiKeyRepository,
     protected appRepository: AppRepository,
-    protected appriseRepository: AppriseRepository,
     protected assetRepository: AssetRepository,
     protected assetEditRepository: AssetEditRepository,
     protected assetFileRepository: AssetFileRepository,
@@ -175,11 +149,9 @@ export class BaseService {
     protected databaseRepository: DatabaseRepository,
     protected downloadRepository: DownloadRepository,
     protected duplicateRepository: DuplicateRepository,
-    protected emailRepository: EmailRepository,
     protected eventRepository: EventRepository,
     protected integrityRepository: IntegrityRepository,
     protected jobRepository: JobRepository,
-    protected libraryRepository: LibraryRepository,
     protected lockRepository: LockRepository,
     protected machineLearningRepository: MachineLearningRepository,
     protected mapRepository: MapRepository,
@@ -188,35 +160,27 @@ export class BaseService {
     protected metadataRepository: MetadataRepository,
     protected moveRepository: MoveRepository,
     protected notificationRepository: NotificationRepository,
-    protected oauthRepository: OAuthRepository,
     protected ocrRepository: OcrRepository,
     protected partnerRepository: PartnerRepository,
-    protected passkeyRepository: PasskeyRepository,
     protected personRepository: PersonRepository,
     protected personUserRepository: PersonUserRepository,
-    protected pluginRepository: PluginRepository,
     protected processRepository: ProcessRepository,
     protected resourceRepository: ResourceRepository,
     protected searchRepository: SearchRepository,
     protected serverInfoRepository: ServerInfoRepository,
     protected sessionRepository: SessionRepository,
-    protected sharedLinkRepository: SharedLinkRepository,
-    protected sharedLinkAssetRepository: SharedLinkAssetRepository,
     protected stackRepository: StackRepository,
     protected storageRepository: StorageRepository,
     protected syncRepository: SyncRepository,
     protected syncCheckpointRepository: SyncCheckpointRepository,
     protected systemMetadataRepository: SystemMetadataRepository,
     protected tagRepository: TagRepository,
-    protected telemetryRepository: TelemetryRepository,
     protected trashRepository: TrashRepository,
     protected userRepository: UserRepository,
     protected versionRepository: VersionHistoryRepository,
     protected videoStreamRepository: VideoStreamRepository,
     protected viewRepository: ViewRepository,
-    protected webAuthnRepository: WebAuthnRepository,
     protected websocketRepository: WebsocketRepository,
-    protected workflowRepository: WorkflowRepository,
   ) {
     this.logger.setContext(this.constructor.name);
     this.storageCore = StorageCore.create(
@@ -235,12 +199,10 @@ export class BaseService {
     const service = new Service(
       LoggingRepository.create(),
       ctx.accessRepository,
-      ctx.activityRepository,
       ctx.albumRepository,
       ctx.albumUserRepository,
       ctx.apiKeyRepository,
       ctx.appRepository,
-      ctx.appriseRepository,
       ctx.assetRepository,
       ctx.assetEditRepository,
       ctx.assetFileRepository,
@@ -254,11 +216,9 @@ export class BaseService {
       ctx.databaseRepository,
       ctx.downloadRepository,
       ctx.duplicateRepository,
-      ctx.emailRepository,
       ctx.eventRepository,
       ctx.integrityRepository,
       ctx.jobRepository,
-      ctx.libraryRepository,
       ctx.lockRepository,
       ctx.machineLearningRepository,
       ctx.mapRepository,
@@ -267,35 +227,27 @@ export class BaseService {
       ctx.metadataRepository,
       ctx.moveRepository,
       ctx.notificationRepository,
-      ctx.oauthRepository,
       ctx.ocrRepository,
       ctx.partnerRepository,
-      ctx.passkeyRepository,
       ctx.personRepository,
       ctx.personUserRepository,
-      ctx.pluginRepository,
       ctx.processRepository,
       ctx.resourceRepository,
       ctx.searchRepository,
       ctx.serverInfoRepository,
       ctx.sessionRepository,
-      ctx.sharedLinkRepository,
-      ctx.sharedLinkAssetRepository,
       ctx.stackRepository,
       ctx.storageRepository,
       ctx.syncRepository,
       ctx.syncCheckpointRepository,
       ctx.systemMetadataRepository,
       ctx.tagRepository,
-      ctx.telemetryRepository,
       ctx.trashRepository,
       ctx.userRepository,
       ctx.versionRepository,
       ctx.videoStreamRepository,
       ctx.viewRepository,
-      ctx.webAuthnRepository,
       ctx.websocketRepository,
-      ctx.workflowRepository,
     );
 
     service.logger.setContext(BaseService.name);
@@ -393,12 +345,7 @@ export class BaseService {
     return user;
   }
 
-  protected async createLoginResponse(
-    user: UserAdmin,
-    loginDetails: LoginDetails,
-    oauthSid?: string,
-    oauthBearerToken?: string,
-  ) {
+  protected async createLoginResponse(user: UserAdmin, loginDetails: LoginDetails) {
     const token = this.cryptoRepository.randomBytesAsText(32);
     const hashed = this.cryptoRepository.hashSha256(token);
 
@@ -408,8 +355,6 @@ export class BaseService {
       deviceType: loginDetails.deviceType,
       appVersion: loginDetails.appVersion,
       userId: user.id,
-      oauthSid: oauthSid ?? null,
-      oauthBearerToken: oauthBearerToken ?? null,
     });
 
     this.logger.debug(
@@ -422,25 +367,5 @@ export class BaseService {
     );
 
     return mapLoginResponse(user, token);
-  }
-
-  protected async addToSharedLink(sharedLink: AuthSharedLink, assetId: string) {
-    if (!sharedLink.albumId) {
-      await this.sharedLinkRepository.addAssets(sharedLink.id, [assetId]);
-      return;
-    }
-
-    const album = await this.albumRepository.getById(sharedLink.albumId);
-    if (!album) {
-      return;
-    }
-
-    await this.albumRepository.addAssetIds(album.id, [assetId]);
-    const userIds = album.albumUsers.map(({ user }) => user.id);
-    await this.eventRepository.emit('AlbumUpdate', {
-      id: album.id,
-      userIds,
-      recipientIds: userIds,
-    });
   }
 }

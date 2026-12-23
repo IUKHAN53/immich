@@ -5,7 +5,6 @@ import {
   AssetResponseDto,
   AssetVisibility,
   CreateAlbumDto,
-  CreateLibraryDto,
   JobCreateDto,
   MaintenanceAction,
   ManualJobName,
@@ -15,23 +14,17 @@ import {
   QueueCommandDto,
   QueueName,
   QueuesResponseLegacyDto,
-  SharedLinkCreateDto,
-  UpdateLibraryDto,
   UserAdminCreateDto,
   UserPreferencesUpdateDto,
-  ValidateLibraryDto,
   createAlbum,
   createApiKey,
   createJob,
-  createLibrary,
   createPartner,
   createPerson,
-  createSharedLink,
   createStack,
   createUserAdmin,
   deleteAssets,
   deleteDatabaseBackup,
-  deleteLibrary,
   getAssetInfo,
   getConfig,
   getConfigDefaults,
@@ -39,7 +32,6 @@ import {
   listDatabaseBackups,
   login,
   runQueueCommandLegacy,
-  scanLibrary,
   searchAssets,
   setBaseUrl,
   setMaintenanceMode,
@@ -49,10 +41,8 @@ import {
   updateAlbumUser,
   updateAssets,
   updateConfig,
-  updateLibrary,
   updateMyPreferences,
   upsertTags,
-  validate,
 } from '@immich/sdk';
 import { BrowserContext } from '@playwright/test';
 import { exec, spawn } from 'node:child_process';
@@ -455,20 +445,6 @@ export const utils = {
     ]);
   },
 
-  createSharedLink: (accessToken: string, dto: SharedLinkCreateDto) =>
-    createSharedLink({ sharedLinkCreateDto: dto }, { headers: asBearerAuth(accessToken) }),
-
-  createLibrary: (accessToken: string, dto: CreateLibraryDto) =>
-    createLibrary({ createLibraryDto: dto }, { headers: asBearerAuth(accessToken) }),
-
-  validateLibrary: (accessToken: string, id: string, dto: ValidateLibraryDto) =>
-    validate({ id, validateLibraryDto: dto }, { headers: asBearerAuth(accessToken) }),
-
-  updateLibrary: (accessToken: string, id: string, dto: UpdateLibraryDto) =>
-    updateLibrary({ id, updateLibraryDto: dto }, { headers: asBearerAuth(accessToken) }),
-
-  deleteLibrary: (accessToken: string, id: string) => deleteLibrary({ id }, { headers: asBearerAuth(accessToken) }),
-
   createPartner: (accessToken: string, id: string) =>
     createPartner({ partnerCreateDto: { sharedWithId: id } }, { headers: asBearerAuth(accessToken) }),
 
@@ -690,14 +666,6 @@ export const utils = {
     const { secret } = await utils.createApiKey(accessToken, [Permission.All]);
     await immichCli(['login', app, secret]);
     return secret;
-  },
-
-  scan: async (accessToken: string, id: string) => {
-    await scanLibrary({ id }, { headers: asBearerAuth(accessToken) });
-
-    await utils.waitForQueueFinish(accessToken, 'library');
-    await utils.waitForQueueFinish(accessToken, 'sidecar');
-    await utils.waitForQueueFinish(accessToken, 'metadataExtraction');
   },
 
   async poll<T>(cb: () => Promise<T>, validate: (value: T) => boolean, map?: (value: T) => any) {

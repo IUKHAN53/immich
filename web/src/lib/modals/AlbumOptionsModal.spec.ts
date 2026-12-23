@@ -6,6 +6,7 @@ import { queryClient } from '#lib/queries/client.ts';
 import type { MockData } from '#test/common/data.ts';
 import { factory } from '#test/unit/factories.ts';
 import { test } from '#test/unit/fixtures.ts';
+import { AssetOrder } from '@immich/sdk';
 import { addMessages, init } from 'svelte-i18n';
 import { beforeAll, expect } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -58,7 +59,8 @@ test('keeps contribution counts after changing a setting', async ({ data, settle
     },
   });
 
-  await app.albumOptions.commentsSwitch.click();
+  await app.albumOptions.orderSelect.click();
+  await app.albumOptions.option('oldest_first').click();
 
   await expect.poll(() => api.getAlbumContributions.calls).toHaveLength(2);
   await expect.element(app.albumOptions.text('2 items')).toBeVisible();
@@ -66,7 +68,7 @@ test('keeps contribution counts after changing a setting', async ({ data, settle
   await settle();
   expect(api.updateAlbumInfo).toHaveBeenCalledWith({
     params: { id: album.id },
-    body: { isActivityEnabled: false },
+    body: { order: AssetOrder.Asc },
   });
 });
 

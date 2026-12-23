@@ -119,15 +119,12 @@ export class AssetUploadService extends BaseService {
       return sendInconsistentLength(res);
     }
 
-    // a shared link upload should prove it has the file before a duplicate is added to the link
-    if (!auth.sharedLink) {
-      const duplicateId = await this.assetRepository.getUploadAssetIdByChecksum(auth.user.id, checksum);
-      if (duplicateId) {
-        if (isResumable) {
-          setComplete(res, true);
-        }
-        return sendDuplicate(res, duplicateId);
+    const duplicateId = await this.assetRepository.getUploadAssetIdByChecksum(auth.user.id, checksum);
+    if (duplicateId) {
+      if (isResumable) {
+        setComplete(res, true);
       }
+      return sendDuplicate(res, duplicateId);
     }
 
     const { id, path, createdAt } = await this.onStart(auth, assetData, checksum, uploadLength);
@@ -308,7 +305,7 @@ export class AssetUploadService extends BaseService {
     try {
       requireQuota(auth, uploadLength);
     } catch (error) {
-      const duplicate = await this.assetUploadRepository.getByChecksum(auth.user.id, checksum, auth.sharedLink?.id);
+      const duplicate = await this.assetUploadRepository.getByChecksum(auth.user.id, checksum);
       if (!duplicate) {
         throw error;
       }
@@ -323,13 +320,12 @@ export class AssetUploadService extends BaseService {
       ...assetData,
       id: assetId,
       ownerId: auth.user.id,
-      sharedLinkId: auth.sharedLink?.id,
       checksum,
       path,
       size: uploadLength,
     });
     if (!upload) {
-      const duplicate = await this.assetUploadRepository.getByChecksum(auth.user.id, checksum, auth.sharedLink?.id);
+      const duplicate = await this.assetUploadRepository.getByChecksum(auth.user.id, checksum);
       if (!duplicate) {
         throw new ConflictException('Another upload of this file is in progress');
       }
@@ -349,14 +345,10 @@ export class AssetUploadService extends BaseService {
     await this.storageRepository.utimes(path, new Date(), fileModifiedAt);
 
     this.logger.log(`Completing upload for asset ${id}`);
-    const { sharedLink } = auth;
     const type = mimeTypes.assetType(path);
-    const { duplicateId, motionId, albumUserIds } = await this.assetUploadRepository.complete(id, type, sharedLink);
+    const { duplicateId, motionId } = await this.assetUploadRepository.complete(id, type);
     if (duplicateId) {
       await this.onCancel(id, path);
-      if (sharedLink) {
-        await this.addToSharedLink(sharedLink, duplicateId);
-      }
       return { id: duplicateId, status: AssetMediaStatus.DUPLICATE };
     }
 
@@ -364,11 +356,6 @@ export class AssetUploadService extends BaseService {
     const promises = [this.jobRepository.queue({ name: JobName.AssetExtractMetadata, data: { id, source: 'upload' } })];
     if (motionId) {
       promises.push(this.eventRepository.emit('AssetHide', { assetId: motionId, userId: auth.user.id }));
-    }
-
-    if (sharedLink?.albumId && albumUserIds) {
-      const data = { id: sharedLink.albumId, userIds: albumUserIds, recipientIds: albumUserIds };
-      promises.push(this.eventRepository.emit('AlbumUpdate', data));
     }
 
     await Promise.all(promises);
@@ -385,13 +372,8 @@ export class AssetUploadService extends BaseService {
     await this.assetUploadRepository.delete(assetId);
   }
 
-  private async getUpload(auth: AuthDto, id: string) {
-    const upload = await this.assetUploadRepository.get(id, auth.user.id, auth.sharedLink?.id);
-    if (upload?.size !== null || !auth.sharedLink) {
-      return upload;
-    }
-    const allowed = await this.accessRepository.asset.checkSharedLinkAccess(auth.sharedLink.id, new Set([id]));
-    return allowed.has(id) ? upload : undefined;
+  private getUpload(auth: AuthDto, id: string) {
+    return this.assetUploadRepository.get(id, auth.user.id);
   }
 
   private addRequest(auth: AuthDto, assetId: string, req: IncomingMessage) {

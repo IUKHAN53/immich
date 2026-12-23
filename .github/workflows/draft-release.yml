@@ -182,7 +182,6 @@ jobs:
             docker/example.env \
             docker/hwaccel.ml.yml \
             docker/hwaccel.transcoding.yml \
-            docker/prometheus.yml \
             *.apk
 
   publish:

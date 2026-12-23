@@ -1,9 +1,7 @@
-import { Matcher, WalkOrderedBatch, walk, walkOrdered } from '@immich/walkrs';
+import { walk } from '@immich/walkrs';
 import { Injectable } from '@nestjs/common';
 import { ZipArchive } from 'archiver';
-import { ChokidarOptions, watch as chokidarWatch } from 'chokidar';
 import {
-  Dirent,
   ReadOptionsWithBuffer,
   constants,
   createReadStream,
@@ -16,21 +14,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { PassThrough, Readable, Writable } from 'node:stream';
 import { createGunzip, createGzip } from 'node:zlib';
-import { CrawlOptionsDto, MatchOptionsDto, WalkOptionsDto } from 'src/dtos/library.dto.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { mimeTypes } from 'src/utils/mime-types.js';
 
-export interface WatchEvents {
-  onReady(): void;
-  onAdd(path: string): void;
-  onChange(path: string): void;
-  onUnlink(path: string): void;
-  onError(error: Error): void;
+export interface WalkOptionsDto {
+  pathsToCrawl: string[];
+  includeHidden?: boolean;
+  exclusionPatterns?: string[];
+  take: number;
 }
-
-export type WatchOptions = Omit<ChokidarOptions, 'ignored'> & { ignored?: string[] };
-
-export type WalkedFiles = Pick<WalkOrderedBatch, 'files' | 'modified'>;
 
 export interface ImmichReadStream {
   stream: Readable;
@@ -62,10 +54,6 @@ export class StorageRepository {
 
   readdir(folder: string): Promise<string[]> {
     return fs.readdir(folder);
-  }
-
-  readdirWithTypes(folder: string): Promise<Dirent[]> {
-    return fs.readdir(folder, { withFileTypes: true });
   }
 
   copyFile(source: string, target: string) {
@@ -272,57 +260,7 @@ export class StorageRepository {
     }
   }
 
-  async *walkOrdered({ pathsToCrawl, exclusionPatterns, includeHidden }: CrawlOptionsDto): AsyncGenerator<WalkedFiles> {
-    for await (const { files, modified, errors } of walkOrdered({
-      paths: pathsToCrawl,
-      exclusionPatterns,
-      includeHidden,
-      extensions: mimeTypes.getSupportedFileExtensions(),
-    })) {
-      for (const { path, message } of errors) {
-        this.logger.warn(path ? `Unable to walk ${path}: ${message}` : `Unable to walk: ${message}`);
-      }
-
-      if (files.length > 0) {
-        yield { files, modified };
-      }
-    }
-  }
-
-  createMatcher({ pathsToCrawl, exclusionPatterns, includeHidden, extensions }: MatchOptionsDto): Matcher {
-    return new Matcher({
-      paths: pathsToCrawl.filter((pathToCrawl) => path.isAbsolute(pathToCrawl)),
-      exclusionPatterns,
-      includeHidden,
-      extensions,
-    });
-  }
-
-  watch(paths: string[], options: WatchOptions, events: Partial<WatchEvents>) {
-    const roots = paths.map((root) => path.resolve(root));
-    const matcher = this.createMatcher({
-      pathsToCrawl: roots,
-      exclusionPatterns: options.ignored,
-      includeHidden: true,
-    });
-
-    const watcher = chokidarWatch(roots, {
-      ...options,
-      followSymlinks: false,
-      // Chokidar still emits events for symlinks when followSymlinks is false.
-      ignored: (path, stats) => !!stats?.isSymbolicLink() || !matcher.includes(path),
-    });
-
-    watcher.on('ready', () => events.onReady?.());
-    watcher.on('add', (path) => events.onAdd?.(path));
-    watcher.on('change', (path) => events.onChange?.(path));
-    watcher.on('unlink', (path) => events.onUnlink?.(path));
-    watcher.on('error', (error) => events.onError?.(error as Error));
-
-    return () => watcher.close();
-  }
-
-  watchDir = watch; // Native fs.watch without chokidar overhead
+  watchDir = watch;
 
   private asOverlapMatcher(pathsToCrawl: string[]) {
     const folders = pathsToCrawl.map((pathToCrawl) => `${path.resolve(pathToCrawl)}${path.sep}`);

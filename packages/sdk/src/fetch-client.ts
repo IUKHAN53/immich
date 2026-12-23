@@ -14,46 +14,6 @@ const oazapfts = Oazapfts.runtime(defaults);
 export const servers = {
     server1: "/api"
 };
-export type UserResponseDto = {
-    avatarColor: UserAvatarColor;
-    /** User email */
-    email: string;
-    /** User ID */
-    id: string;
-    /** User name */
-    name: string | null;
-    /** Profile change date */
-    profileChangedAt: string;
-    /** Profile image path */
-    profileImagePath: string | null;
-};
-export type ActivityResponseDto = {
-    /** Asset ID (if activity is for an asset) */
-    assetId: string | null;
-    /** Comment text (for comment activities) */
-    comment?: string | null;
-    /** Creation date */
-    createdAt: string;
-    /** Activity ID */
-    id: string;
-    "type": ReactionType;
-    user: UserResponseDto;
-};
-export type ActivityCreateDto = {
-    /** Album ID */
-    albumId: string;
-    /** Asset ID (if activity is for an asset) */
-    assetId?: string;
-    /** Comment text (required if type is comment) */
-    comment?: string;
-    "type": ReactionType;
-};
-export type ActivityStatisticsResponseDto = {
-    /** Number of comments */
-    comments: number;
-    /** Number of likes */
-    likes: number;
-};
 export type AdminConfigDatabaseBackupDto = {
     /** Cron expression */
     cronExpression: string;
@@ -170,7 +130,6 @@ export type AdminConfigJobDto = {
     editor: AdminConfigJobSettingsDto;
     faceDetection: AdminConfigJobSettingsDto;
     integrityCheck: AdminConfigJobSettingsDto;
-    library: AdminConfigJobSettingsDto;
     metadataExtraction: AdminConfigJobSettingsDto;
     migration: AdminConfigJobSettingsDto;
     notifications: AdminConfigJobSettingsDto;
@@ -180,21 +139,6 @@ export type AdminConfigJobDto = {
     smartSearch: AdminConfigJobSettingsDto;
     thumbnailGeneration: AdminConfigJobSettingsDto;
     videoConversion: AdminConfigJobSettingsDto;
-    workflow: AdminConfigJobSettingsDto;
-};
-export type AdminConfigLibraryScanDto = {
-    /** Cron expression */
-    cronExpression: string;
-    /** Enabled */
-    enabled: boolean;
-};
-export type AdminConfigLibraryWatchDto = {
-    /** Enabled */
-    enabled: boolean;
-};
-export type AdminConfigLibraryDto = {
-    scan: AdminConfigLibraryScanDto;
-    watch: AdminConfigLibraryWatchDto;
 };
 export type AdminConfigLoggingDto = {
     /** Enabled */
@@ -269,11 +213,6 @@ export type AdminConfigFacesDto = {
 export type AdminConfigMetadataDto = {
     faces: AdminConfigFacesDto;
 };
-export type AdminConfigNewVersionCheckDto = {
-    channel: ReleaseChannel;
-    /** Enabled */
-    enabled: boolean;
-};
 export type AdminConfigNightlyTasksDto = {
     /** Cluster new faces */
     clusterNewFaces: boolean;
@@ -290,103 +229,21 @@ export type AdminConfigNightlyTasksDto = {
     /** Sync quota usage */
     syncQuotaUsage: boolean;
 };
-export type AdminConfigAppriseDto = {
-    /** Apprise configuration ID the username and password belong to */
-    configId: string;
-    /** Whether Apprise notifications are enabled */
-    enabled: boolean;
-    /** Apprise API password */
-    password: string;
-    /** Request timeout in seconds */
-    timeout: number;
-    /** Apprise API server URL */
-    url: string;
-    /** Apprise API username */
-    username: string;
-};
-export type AdminConfigSmtpTransportDto = {
-    /** SMTP server hostname */
-    host: string;
-    /** Whether to ignore SSL certificate errors */
-    ignoreCert: boolean;
-    /** SMTP password */
-    password: string;
-    /** SMTP server port */
-    port: number;
-    /** Whether to use secure connection (TLS/SSL) */
-    secure: boolean;
-    /** SMTP username */
-    username: string;
-};
-export type AdminConfigSmtpDto = {
-    /** Whether SMTP email notifications are enabled */
-    enabled: boolean;
-    /** Email address to send from */
-    "from": string;
-    /** Email address for replies */
-    replyTo: string;
-    transport: AdminConfigSmtpTransportDto;
-};
-export type AdminConfigNotificationsDto = {
-    apprise: AdminConfigAppriseDto;
-    smtp: AdminConfigSmtpDto;
-};
 export type AdminConfigOAuthDto = {
-    /** Account management URL */
-    accountManagementUrl?: string;
-    /** Allow insecure requests */
-    allowInsecureRequests: boolean;
     /** Auto launch */
-    autoLaunch: boolean;
-    /** Auto register */
-    autoRegister: boolean;
+    autoLaunch: false;
     /** Button text */
     buttonText: string;
-    /** Client ID */
-    clientId: string;
-    /** Client secret */
-    clientSecret: string;
-    /** Default storage quota */
-    defaultStorageQuota: number | null;
     /** Enabled */
-    enabled: boolean;
-    /** End session endpoint */
-    endSessionEndpoint: string;
-    /** Issuer URL */
-    issuerUrl: string;
-    /** Mobile override enabled */
-    mobileOverrideEnabled: boolean;
-    /** Mobile redirect URI (set to empty string to disable) */
-    mobileRedirectUri: string;
-    /** Profile signing algorithm */
-    profileSigningAlgorithm: string;
-    /** OAuth prompt parameter (e.g. select_account, login, consent) */
-    prompt: string;
-    /** Role claim */
-    roleClaim: string;
-    /** Scope */
-    scope: string;
-    /** Signing algorithm */
-    signingAlgorithm: string;
-    /** Storage label claim */
-    storageLabelClaim: string;
-    /** Storage quota claim */
-    storageQuotaClaim: string;
-    /** Timeout */
-    timeout: number;
-    tokenEndpointAuthMethod: OAuthTokenEndpointAuthMethod;
+    enabled: false;
 };
 export type AdminConfigPasskeyDto = {
-    /** Additional domains */
-    additionalDomains: string[];
-    /** Passkey domain */
-    domain: string | null;
     /** Enabled */
-    enabled: boolean;
+    enabled: false;
 };
 export type AdminConfigPasswordLoginDto = {
     /** Enabled */
-    enabled: boolean;
+    enabled: true;
 };
 export type AdminConfigReverseGeocodingDto = {
     /** Enabled */
@@ -407,17 +264,6 @@ export type AdminConfigStorageTemplateDto = {
     hashVerificationEnabled: boolean;
     /** Template */
     template: string;
-};
-export type AdminConfigTemplateEmailsDto = {
-    /** Album invite template */
-    albumInviteTemplate: string;
-    /** Album update template */
-    albumUpdateTemplate: string;
-    /** Welcome template */
-    welcomeTemplate: string;
-};
-export type AdminConfigTemplatesDto = {
-    email: AdminConfigTemplateEmailsDto;
 };
 export type AdminConfigThemeDto = {
     /** Custom CSS for theming */
@@ -451,21 +297,17 @@ export type AdminConfigDto = {
     image: AdminConfigImageDto;
     integrityChecks: AdminConfigIntegrityChecksDto;
     job: AdminConfigJobDto;
-    library: AdminConfigLibraryDto;
     logging: AdminConfigLoggingDto;
     machineLearning: AdminConfigMachineLearningDto;
     map: AdminConfigMapDto;
     metadata: AdminConfigMetadataDto;
-    newVersionCheck: AdminConfigNewVersionCheckDto;
     nightlyTasks: AdminConfigNightlyTasksDto;
-    notifications: AdminConfigNotificationsDto;
     oauth: AdminConfigOAuthDto;
     passkey: AdminConfigPasskeyDto;
     passwordLogin: AdminConfigPasswordLoginDto;
     reverseGeocoding: AdminConfigReverseGeocodingDto;
     server: AdminConfigServerDto;
     storageTemplate: AdminConfigStorageTemplateDto;
-    templates: AdminConfigTemplatesDto;
     theme: AdminConfigThemeDto;
     trash: AdminConfigTrashDto;
     upload: AdminConfigUploadDto;
@@ -559,10 +401,6 @@ export type SetMaintenanceModeDto = {
     action: MaintenanceAction;
     /** Restore backup filename */
     restoreBackupFilename?: string;
-    /** Rollback repository ID */
-    rollbackRepositoryId?: string;
-    /** Rollback snapshot ID */
-    rollbackSnapshotId?: string;
 };
 export type MaintenanceDetectInstallStorageFolderDto = {
     /** Number of files in the folder */
@@ -588,8 +426,6 @@ export type MaintenanceStatusResponseDto = {
     action: MaintenanceAction;
     active: boolean;
     error?: string;
-    /** FUTO Backups job ID */
-    futoBackupsJobId?: string;
     progress?: number;
     task?: string;
 };
@@ -627,28 +463,6 @@ export type NotificationDto = {
     title: string;
     "type": NotificationType;
 };
-export type TemplateDto = {
-    /** Template name */
-    template: string;
-};
-export type TemplateResponseDto = {
-    /** Template HTML content */
-    html: string;
-    /** Template name */
-    name: string;
-};
-export type TestEmailResponseDto = {
-    /** Email message ID */
-    messageId: string;
-};
-export type UserLicense = {
-    /** Activation date */
-    activatedAt: string;
-    /** Activation key */
-    activationKey: string;
-    /** License key (format: /^IM(SV|CL)(-[\dA-Za-z]{4}){8}$/) */
-    licenseKey: string;
-};
 export type UserAdminResponseDto = {
     avatarColor: UserAvatarColor;
     /** Cluster group the user is a member of */
@@ -663,7 +477,8 @@ export type UserAdminResponseDto = {
     id: string;
     /** Is admin user */
     isAdmin: boolean;
-    license: UserLicense | null;
+    /** Always null: licences are removed, the field stays for the phone app */
+    license: null;
     /** User name */
     name: string | null;
     /** OAuth ID */
@@ -692,9 +507,7 @@ export type UserAdminCreateDto = {
     isAdmin?: boolean;
     /** User name */
     name: string | null;
-    /** Send notification email */
-    notify?: boolean;
-    /** User password (required unless OAuth is enabled) */
+    /** User password */
     password?: string;
     /** PIN code */
     pinCode?: string | null;
@@ -844,20 +657,6 @@ export type UserPreferencesResponseDto = {
 export type AlbumsUpdate = {
     defaultAssetOrder?: AssetOrder;
 };
-export type AppriseNotificationsUpdate = {
-    /** Whether to receive Apprise notifications for album invites */
-    albumInvite?: boolean;
-    /** Whether to receive Apprise notifications for album updates */
-    albumUpdate?: boolean;
-    /** Whether Apprise notifications are enabled */
-    enabled?: boolean;
-    /** Tag to notify in that configuration */
-    tag?: string;
-    /** Apprise URLs to notify */
-    urls?: string[];
-    /** Whether to notify through the Apprise configuration set by the administrator instead of the URLs */
-    useServerConfig?: boolean;
-};
 export type AvatarUpdate = {
     color?: UserAvatarColor;
 };
@@ -870,14 +669,6 @@ export type DownloadUpdate = {
     archiveSize?: number;
     /** Whether to include embedded videos in downloads */
     includeEmbeddedVideos?: boolean;
-};
-export type EmailNotificationsUpdate = {
-    /** Whether to receive email notifications for album invites */
-    albumInvite?: boolean;
-    /** Whether to receive email notifications for album updates */
-    albumUpdate?: boolean;
-    /** Whether email notifications are enabled */
-    enabled?: boolean;
 };
 export type FoldersUpdate = {
     /** Whether folders are enabled */
@@ -902,12 +693,6 @@ export type PeopleUpdate = {
     sidebarWeb?: boolean;
     updateStrategy?: PersonUpdateStrategy;
 };
-export type PurchaseUpdate = {
-    /** Date until which to hide buy button */
-    hideBuyButtonUntil?: string;
-    /** Whether to show support badge */
-    showSupportBadge?: boolean;
-};
 export type RatingsUpdate = {
     /** Whether ratings are enabled */
     enabled?: boolean;
@@ -930,15 +715,12 @@ export type TagsUpdate = {
 };
 export type UserPreferencesUpdateDto = {
     albums?: AlbumsUpdate;
-    appriseNotifications?: AppriseNotificationsUpdate;
     avatar?: AvatarUpdate;
     cast?: CastUpdate;
     download?: DownloadUpdate;
-    emailNotifications?: EmailNotificationsUpdate;
     folders?: FoldersUpdate;
     memories?: MemoriesUpdate;
     people?: PeopleUpdate;
-    purchase?: PurchaseUpdate;
     ratings?: RatingsUpdate;
     recentlyAdded?: RecentlyAddedUpdate;
     sharedLinks?: SharedLinksUpdate;
@@ -972,6 +754,19 @@ export type AssetStatsResponseDto = {
     /** Number of videos */
     videos: number;
 };
+export type UserResponseDto = {
+    avatarColor: UserAvatarColor;
+    /** User email */
+    email: string;
+    /** User ID */
+    id: string;
+    /** User name */
+    name: string | null;
+    /** Profile change date */
+    profileChangedAt: string;
+    /** Profile image path */
+    profileImagePath: string | null;
+};
 export type AlbumUserResponseDto = {
     role: AlbumUserRole;
     user: UserResponseDto;
@@ -1003,7 +798,7 @@ export type AlbumResponseDto = {
     hasSharedLink: boolean;
     /** Album ID */
     id: string;
-    /** Activity feed enabled */
+    /** Always false, the activity feed was removed */
     isActivityEnabled: boolean;
     /** Is album pinned */
     isPinned: boolean;
@@ -1058,7 +853,7 @@ export type UpdateAlbumDto = {
     albumThumbnailAssetId?: string;
     /** Album description */
     description?: string | null;
-    /** Enable activity feed */
+    /** Ignored, the activity feed was removed */
     isActivityEnabled?: boolean;
     /** Is album pinned */
     isPinned?: boolean;
@@ -1257,8 +1052,6 @@ export type AssetCopyDto = {
     albums?: boolean;
     /** Copy favorite status */
     favorite?: boolean;
-    /** Copy shared links */
-    sharedLinks?: boolean;
     /** Copy sidecar file */
     sidecar?: boolean;
     /** Source asset ID */
@@ -1748,35 +1541,21 @@ export type UserConfigMapDto = {
     /** Light map style URL */
     lightStyle: string;
 };
-export type UserConfigAppriseDto = {
-    /** Whether Apprise notifications are enabled */
-    enabled: boolean;
-};
-export type UserConfigSmtpDto = {
-    /** Whether SMTP email notifications are enabled */
-    enabled: boolean;
-};
-export type UserConfigNotificationsDto = {
-    apprise: UserConfigAppriseDto;
-    smtp: UserConfigSmtpDto;
-};
 export type UserConfigOAuthDto = {
-    /** Account management URL */
-    accountManagementUrl?: string;
     /** Auto launch */
-    autoLaunch: boolean;
+    autoLaunch: false;
     /** Button text */
     buttonText: string;
     /** Enabled */
-    enabled: boolean;
+    enabled: false;
 };
 export type UserConfigPasskeyDto = {
     /** Enabled */
-    enabled: boolean;
+    enabled: false;
 };
 export type UserConfigPasswordLoginDto = {
     /** Enabled */
-    enabled: boolean;
+    enabled: true;
 };
 export type UserConfigReverseGeocodingDto = {
     /** Enabled */
@@ -1805,7 +1584,6 @@ export type UserConfigDto = {
     image: UserConfigImageDto;
     machineLearning: UserConfigMachineLearningDto;
     map: UserConfigMapDto;
-    notifications: UserConfigNotificationsDto;
     oauth: UserConfigOAuthDto;
     passkey: UserConfigPasskeyDto;
     passwordLogin: UserConfigPasswordLoginDto;
@@ -1941,7 +1719,6 @@ export type QueuesResponseLegacyDto = {
     faceDetection: QueueResponseLegacyDto;
     facialRecognition: QueueResponseLegacyDto;
     integrityCheck: QueueResponseLegacyDto;
-    library: QueueResponseLegacyDto;
     metadataExtraction: QueueResponseLegacyDto;
     migration: QueueResponseLegacyDto;
     notifications: QueueResponseLegacyDto;
@@ -1952,7 +1729,6 @@ export type QueuesResponseLegacyDto = {
     storageTemplateMigration: QueueResponseLegacyDto;
     thumbnailGeneration: QueueResponseLegacyDto;
     videoConversion: QueueResponseLegacyDto;
-    workflow: QueueResponseLegacyDto;
 };
 export type JobCreateDto = {
     name: ManualJobName;
@@ -1961,72 +1737,6 @@ export type QueueCommandDto = {
     command: QueueCommand;
     /** Force the command execution (if applicable) */
     force?: boolean;
-};
-export type LibraryResponseDto = {
-    /** Number of assets */
-    assetCount: number;
-    /** Creation date */
-    createdAt: string;
-    /** Exclusion patterns */
-    exclusionPatterns: string[];
-    /** Library ID */
-    id: string;
-    /** Import paths */
-    importPaths: string[];
-    /** Library name */
-    name: string;
-    /** Owner user ID */
-    ownerId: string;
-    /** Last refresh date */
-    refreshedAt: string | null;
-    /** Last update date */
-    updatedAt: string;
-};
-export type CreateLibraryDto = {
-    /** Exclusion patterns (max 128) */
-    exclusionPatterns?: string[];
-    /** Import paths (max 128) */
-    importPaths?: string[];
-    /** Library name */
-    name?: string;
-    /** Owner user ID */
-    ownerId: string;
-};
-export type UpdateLibraryDto = {
-    /** Exclusion patterns (max 128) */
-    exclusionPatterns?: string[];
-    /** Import paths (max 128) */
-    importPaths?: string[];
-    /** Library name */
-    name?: string;
-};
-export type LibraryStatsResponseDto = {
-    /** Number of photos */
-    photos: number;
-    /** Total number of assets */
-    total: number;
-    /** Storage usage in bytes */
-    usage: number;
-    /** Number of videos */
-    videos: number;
-};
-export type ValidateLibraryDto = {
-    /** Exclusion patterns (max 128) */
-    exclusionPatterns?: string[];
-    /** Import paths to validate (max 128) */
-    importPaths?: string[];
-};
-export type ValidateLibraryImportPathResponseDto = {
-    /** Import path */
-    importPath: string;
-    /** Is valid */
-    isValid: boolean;
-    /** Validation message */
-    message?: string;
-};
-export type ValidateLibraryResponseDto = {
-    /** Validation results for import paths */
-    importPaths?: ValidateLibraryImportPathResponseDto[];
 };
 export type MapReverseGeocodeResponseDto = {
     /** City name */
@@ -2107,39 +1817,9 @@ export type NotificationUpdateAllDto = {
     /** Date when notifications were read */
     readAt?: string | null;
 };
-export type AppriseTagsResponseDto = {
-    /** Whether the Apprise configuration set by the administrator can be used */
-    enabled: boolean;
-    /** Tags in that configuration */
-    tags: string[];
-};
 export type NotificationUpdateDto = {
     /** Date when notification was read */
     readAt?: string | null;
-};
-export type OAuthConfigDto = {
-    /** OAuth code challenge (PKCE) */
-    codeChallenge?: string;
-    /** OAuth redirect URI */
-    redirectUri: string;
-    /** OAuth state parameter */
-    state?: string;
-};
-export type OAuthAuthorizeResponseDto = {
-    /** OAuth authorization URL */
-    url: string;
-};
-export type OAuthBackchannelLogoutDto = {
-    /** OAuth logout token */
-    logout_token: string;
-};
-export type OAuthCallbackDto = {
-    /** OAuth code verifier (PKCE) */
-    codeVerifier?: string;
-    /** OAuth state parameter */
-    state?: string;
-    /** OAuth callback URL */
-    url: string;
 };
 export type PartnerResponseDto = {
     avatarColor: UserAvatarColor;
@@ -2163,47 +1843,6 @@ export type PartnerCreateDto = {
 export type PartnerUpdateDto = {
     /** Show partner assets in timeline */
     inTimeline: boolean;
-};
-export type PasskeyResponseDto = {
-    /** Creation date */
-    createdAt: string;
-    /** Passkey ID */
-    id: string;
-    /** Passkey name */
-    name: string | null;
-    /** Last update date */
-    updatedAt: string;
-    /** Last used date */
-    usedAt: string | null;
-};
-export type PasskeyAuthenticationFinishDto = {
-    /** Response returned by @simplewebauthn/browser's `startAuthentication()` */
-    response: {
-        /** Credential ID */
-        id: string;
-        response: {
-            /** User handle */
-            userHandle?: string;
-            [key: string]: any;
-        };
-        [key: string]: any;
-    };
-};
-export type PasskeyAuthenticationOptionsDto = {
-    [key: string]: any;
-};
-export type PasskeyRegistrationFinishDto = {
-    /** Passkey name */
-    name?: string;
-    /** Response returned by @simplewebauthn/browser's `startAuthentication()` */
-    response: any;
-};
-export type PasskeyRegistrationOptionsDto = {
-    [key: string]: any;
-};
-export type PasskeyUpdateDto = {
-    /** Passkey name */
-    name: string | null;
 };
 export type PeopleDeleteDto = {
     /** IDs to process */
@@ -2323,66 +1962,6 @@ export type PersonStatisticsResponseDto = {
     /** Number of assets */
     assets: number;
 };
-export type PluginMethodResponseDto = {
-    /** Description */
-    description: string;
-    hostFunctions: boolean;
-    /** Key */
-    key: string;
-    /** Name */
-    name: string;
-    schema?: {};
-    /** Title */
-    title: string;
-    /** Workflow types */
-    types: WorkflowType[];
-    /** Ui hints */
-    uiHints: string[];
-};
-export type PluginResponseDto = {
-    /** Plugin author */
-    author: string;
-    /** Creation date */
-    createdAt: string;
-    /** Plugin description */
-    description: string;
-    /** Plugin ID */
-    id: string;
-    /** Plugin methods */
-    methods: PluginMethodResponseDto[];
-    /** Plugin name */
-    name: string;
-    /** Plugin title */
-    title: string;
-    /** Last update date */
-    updatedAt: string;
-    /** Plugin version */
-    version: string;
-};
-export type PluginTemplateStepResponseDto = {
-    /** Step configuration */
-    config: {
-        [key: string]: any;
-    } | null;
-    /** Whether the step is enabled */
-    enabled?: boolean;
-    /** Step plugin method */
-    method: string;
-};
-export type PluginTemplateResponseDto = {
-    /** Template description */
-    description: string;
-    /** Template key (unique across all templates) */
-    key: string;
-    /** Workflow steps */
-    steps: PluginTemplateStepResponseDto[];
-    /** Template title */
-    title: string;
-    /** Workflow trigger */
-    trigger: WorkflowTrigger;
-    /** Ui hints, for example "smart-album" */
-    uiHints: string[];
-};
 export type PublicConfigFFmpegRealtimeDto = {
     /** Enable real-time HLS transcoding (alpha) */
     enabled: boolean;
@@ -2400,19 +1979,19 @@ export type PublicConfigMapDto = {
 };
 export type PublicConfigOAuthDto = {
     /** Auto launch */
-    autoLaunch: boolean;
+    autoLaunch: false;
     /** Button text */
     buttonText: string;
     /** Enabled */
-    enabled: boolean;
+    enabled: false;
 };
 export type PublicConfigPasskeyDto = {
     /** Enabled */
-    enabled: boolean;
+    enabled: false;
 };
 export type PublicConfigPasswordLoginDto = {
     /** Enabled */
-    enabled: boolean;
+    enabled: true;
 };
 export type PublicConfigServerDto = {
     /** Login page message */
@@ -2949,8 +2528,6 @@ export type ServerAboutResponseDto = {
     imagemagick?: string;
     /** libvips version */
     libvips?: string;
-    /** Whether the server is licensed */
-    licensed: boolean;
     /** Node.js version */
     nodejs?: string;
     /** Repository name */
@@ -3048,12 +2625,6 @@ export type ServerFeaturesDto = {
     /** Whether trash feature is enabled */
     trash: boolean;
 };
-export type LicenseKeyDto = {
-    /** Activation key */
-    activationKey: string;
-    /** License key (format: /^IM(SV|CL)(-[\dA-Za-z]{4}){8}$/) */
-    licenseKey: string;
-};
 export type ServerMediaTypesResponseDto = {
     /** Supported image MIME types */
     image: string[];
@@ -3125,12 +2696,6 @@ export type ServerVersionResponseDto = {
     /** Pre-release version number */
     prerelease: number | null;
 };
-export type VersionCheckStateResponseDto = {
-    /** Last check timestamp */
-    checkedAt: string | null;
-    /** Release version */
-    releaseVersion: string | null;
-};
 export type ServerVersionHistoryResponseDto = {
     /** When this version was first seen */
     createdAt: string;
@@ -3172,85 +2737,6 @@ export type SessionCreateResponseDto = {
 export type SessionUpdateDto = {
     /** Reset pending sync state */
     isPendingSyncReset?: boolean;
-};
-export type SharedLinkResponseDto = {
-    album?: AlbumResponseDto;
-    /** Allow downloads */
-    allowDownload: boolean;
-    /** Allow uploads */
-    allowUpload: boolean;
-    assets: AssetResponseDto[];
-    /** Creation date */
-    createdAt: string;
-    /** Link description */
-    description: string | null;
-    /** Expiration date */
-    expiresAt: string | null;
-    /** Shared link ID */
-    id: string;
-    /** Encryption key (base64url) */
-    key: string;
-    /** Has password */
-    password: string | null;
-    /** Show metadata */
-    showMetadata: boolean;
-    /** Custom URL slug */
-    slug: string | null;
-    "type": SharedLinkType;
-    /** Owner user ID */
-    userId: string;
-};
-export type SharedLinkCreateDto = {
-    /** Album ID (for album sharing) */
-    albumId?: string;
-    /** Allow downloads */
-    allowDownload?: boolean;
-    /** Allow uploads */
-    allowUpload?: boolean;
-    /** Asset IDs (for individual assets) */
-    assetIds?: string[];
-    /** Link description */
-    description?: string | null;
-    /** Expiration date */
-    expiresAt?: string | null;
-    /** Link password */
-    password?: string | null;
-    /** Show metadata */
-    showMetadata?: boolean;
-    /** Custom URL slug */
-    slug?: string | null;
-    "type": SharedLinkType;
-};
-export type SharedLinkLoginDto = {
-    /** Shared link password */
-    password: string;
-};
-export type SharedLinkEditDto = {
-    /** Allow downloads */
-    allowDownload?: boolean;
-    /** Allow uploads */
-    allowUpload?: boolean;
-    /** Link description */
-    description?: string | null;
-    /** Expiration date */
-    expiresAt?: string | null;
-    /** Link password */
-    password?: string | null;
-    /** Show metadata */
-    showMetadata?: boolean;
-    /** Custom URL slug */
-    slug?: string | null;
-};
-export type AssetIdsDto = {
-    /** Asset IDs */
-    assetIds: string[];
-};
-export type AssetIdsResponseDto = {
-    /** Asset ID */
-    assetId: string;
-    error?: AssetIdErrorReason;
-    /** Whether operation succeeded */
-    success: boolean;
 };
 export type StackResponseDto = {
     assets: AssetResponseDto[];
@@ -3428,115 +2914,6 @@ export type CreateProfileImageResponseDto = {
     profileImagePath: string;
     /** User ID */
     userId: string;
-};
-export type WorkflowStepDto = {
-    /** Step configuration */
-    config: {
-        [key: string]: any;
-    } | null;
-    /** Step is enabled */
-    enabled?: boolean;
-    /** Step plugin method */
-    method: string;
-};
-export type WorkflowResponseDto = {
-    /** Creation date */
-    createdAt: string;
-    /** Workflow description */
-    description: string | null;
-    /** Workflow enabled */
-    enabled: boolean;
-    /** Workflow ID */
-    id: string;
-    /** Workflow logs run results */
-    logging: boolean;
-    /** Workflow name */
-    name: string | null;
-    /** Workflow steps */
-    steps: WorkflowStepDto[];
-    /** Workflow trigger type */
-    trigger: WorkflowTrigger;
-    /** Update date */
-    updatedAt: string;
-};
-export type WorkflowCreateDto = {
-    /** Workflow description */
-    description?: string | null;
-    /** Workflow enabled */
-    enabled?: boolean;
-    /** Workflow logs run results */
-    logging?: boolean;
-    /** Workflow name */
-    name?: string | null;
-    steps?: WorkflowStepDto[];
-    /** Workflow trigger type */
-    trigger: WorkflowTrigger;
-};
-export type WorkflowTriggerResponseDto = {
-    /** Trigger type */
-    trigger: WorkflowTrigger;
-    /** Workflow types */
-    types: WorkflowType[];
-};
-export type WorkflowUpdateDto = {
-    /** Workflow description */
-    description?: string | null;
-    /** Workflow enabled */
-    enabled?: boolean;
-    /** Workflow logs run results */
-    logging?: boolean;
-    /** Workflow name */
-    name?: string | null;
-    steps?: WorkflowStepDto[];
-    /** Workflow trigger type */
-    trigger?: WorkflowTrigger;
-};
-export type WorkflowLogEntryDto = {
-    /** Workflow run date/time */
-    at: string;
-    /** Workflow log entry ID */
-    id: string;
-    /** Last step ran, if the workflow ended early */
-    lastStep?: {
-        /** Index of the step in the workflow */
-        index: number;
-        /** Method of the step */
-        method: string;
-    };
-    result: WorkflowResult;
-    /** Workflow trigger data ID */
-    triggerDataId?: string;
-};
-export type WorkflowShareStepDto = {
-    /** Step configuration */
-    config: {
-        [key: string]: any;
-    } | null;
-    /** Step is enabled */
-    enabled?: boolean;
-    /** Step plugin method */
-    method: string;
-};
-export type WorkflowShareResponseDto = {
-    /** Workflow description */
-    description: string | null;
-    /** Workflow name */
-    name: string | null;
-    /** Workflow steps */
-    steps: WorkflowShareStepDto[];
-    /** Workflow trigger type */
-    trigger: WorkflowTrigger;
-};
-export type LicenseResponseDto = UserLicense;
-export type ReleaseEventV1 = {
-    /** When the server last checked for a latest version. As an ISO timestamp */
-    checkedAt: string;
-    /** Whether a new version is available */
-    isAvailable: boolean;
-    releaseVersion: ServerVersionResponseDto;
-    serverVersion: ServerVersionResponseDto;
-    /** Release type */
-    "type": ReleaseType | null;
 };
 export type SyncAckV1 = {};
 export type SyncAlbumDeleteV1 = {
@@ -4139,81 +3516,6 @@ export type ValidationErrorResponseDto = {
     message: string;
 };
 /**
- * List all activities
- */
-export function getActivities({ albumId, assetId, level, $type, userId }: {
-    albumId: string;
-    assetId?: string;
-    level?: ReactionLevel;
-    $type?: ReactionType;
-    userId?: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: ActivityResponseDto[];
-    }>(`/activities${QS.query(QS.explode({
-        albumId,
-        assetId,
-        level,
-        "type": $type,
-        userId
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Create an activity
- */
-export function createActivity({ activityCreateDto }: {
-    activityCreateDto: ActivityCreateDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: ActivityResponseDto;
-    }>("/activities", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: activityCreateDto
-    })));
-}
-/**
- * Retrieve activity statistics
- */
-export function getActivityStatistics({ albumId, assetId }: {
-    albumId: string;
-    assetId?: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: ActivityStatisticsResponseDto;
-    }>(`/activities/statistics${QS.query(QS.explode({
-        albumId,
-        assetId
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Delete an activity
- */
-export function deleteActivity({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/activities/${encodeURIComponent(id)}`, {
-        ...opts,
-        method: "DELETE"
-    }));
-}
-/**
- * Unlink all OAuth accounts
- */
-export function unlinkAllOAuthAccountsAdmin(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText("/admin/auth/unlink-all", {
-        ...opts,
-        method: "POST"
-    }));
-}
-/**
  * Get the admin configuration
  */
 export function getAdminConfig(opts?: Oazapfts.RequestOpts) {
@@ -4476,62 +3778,6 @@ export function createNotification({ notificationCreateDto }: {
     })));
 }
 /**
- * Render email template
- */
-export function getNotificationTemplateAdmin({ name, templateDto }: {
-    name: string;
-    templateDto: TemplateDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: TemplateResponseDto;
-    }>(`/admin/notifications/templates/${encodeURIComponent(name)}`, oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: templateDto
-    })));
-}
-/**
- * Preview email template
- */
-export function previewNotificationTemplateAdmin({ name, templateDto }: {
-    name: EmailTemplate;
-    templateDto: TemplateDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/admin/notifications/templates/${encodeURIComponent(name)}/preview`, oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: templateDto
-    })));
-}
-/**
- * Test Apprise connection
- */
-export function sendTestAppriseAdmin({ adminConfigAppriseDto }: {
-    adminConfigAppriseDto: AdminConfigAppriseDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText("/admin/notifications/test-apprise", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: adminConfigAppriseDto
-    })));
-}
-/**
- * Send test email
- */
-export function sendTestEmailAdmin({ adminConfigSmtpDto }: {
-    adminConfigSmtpDto: AdminConfigSmtpDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: TestEmailResponseDto;
-    }>("/admin/notifications/test-email", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: adminConfigSmtpDto
-    })));
-}
-/**
  * Search users
  */
 export function searchUsersAdmin({ id, withDeleted }: {
@@ -4782,18 +4028,13 @@ export function deleteAlbum({ id }: {
 /**
  * Retrieve an album
  */
-export function getAlbumInfo({ id, key, slug }: {
+export function getAlbumInfo({ id }: {
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: AlbumResponseDto;
-    }>(`/albums/${encodeURIComponent(id)}${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/albums/${encodeURIComponent(id)}`, {
         ...opts
     }));
 }
@@ -4861,18 +4102,13 @@ export function getAlbumContributions({ id }: {
 /**
  * Retrieve album map markers
  */
-export function getAlbumMapMarkers({ id, key, slug }: {
+export function getAlbumMapMarkers({ id }: {
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: MapMarkerResponseDto[];
-    }>(`/albums/${encodeURIComponent(id)}/map-markers${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/albums/${encodeURIComponent(id)}/map-markers`, {
         ...opts
     }));
 }
@@ -5096,9 +4332,7 @@ export function updateAssets({ assetBulkUpdateDto }: {
 /**
  * Upload asset
  */
-export function uploadAsset({ key, slug, xImmichChecksum, assetMediaCreateDto }: {
-    key?: string;
-    slug?: string;
+export function uploadAsset({ xImmichChecksum, assetMediaCreateDto }: {
     xImmichChecksum?: string;
     assetMediaCreateDto: AssetMediaCreateDto;
 }, opts?: Oazapfts.RequestOpts) {
@@ -5108,10 +4342,7 @@ export function uploadAsset({ key, slug, xImmichChecksum, assetMediaCreateDto }:
     } | {
         status: 201;
         data: AssetMediaResponseDto;
-    }>(`/assets${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, oazapfts.multipart({
+    }>("/assets", oazapfts.multipart({
         ...opts,
         method: "POST",
         body: assetMediaCreateDto,
@@ -5208,18 +4439,13 @@ export function getAssetStatistics({ isFavorite, isTrashed, visibility }: {
 /**
  * Retrieve an asset
  */
-export function getAssetInfo({ id, key, slug }: {
+export function getAssetInfo({ id }: {
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: AssetResponseDto;
-    }>(`/assets/${encodeURIComponent(id)}${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/assets/${encodeURIComponent(id)}`, {
         ...opts
     }));
 }
@@ -5350,19 +4576,15 @@ export function getAssetOcr({ id }: {
 /**
  * Download original asset
  */
-export function downloadAsset({ edited, id, key, slug }: {
+export function downloadAsset({ edited, id }: {
     edited?: boolean;
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchBlob<{
         status: 200;
         data: Blob;
     }>(`/assets/${encodeURIComponent(id)}/original${QS.query(QS.explode({
-        edited,
-        key,
-        slug
+        edited
     }))}`, {
         ...opts
     }));
@@ -5370,21 +4592,17 @@ export function downloadAsset({ edited, id, key, slug }: {
 /**
  * View asset thumbnail
  */
-export function viewAsset({ edited, id, key, size, slug }: {
+export function viewAsset({ edited, id, size }: {
     edited?: boolean;
     id: string;
-    key?: string;
     size?: AssetMediaSize;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchBlob<{
         status: 200;
         data: Blob;
     }>(`/assets/${encodeURIComponent(id)}/thumbnail${QS.query(QS.explode({
         edited,
-        key,
-        size,
-        slug
+        size
     }))}`, {
         ...opts
     }));
@@ -5392,52 +4610,37 @@ export function viewAsset({ edited, id, key, size, slug }: {
 /**
  * Play asset video
  */
-export function playAssetVideo({ id, key, slug }: {
+export function playAssetVideo({ id }: {
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchBlob<{
         status: 200;
         data: Blob;
-    }>(`/assets/${encodeURIComponent(id)}/video/playback${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/assets/${encodeURIComponent(id)}/video/playback`, {
         ...opts
     }));
 }
 /**
  * Get HLS main playlist
  */
-export function getMainPlaylist({ id, key, slug }: {
+export function getMainPlaylist({ id }: {
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchBlob<{
         status: 200;
         data: string;
-    }>(`/assets/${encodeURIComponent(id)}/video/stream/main.m3u8${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/assets/${encodeURIComponent(id)}/video/stream/main.m3u8`, {
         ...opts
     }));
 }
 /**
  * End HLS streaming session
  */
-export function endSession({ id, key, sessionId, slug }: {
+export function endSession({ id, sessionId }: {
     id: string;
-    key?: string;
     sessionId: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/assets/${encodeURIComponent(id)}/video/stream/${encodeURIComponent(sessionId)}${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    return oazapfts.ok(oazapfts.fetchText(`/assets/${encodeURIComponent(id)}/video/stream/${encodeURIComponent(sessionId)}`, {
         ...opts,
         method: "DELETE"
     }));
@@ -5445,21 +4648,16 @@ export function endSession({ id, key, sessionId, slug }: {
 /**
  * Get HLS media playlist
  */
-export function getMediaPlaylist({ id, key, sessionId, slug, variantIndex, xImmichHlsPos }: {
+export function getMediaPlaylist({ id, sessionId, variantIndex, xImmichHlsPos }: {
     id: string;
-    key?: string;
     sessionId: string;
-    slug?: string;
     variantIndex: number;
     xImmichHlsPos?: number;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchBlob<{
         status: 200;
         data: string;
-    }>(`/assets/${encodeURIComponent(id)}/video/stream/${encodeURIComponent(sessionId)}/${encodeURIComponent(variantIndex)}/playlist.m3u8${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/assets/${encodeURIComponent(id)}/video/stream/${encodeURIComponent(sessionId)}/${encodeURIComponent(variantIndex)}/playlist.m3u8`, {
         ...opts,
         headers: oazapfts.mergeHeaders(opts?.headers, {
             "x-immich-hls-pos": xImmichHlsPos
@@ -5469,22 +4667,17 @@ export function getMediaPlaylist({ id, key, sessionId, slug, variantIndex, xImmi
 /**
  * Get HLS segment or init file
  */
-export function getSegment({ filename, id, key, sessionId, slug, variantIndex, xImmichHlsMsn }: {
+export function getSegment({ filename, id, sessionId, variantIndex, xImmichHlsMsn }: {
     filename: string;
     id: string;
-    key?: string;
     sessionId: string;
-    slug?: string;
     variantIndex: number;
     xImmichHlsMsn?: number;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchBlob<{
         status: 200;
         data: Blob;
-    }>(`/assets/${encodeURIComponent(id)}/video/stream/${encodeURIComponent(sessionId)}/${encodeURIComponent(variantIndex)}/${encodeURIComponent(filename)}${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/assets/${encodeURIComponent(id)}/video/stream/${encodeURIComponent(sessionId)}/${encodeURIComponent(variantIndex)}/${encodeURIComponent(filename)}`, {
         ...opts,
         headers: oazapfts.mergeHeaders(opts?.headers, {
             "x-immich-hls-msn": xImmichHlsMsn
@@ -5780,18 +4973,13 @@ export function getUserConfigDefaults(opts?: Oazapfts.RequestOpts) {
 /**
  * Download asset archive
  */
-export function downloadArchive({ key, slug, downloadArchiveDto }: {
-    key?: string;
-    slug?: string;
+export function downloadArchive({ downloadArchiveDto }: {
     downloadArchiveDto: DownloadArchiveDto;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchBlob<{
         status: 200;
         data: Blob;
-    }>(`/download/archive${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, oazapfts.json({
+    }>("/download/archive", oazapfts.json({
         ...opts,
         method: "POST",
         body: downloadArchiveDto
@@ -5800,18 +4988,13 @@ export function downloadArchive({ key, slug, downloadArchiveDto }: {
 /**
  * Retrieve download information
  */
-export function getDownloadInfo({ key, slug, downloadInfoDto }: {
-    key?: string;
-    slug?: string;
+export function getDownloadInfo({ downloadInfoDto }: {
     downloadInfoDto: DownloadInfoDto;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 201;
         data: DownloadResponseDto;
-    }>(`/download/info${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, oazapfts.json({
+    }>("/download/info", oazapfts.json({
         ...opts,
         method: "POST",
         body: downloadInfoDto
@@ -5959,112 +5142,6 @@ export function runQueueCommandLegacy({ name, queueCommandDto }: {
         ...opts,
         method: "PUT",
         body: queueCommandDto
-    })));
-}
-/**
- * Retrieve libraries
- */
-export function getAllLibraries(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: LibraryResponseDto[];
-    }>("/libraries", {
-        ...opts
-    }));
-}
-/**
- * Create a library
- */
-export function createLibrary({ createLibraryDto }: {
-    createLibraryDto: CreateLibraryDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: LibraryResponseDto;
-    }>("/libraries", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: createLibraryDto
-    })));
-}
-/**
- * Delete a library
- */
-export function deleteLibrary({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/libraries/${encodeURIComponent(id)}`, {
-        ...opts,
-        method: "DELETE"
-    }));
-}
-/**
- * Retrieve a library
- */
-export function getLibrary({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: LibraryResponseDto;
-    }>(`/libraries/${encodeURIComponent(id)}`, {
-        ...opts
-    }));
-}
-/**
- * Update a library
- */
-export function updateLibrary({ id, updateLibraryDto }: {
-    id: string;
-    updateLibraryDto: UpdateLibraryDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: LibraryResponseDto;
-    }>(`/libraries/${encodeURIComponent(id)}`, oazapfts.json({
-        ...opts,
-        method: "PATCH",
-        body: updateLibraryDto
-    })));
-}
-/**
- * Scan a library
- */
-export function scanLibrary({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/libraries/${encodeURIComponent(id)}/scan`, {
-        ...opts,
-        method: "POST"
-    }));
-}
-/**
- * Retrieve library statistics
- */
-export function getLibraryStatistics({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: LibraryStatsResponseDto;
-    }>(`/libraries/${encodeURIComponent(id)}/statistics`, {
-        ...opts
-    }));
-}
-/**
- * Validate library settings
- */
-export function validate({ id, validateLibraryDto }: {
-    id: string;
-    validateLibraryDto: ValidateLibraryDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: ValidateLibraryResponseDto;
-    }>(`/libraries/${encodeURIComponent(id)}/validate`, oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: validateLibraryDto
     })));
 }
 /**
@@ -6304,17 +5381,6 @@ export function updateNotifications({ notificationUpdateAllDto }: {
     })));
 }
 /**
- * Retrieve Apprise tags
- */
-export function getAppriseTags(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: AppriseTagsResponseDto;
-    }>("/notifications/apprise/tags", {
-        ...opts
-    }));
-}
-/**
  * Delete a notification
  */
 export function deleteNotification({ id }: {
@@ -6353,83 +5419,6 @@ export function updateNotification({ id, notificationUpdateDto }: {
         method: "PUT",
         body: notificationUpdateDto
     })));
-}
-/**
- * Start OAuth
- */
-export function startOAuth({ oAuthConfigDto }: {
-    oAuthConfigDto: OAuthConfigDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: OAuthAuthorizeResponseDto;
-    }>("/oauth/authorize", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: oAuthConfigDto
-    })));
-}
-/**
- * Backchannel OAuth logout
- */
-export function logoutOAuth({ oAuthBackchannelLogoutDto }: {
-    oAuthBackchannelLogoutDto: OAuthBackchannelLogoutDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText("/oauth/backchannel-logout", oazapfts.form({
-        ...opts,
-        method: "POST",
-        body: oAuthBackchannelLogoutDto
-    })));
-}
-/**
- * Finish OAuth
- */
-export function finishOAuth({ oAuthCallbackDto }: {
-    oAuthCallbackDto: OAuthCallbackDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: LoginResponseDto;
-    }>("/oauth/callback", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: oAuthCallbackDto
-    })));
-}
-/**
- * Link OAuth account
- */
-export function linkOAuthAccount({ oAuthCallbackDto }: {
-    oAuthCallbackDto: OAuthCallbackDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: UserAdminResponseDto;
-    }>("/oauth/link", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: oAuthCallbackDto
-    })));
-}
-/**
- * Redirect OAuth to mobile
- */
-export function redirectOAuthToMobile(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText("/oauth/mobile-redirect", {
-        ...opts
-    }));
-}
-/**
- * Unlink OAuth account
- */
-export function unlinkOAuthAccount(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: UserAdminResponseDto;
-    }>("/oauth/unlink", {
-        ...opts,
-        method: "POST"
-    }));
 }
 /**
  * Retrieve partners
@@ -6486,115 +5475,6 @@ export function updatePartner({ id, partnerUpdateDto }: {
         ...opts,
         method: "PUT",
         body: partnerUpdateDto
-    })));
-}
-/**
- * Search passkeys
- */
-export function searchPasskeys({ id }: {
-    id?: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PasskeyResponseDto[];
-    }>(`/passkeys${QS.query(QS.explode({
-        id
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Finish passkey authentication
- */
-export function finishAuthentication({ passkeyAuthenticationFinishDto }: {
-    passkeyAuthenticationFinishDto: PasskeyAuthenticationFinishDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: LoginResponseDto;
-    }>("/passkeys/authentication/finish", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: passkeyAuthenticationFinishDto
-    })));
-}
-/**
- * Start passkey authentication
- */
-export function startAuthentication(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PasskeyAuthenticationOptionsDto;
-    }>("/passkeys/authentication/start", {
-        ...opts,
-        method: "POST"
-    }));
-}
-/**
- * Finish passkey registration
- */
-export function finishRegistration({ passkeyRegistrationFinishDto }: {
-    passkeyRegistrationFinishDto: PasskeyRegistrationFinishDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: PasskeyResponseDto;
-    }>("/passkeys/registration/finish", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: passkeyRegistrationFinishDto
-    })));
-}
-/**
- * Start passkey registration
- */
-export function startRegistration(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PasskeyRegistrationOptionsDto;
-    }>("/passkeys/registration/start", {
-        ...opts,
-        method: "POST"
-    }));
-}
-/**
- * Delete a passkey
- */
-export function deletePasskey({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/passkeys/${encodeURIComponent(id)}`, {
-        ...opts,
-        method: "DELETE"
-    }));
-}
-/**
- * Retrieve a passkey
- */
-export function getPasskey({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PasskeyResponseDto;
-    }>(`/passkeys/${encodeURIComponent(id)}`, {
-        ...opts
-    }));
-}
-/**
- * Update a passkey
- */
-export function updatePasskey({ id, passkeyUpdateDto }: {
-    id: string;
-    passkeyUpdateDto: PasskeyUpdateDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PasskeyResponseDto;
-    }>(`/passkeys/${encodeURIComponent(id)}`, oazapfts.json({
-        ...opts,
-        method: "PATCH",
-        body: passkeyUpdateDto
     })));
 }
 /**
@@ -6835,86 +5715,6 @@ export function getPersonThumbnail({ id }: {
     }));
 }
 /**
- * List all plugins
- */
-export function searchPlugins({ description, enabled, id, name, title, version }: {
-    description?: string;
-    enabled?: boolean;
-    id?: string;
-    name?: string;
-    title?: string;
-    version?: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PluginResponseDto[];
-    }>(`/plugins${QS.query(QS.explode({
-        description,
-        enabled,
-        id,
-        name,
-        title,
-        version
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Retrieve plugin methods
- */
-export function searchPluginMethods({ description, enabled, id, name, pluginName, pluginVersion, title, trigger, $type }: {
-    description?: string;
-    enabled?: boolean;
-    id?: string;
-    name?: string;
-    pluginName?: string;
-    pluginVersion?: string;
-    title?: string;
-    trigger?: WorkflowTrigger;
-    $type?: WorkflowType;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PluginMethodResponseDto[];
-    }>(`/plugins/methods${QS.query(QS.explode({
-        description,
-        enabled,
-        id,
-        name,
-        pluginName,
-        pluginVersion,
-        title,
-        trigger,
-        "type": $type
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Retrieve workflow templates
- */
-export function searchPluginTemplates(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PluginTemplateResponseDto[];
-    }>("/plugins/templates", {
-        ...opts
-    }));
-}
-/**
- * Retrieve a plugin
- */
-export function getPlugin({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: PluginResponseDto;
-    }>(`/plugins/${encodeURIComponent(id)}`, {
-        ...opts
-    }));
-}
-/**
  * Get the public configuration
  */
 export function getPublicConfig(opts?: Oazapfts.RequestOpts) {
@@ -7106,18 +5906,13 @@ export function searchLargeAssets({ albumIds, city, country, createdAfter, creat
 /**
  * Search assets by metadata
  */
-export function searchAssets({ key, slug, metadataSearchDto }: {
-    key?: string;
-    slug?: string;
+export function searchAssets({ metadataSearchDto }: {
     metadataSearchDto: MetadataSearchDto;
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: SearchResponseDto;
-    }>(`/search/metadata${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, oazapfts.json({
+    }>("/search/metadata", oazapfts.json({
         ...opts,
         method: "POST",
         body: metadataSearchDto
@@ -7272,43 +6067,6 @@ export function getServerFeatures(opts?: Oazapfts.RequestOpts) {
     }));
 }
 /**
- * Delete server product key
- */
-export function deleteServerLicense(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText("/server/license", {
-        ...opts,
-        method: "DELETE"
-    }));
-}
-/**
- * Get product key
- */
-export function getServerLicense(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: UserLicense;
-    } | {
-        status: 404;
-    }>("/server/license", {
-        ...opts
-    }));
-}
-/**
- * Set server product key
- */
-export function setServerLicense({ licenseKeyDto }: {
-    licenseKeyDto: LicenseKeyDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: UserLicense;
-    }>("/server/license", oazapfts.json({
-        ...opts,
-        method: "PUT",
-        body: licenseKeyDto
-    })));
-}
-/**
  * Get supported media types
  */
 export function getSupportedMediaTypes(opts?: Oazapfts.RequestOpts) {
@@ -7360,17 +6118,6 @@ export function getServerVersion(opts?: Oazapfts.RequestOpts) {
         status: 200;
         data: ServerVersionResponseDto;
     }>("/server/version", {
-        ...opts
-    }));
-}
-/**
- * Get version check status
- */
-export function getVersionCheck(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: VersionCheckStateResponseDto;
-    }>("/server/version-check", {
         ...opts
     }));
 }
@@ -7457,147 +6204,6 @@ export function lockSession({ id }: {
         ...opts,
         method: "POST"
     }));
-}
-/**
- * Retrieve all shared links
- */
-export function getAllSharedLinks({ albumId, id }: {
-    albumId?: string;
-    id?: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: SharedLinkResponseDto[];
-    }>(`/shared-links${QS.query(QS.explode({
-        albumId,
-        id
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Create a shared link
- */
-export function createSharedLink({ sharedLinkCreateDto }: {
-    sharedLinkCreateDto: SharedLinkCreateDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: SharedLinkResponseDto;
-    }>("/shared-links", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: sharedLinkCreateDto
-    })));
-}
-/**
- * Shared link login
- */
-export function sharedLinkLogin({ key, slug, sharedLinkLoginDto }: {
-    key?: string;
-    slug?: string;
-    sharedLinkLoginDto: SharedLinkLoginDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: SharedLinkResponseDto;
-    }>(`/shared-links/login${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: sharedLinkLoginDto
-    })));
-}
-/**
- * Retrieve current shared link
- */
-export function getMySharedLink({ key, slug }: {
-    key?: string;
-    slug?: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: SharedLinkResponseDto;
-    }>(`/shared-links/me${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Delete a shared link
- */
-export function removeSharedLink({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/shared-links/${encodeURIComponent(id)}`, {
-        ...opts,
-        method: "DELETE"
-    }));
-}
-/**
- * Retrieve a shared link
- */
-export function getSharedLinkById({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: SharedLinkResponseDto;
-    }>(`/shared-links/${encodeURIComponent(id)}`, {
-        ...opts
-    }));
-}
-/**
- * Update a shared link
- */
-export function updateSharedLink({ id, sharedLinkEditDto }: {
-    id: string;
-    sharedLinkEditDto: SharedLinkEditDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: SharedLinkResponseDto;
-    }>(`/shared-links/${encodeURIComponent(id)}`, oazapfts.json({
-        ...opts,
-        method: "PATCH",
-        body: sharedLinkEditDto
-    })));
-}
-/**
- * Remove assets from a shared link
- */
-export function removeSharedLinkAssets({ id, assetIdsDto }: {
-    id: string;
-    assetIdsDto: AssetIdsDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: AssetIdsResponseDto[];
-    }>(`/shared-links/${encodeURIComponent(id)}/assets`, oazapfts.json({
-        ...opts,
-        method: "DELETE",
-        body: assetIdsDto
-    })));
-}
-/**
- * Add assets to a shared link
- */
-export function addSharedLinkAssets({ id, assetIdsDto }: {
-    id: string;
-    assetIdsDto: AssetIdsDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: AssetIdsResponseDto[];
-    }>(`/shared-links/${encodeURIComponent(id)}/assets`, oazapfts.json({
-        ...opts,
-        method: "PUT",
-        body: assetIdsDto
-    })));
 }
 /**
  * Delete stacks
@@ -7823,17 +6429,6 @@ export function getReverseGeocodingState(opts?: Oazapfts.RequestOpts) {
     }));
 }
 /**
- * Retrieve version check state
- */
-export function getVersionCheckState(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: VersionCheckStateResponseDto;
-    }>("/system-metadata/version-check-state", {
-        ...opts
-    }));
-}
-/**
  * Retrieve tags
  */
 export function getAllTags(opts?: Oazapfts.RequestOpts) {
@@ -7994,17 +6589,15 @@ export function tagAssets({ id, bulkIdsDto }: {
 /**
  * Get time bucket
  */
-export function getTimeBucket({ albumId, bbox, hasCoordinates, isFavorite, isTrashed, key, order, orderBy, personId, slug, tagId, timeBucket, userId, visibility, withCoordinates, withPartners, withStacked }: {
+export function getTimeBucket({ albumId, bbox, hasCoordinates, isFavorite, isTrashed, order, orderBy, personId, tagId, timeBucket, userId, visibility, withCoordinates, withPartners, withStacked }: {
     albumId?: string;
     bbox?: string;
     hasCoordinates?: boolean;
     isFavorite?: boolean;
     isTrashed?: boolean;
-    key?: string;
     order?: AssetOrder;
     orderBy?: AssetOrderBy;
     personId?: string;
-    slug?: string;
     tagId?: string;
     timeBucket: string;
     userId?: string;
@@ -8022,11 +6615,9 @@ export function getTimeBucket({ albumId, bbox, hasCoordinates, isFavorite, isTra
         hasCoordinates,
         isFavorite,
         isTrashed,
-        key,
         order,
         orderBy,
         personId,
-        slug,
         tagId,
         timeBucket,
         userId,
@@ -8041,17 +6632,15 @@ export function getTimeBucket({ albumId, bbox, hasCoordinates, isFavorite, isTra
 /**
  * Get time buckets
  */
-export function getTimeBuckets({ albumId, bbox, hasCoordinates, isFavorite, isTrashed, key, order, orderBy, personId, slug, tagId, userId, visibility, withCoordinates, withPartners, withStacked }: {
+export function getTimeBuckets({ albumId, bbox, hasCoordinates, isFavorite, isTrashed, order, orderBy, personId, tagId, userId, visibility, withCoordinates, withPartners, withStacked }: {
     albumId?: string;
     bbox?: string;
     hasCoordinates?: boolean;
     isFavorite?: boolean;
     isTrashed?: boolean;
-    key?: string;
     order?: AssetOrder;
     orderBy?: AssetOrderBy;
     personId?: string;
-    slug?: string;
     tagId?: string;
     userId?: string;
     visibility?: AssetVisibility;
@@ -8068,11 +6657,9 @@ export function getTimeBuckets({ albumId, bbox, hasCoordinates, isFavorite, isTr
         hasCoordinates,
         isFavorite,
         isTrashed,
-        key,
         order,
         orderBy,
         personId,
-        slug,
         tagId,
         userId,
         visibility,
@@ -8134,10 +6721,8 @@ export function getUploadOptions(opts?: Oazapfts.RequestOpts) {
 /**
  * Start an upload
  */
-export function startUpload({ key, reprDigest, slug, uploadComplete, uploadDraftInteropVersion, uploadLength, xImmichAssetData, body }: {
-    key?: string;
+export function startUpload({ reprDigest, uploadComplete, uploadDraftInteropVersion, uploadLength, xImmichAssetData, body }: {
     reprDigest: string;
-    slug?: string;
     uploadComplete?: "?0" | "?1";
     uploadDraftInteropVersion?: number;
     uploadLength?: number;
@@ -8151,10 +6736,7 @@ export function startUpload({ key, reprDigest, slug, uploadComplete, uploadDraft
         data: AssetMediaResponseDto;
     } | {
         status: 201;
-    }>(`/uploads${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>("/uploads", {
         ...opts,
         method: "POST",
         body,
@@ -8170,15 +6752,10 @@ export function startUpload({ key, reprDigest, slug, uploadComplete, uploadDraft
 /**
  * Cancel an upload
  */
-export function cancelUpload({ id, key, slug }: {
+export function cancelUpload({ id }: {
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/uploads/${encodeURIComponent(id)}${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    return oazapfts.ok(oazapfts.fetchText(`/uploads/${encodeURIComponent(id)}`, {
         ...opts,
         method: "DELETE"
     }));
@@ -8186,25 +6763,18 @@ export function cancelUpload({ id, key, slug }: {
 /**
  * Get upload status
  */
-export function getUploadStatus({ id, key, slug }: {
+export function getUploadStatus({ id }: {
     id: string;
-    key?: string;
-    slug?: string;
 }, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/uploads/${encodeURIComponent(id)}${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    return oazapfts.ok(oazapfts.fetchText(`/uploads/${encodeURIComponent(id)}`, {
         ...opts
     }));
 }
 /**
  * Resume an upload
  */
-export function resumeUpload({ id, key, slug, uploadComplete, uploadLength, uploadOffset, body }: {
+export function resumeUpload({ id, uploadComplete, uploadLength, uploadOffset, body }: {
     id: string;
-    key?: string;
-    slug?: string;
     uploadComplete: "?0" | "?1";
     uploadLength?: number;
     uploadOffset: number;
@@ -8217,10 +6787,7 @@ export function resumeUpload({ id, key, slug, uploadComplete, uploadLength, uplo
         status: 204;
     } | {
         status: 409;
-    }>(`/uploads/${encodeURIComponent(id)}${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    }>(`/uploads/${encodeURIComponent(id)}`, {
         ...opts,
         method: "PATCH",
         body,
@@ -8234,16 +6801,11 @@ export function resumeUpload({ id, key, slug, uploadComplete, uploadLength, uplo
 /**
  * Upload a sidecar
  */
-export function uploadSidecar({ id, key, slug, body }: {
+export function uploadSidecar({ id, body }: {
     id: string;
-    key?: string;
-    slug?: string;
     body: Blob;
 }, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/uploads/${encodeURIComponent(id)}/sidecar${QS.query(QS.explode({
-        key,
-        slug
-    }))}`, {
+    return oazapfts.ok(oazapfts.fetchText(`/uploads/${encodeURIComponent(id)}/sidecar`, {
         ...opts,
         method: "PUT",
         body
@@ -8304,41 +6866,6 @@ export function getMyCalendarHeatmap({ $from, to, $type }: {
     }))}`, {
         ...opts
     }));
-}
-/**
- * Delete user product key
- */
-export function deleteUserLicense(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText("/users/me/license", {
-        ...opts,
-        method: "DELETE"
-    }));
-}
-/**
- * Retrieve user product key
- */
-export function getUserLicense(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: UserLicense;
-    }>("/users/me/license", {
-        ...opts
-    }));
-}
-/**
- * Set user product key
- */
-export function setUserLicense({ licenseKeyDto }: {
-    licenseKeyDto: LicenseKeyDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: UserLicense;
-    }>("/users/me/license", oazapfts.json({
-        ...opts,
-        method: "PUT",
-        body: licenseKeyDto
-    })));
 }
 /**
  * Delete user onboarding
@@ -8477,150 +7004,6 @@ export function getUniqueOriginalPaths(opts?: Oazapfts.RequestOpts) {
         ...opts
     }));
 }
-/**
- * List all workflows
- */
-export function searchWorkflows({ description, enabled, id, logging, name, trigger }: {
-    description?: string;
-    enabled?: boolean;
-    id?: string;
-    logging?: boolean;
-    name?: string;
-    trigger?: WorkflowTrigger;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: WorkflowResponseDto[];
-    }>(`/workflows${QS.query(QS.explode({
-        description,
-        enabled,
-        id,
-        logging,
-        name,
-        trigger
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Create a workflow
- */
-export function createWorkflow({ workflowCreateDto }: {
-    workflowCreateDto: WorkflowCreateDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 201;
-        data: WorkflowResponseDto;
-    }>("/workflows", oazapfts.json({
-        ...opts,
-        method: "POST",
-        body: workflowCreateDto
-    })));
-}
-/**
- * List all workflow triggers
- */
-export function getWorkflowTriggers(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: WorkflowTriggerResponseDto[];
-    }>("/workflows/triggers", {
-        ...opts
-    }));
-}
-/**
- * Delete a workflow
- */
-export function deleteWorkflow({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/workflows/${encodeURIComponent(id)}`, {
-        ...opts,
-        method: "DELETE"
-    }));
-}
-/**
- * Retrieve a workflow
- */
-export function getWorkflow({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: WorkflowResponseDto;
-    }>(`/workflows/${encodeURIComponent(id)}`, {
-        ...opts
-    }));
-}
-/**
- * Update a workflow
- */
-export function updateWorkflow({ id, workflowUpdateDto }: {
-    id: string;
-    workflowUpdateDto: WorkflowUpdateDto;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: WorkflowResponseDto;
-    }>(`/workflows/${encodeURIComponent(id)}`, oazapfts.json({
-        ...opts,
-        method: "PATCH",
-        body: workflowUpdateDto
-    })));
-}
-/**
- * Retrieve workflow logs
- */
-export function getWorkflowLogs({ before, id, limit, result }: {
-    before?: string;
-    id: string;
-    limit?: number;
-    result?: WorkflowResult;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: WorkflowLogEntryDto[];
-    }>(`/workflows/${encodeURIComponent(id)}/logs${QS.query(QS.explode({
-        before,
-        limit,
-        result
-    }))}`, {
-        ...opts
-    }));
-}
-/**
- * Retrieve a workflow
- */
-export function getWorkflowForShare({ id }: {
-    id: string;
-}, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchJson<{
-        status: 200;
-        data: WorkflowShareResponseDto;
-    }>(`/workflows/${encodeURIComponent(id)}/share`, {
-        ...opts
-    }));
-}
-export enum ReactionLevel {
-    Album = "album",
-    Asset = "asset"
-}
-export enum ReactionType {
-    Comment = "comment",
-    Like = "like"
-}
-export enum UserAvatarColor {
-    Primary = "primary",
-    Pink = "pink",
-    Red = "red",
-    Yellow = "yellow",
-    Blue = "blue",
-    Green = "green",
-    Purple = "purple",
-    Orange = "orange",
-    Gray = "gray",
-    Amber = "amber"
-}
 export enum TranscodeHWAccel {
     Nvenc = "nvenc",
     Qsv = "qsv",
@@ -8694,14 +7077,6 @@ export enum LogLevel {
     Error = "error",
     Fatal = "fatal"
 }
-export enum ReleaseChannel {
-    Stable = "stable",
-    ReleaseCandidate = "releaseCandidate"
-}
-export enum OAuthTokenEndpointAuthMethod {
-    ClientSecretPost = "client_secret_post",
-    ClientSecretBasic = "client_secret_basic"
-}
 export enum ConfigSource {
     Default = "default",
     Database = "database",
@@ -8717,8 +7092,7 @@ export enum MaintenanceAction {
     Start = "start",
     End = "end",
     SelectDatabaseRestore = "select_database_restore",
-    RestoreDatabase = "restore_database",
-    Rollback = "rollback"
+    RestoreDatabase = "restore_database"
 }
 export enum StorageFolder {
     EncodedVideo = "encoded-video",
@@ -8743,12 +7117,17 @@ export enum NotificationType {
     ClusterGroupRequest = "ClusterGroupRequest",
     Custom = "Custom"
 }
-export enum EmailTemplate {
-    Test = "test",
-    Welcome = "welcome",
-    ResetPassword = "reset-password",
-    AlbumInvite = "album-invite",
-    AlbumUpdate = "album-update"
+export enum UserAvatarColor {
+    Primary = "primary",
+    Pink = "pink",
+    Red = "red",
+    Yellow = "yellow",
+    Blue = "blue",
+    Green = "green",
+    Purple = "purple",
+    Orange = "orange",
+    Gray = "gray",
+    Amber = "amber"
 }
 export enum UserStatus {
     Active = "active",
@@ -8787,11 +7166,6 @@ export enum BulkIdErrorReason {
 }
 export enum Permission {
     All = "all",
-    ActivityCreate = "activity.create",
-    ActivityRead = "activity.read",
-    ActivityUpdate = "activity.update",
-    ActivityDelete = "activity.delete",
-    ActivityStatistics = "activity.statistics",
     ApiKeyCreate = "apiKey.create",
     ApiKeyRead = "apiKey.read",
     ApiKeyUpdate = "apiKey.update",
@@ -8850,11 +7224,6 @@ export enum Permission {
     FolderRead = "folder.read",
     JobCreate = "job.create",
     JobRead = "job.read",
-    LibraryCreate = "library.create",
-    LibraryRead = "library.read",
-    LibraryUpdate = "library.update",
-    LibraryDelete = "library.delete",
-    LibraryStatistics = "library.statistics",
     TimelineRead = "timeline.read",
     TimelineDownload = "timeline.download",
     Maintenance = "maintenance",
@@ -8875,9 +7244,6 @@ export enum Permission {
     PartnerRead = "partner.read",
     PartnerUpdate = "partner.update",
     PartnerDelete = "partner.delete",
-    PasskeyRead = "passkey.read",
-    PasskeyUpdate = "passkey.update",
-    PasskeyDelete = "passkey.delete",
     PersonCreate = "person.create",
     PersonRead = "person.read",
     PersonUpdate = "person.update",
@@ -8888,27 +7254,15 @@ export enum Permission {
     PinCodeCreate = "pinCode.create",
     PinCodeUpdate = "pinCode.update",
     PinCodeDelete = "pinCode.delete",
-    PluginCreate = "plugin.create",
-    PluginRead = "plugin.read",
-    PluginUpdate = "plugin.update",
-    PluginDelete = "plugin.delete",
     ServerAbout = "server.about",
     ServerApkLinks = "server.apkLinks",
     ServerStorage = "server.storage",
     ServerStatistics = "server.statistics",
-    ServerVersionCheck = "server.versionCheck",
-    ServerLicenseRead = "serverLicense.read",
-    ServerLicenseUpdate = "serverLicense.update",
-    ServerLicenseDelete = "serverLicense.delete",
     SessionCreate = "session.create",
     SessionRead = "session.read",
     SessionUpdate = "session.update",
     SessionDelete = "session.delete",
     SessionLock = "session.lock",
-    SharedLinkCreate = "sharedLink.create",
-    SharedLinkRead = "sharedLink.read",
-    SharedLinkUpdate = "sharedLink.update",
-    SharedLinkDelete = "sharedLink.delete",
     StackCreate = "stack.create",
     StackRead = "stack.read",
     StackUpdate = "stack.update",
@@ -8928,10 +7282,6 @@ export enum Permission {
     TagAsset = "tag.asset",
     UserRead = "user.read",
     UserUpdate = "user.update",
-    UserLicenseCreate = "userLicense.create",
-    UserLicenseRead = "userLicense.read",
-    UserLicenseUpdate = "userLicense.update",
-    UserLicenseDelete = "userLicense.delete",
     UserOnboardingRead = "userOnboarding.read",
     UserOnboardingUpdate = "userOnboarding.update",
     UserOnboardingDelete = "userOnboarding.delete",
@@ -8947,17 +7297,11 @@ export enum Permission {
     QueueJobRead = "queueJob.read",
     QueueJobUpdate = "queueJob.update",
     QueueJobDelete = "queueJob.delete",
-    WorkflowCreate = "workflow.create",
-    WorkflowRead = "workflow.read",
-    WorkflowUpdate = "workflow.update",
-    WorkflowDelete = "workflow.delete",
-    WorkflowLogs = "workflow.logs",
     AdminUserCreate = "adminUser.create",
     AdminUserRead = "adminUser.read",
     AdminUserUpdate = "adminUser.update",
     AdminUserDelete = "adminUser.delete",
-    AdminSessionRead = "adminSession.read",
-    AdminAuthUnlinkAll = "adminAuth.unlinkAll"
+    AdminSessionRead = "adminSession.read"
 }
 export enum AssetFileType {
     Fullsize = "fullsize",
@@ -9044,11 +7388,9 @@ export enum QueueName {
     Migration = "migration",
     Search = "search",
     Sidecar = "sidecar",
-    Library = "library",
     Notifications = "notifications",
     BackupDatabase = "backupDatabase",
     Ocr = "ocr",
-    Workflow = "workflow",
     IntegrityCheck = "integrityCheck",
     Editor = "editor"
 }
@@ -9078,15 +7420,6 @@ export enum SharingDirection {
 }
 export enum PeopleUsersUpsertType {
     Everyone = "everyone"
-}
-export enum WorkflowType {
-    AssetV1 = "AssetV1"
-}
-export enum WorkflowTrigger {
-    AssetCreate = "AssetCreate",
-    AssetMetadataExtraction = "AssetMetadataExtraction",
-    AssetOcrExtraction = "AssetOcrExtraction",
-    AssetTagged = "AssetTagged"
 }
 export enum QueueJobStatus {
     Active = "active",
@@ -9120,17 +7453,10 @@ export enum JobName {
     FacialRecognition = "FacialRecognition",
     FileDelete = "FileDelete",
     FileMigrationQueueAll = "FileMigrationQueueAll",
-    LibraryDeleteCheck = "LibraryDeleteCheck",
-    LibraryDelete = "LibraryDelete",
-    LibraryRemoveAsset = "LibraryRemoveAsset",
-    LibrarySyncFilesQueueAll = "LibrarySyncFilesQueueAll",
-    LibrarySyncFiles = "LibrarySyncFiles",
-    LibraryScanQueueAll = "LibraryScanQueueAll",
     HlsSessionCleanup = "HlsSessionCleanup",
     MemoryCleanup = "MemoryCleanup",
     MemoryGenerate = "MemoryGenerate",
     NotificationsCleanup = "NotificationsCleanup",
-    NotifyUserSignup = "NotifyUserSignup",
     NotifyAlbumInvite = "NotifyAlbumInvite",
     NotifyAlbumUpdate = "NotifyAlbumUpdate",
     UserDelete = "UserDelete",
@@ -9140,8 +7466,6 @@ export enum JobName {
     PersonFileMigration = "PersonFileMigration",
     PersonGenerateThumbnail = "PersonGenerateThumbnail",
     SessionCleanup = "SessionCleanup",
-    SendMail = "SendMail",
-    SendApprise = "SendApprise",
     SidecarQueueAll = "SidecarQueueAll",
     SidecarCheck = "SidecarCheck",
     SidecarWrite = "SidecarWrite",
@@ -9150,10 +7474,8 @@ export enum JobName {
     StorageTemplateMigration = "StorageTemplateMigration",
     StorageTemplateMigrationSingle = "StorageTemplateMigrationSingle",
     TagCleanup = "TagCleanup",
-    VersionCheck = "VersionCheck",
     OcrQueueAll = "OcrQueueAll",
     Ocr = "Ocr",
-    WorkflowAssetTrigger = "WorkflowAssetTrigger",
     IntegrityUntrackedFilesQueueAll = "IntegrityUntrackedFilesQueueAll",
     IntegrityUntrackedFiles = "IntegrityUntrackedFiles",
     IntegrityUntrackedRefresh = "IntegrityUntrackedRefresh",
@@ -9178,15 +7500,6 @@ export enum SearchSuggestionType {
     CameraMake = "camera-make",
     CameraModel = "camera-model",
     CameraLensModel = "camera-lens-model"
-}
-export enum SharedLinkType {
-    Album = "ALBUM",
-    Individual = "INDIVIDUAL"
-}
-export enum AssetIdErrorReason {
-    Duplicate = "duplicate",
-    NoPermission = "no_permission",
-    NotFound = "not_found"
 }
 export enum SyncEntityType {
     AuthUserV1 = "AuthUserV1",
@@ -9289,22 +7602,8 @@ export enum AssetOrderBy {
     TakenAt = "takenAt",
     CreatedAt = "createdAt"
 }
-export enum WorkflowResult {
-    Completed = "completed",
-    Halted = "halted",
-    Error = "error"
-}
 export enum MemoryTypeV1 {
     OnThisDay = "on_this_day"
-}
-export enum ReleaseType {
-    Major = "major",
-    Premajor = "premajor",
-    Minor = "minor",
-    Preminor = "preminor",
-    Patch = "patch",
-    Prepatch = "prepatch",
-    Prerelease = "prerelease"
 }
 export enum ServerFeatureLevel {
     FeatureLevel = 1,

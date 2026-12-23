@@ -8,7 +8,6 @@ import {
   mdiAccountMultipleOutline,
   mdiAccountOutline,
   mdiArchiveArrowDownOutline,
-  mdiBookshelf,
   mdiCog,
   mdiContentDuplicate,
   mdiCrosshairsGps,
@@ -18,13 +17,11 @@ import {
   mdiImageMultipleOutline,
   mdiImageSizeSelectLarge,
   mdiKeyboard,
-  mdiLink,
   mdiLockOutline,
   mdiMagnify,
   mdiMapMarkerOutline,
   mdiMapOutline,
   mdiServer,
-  mdiStateMachine,
   mdiSync,
   mdiTagMultipleOutline,
   mdiThemeLightDark,
@@ -54,12 +51,6 @@ export const getPagesProvider = ($t: MessageFormatter) => {
       description: $t('admin.queues_page_description'),
       icon: mdiSync,
       href: Route.queues(),
-    },
-    {
-      title: $t('external_libraries'),
-      description: $t('admin.external_libraries_page_description'),
-      icon: mdiBookshelf,
-      href: Route.libraries(),
     },
     {
       title: $t('server_stats'),
@@ -105,12 +96,6 @@ export const getPagesProvider = ($t: MessageFormatter) => {
       title: $t('places'),
       icon: mdiMapMarkerOutline,
       href: Route.places(),
-    },
-    {
-      title: $t('shared_links'),
-      icon: mdiLink,
-      href: Route.sharedLinks(),
-      $if: () => authManager.authenticated && authManager.preferences.sharedLinks.enabled,
     },
     {
       title: $t('recently_added'),
@@ -198,11 +183,6 @@ export const getPagesProvider = ($t: MessageFormatter) => {
       title: $t('manage_geolocation'),
       icon: mdiCrosshairsGps,
       href: Route.geolocationUtility(),
-    },
-    {
-      title: $t('workflows'),
-      icon: mdiStateMachine,
-      href: Route.workflows(),
     },
   ].map((route) => ({ ...route, $if: () => authManager.authenticated }));
 

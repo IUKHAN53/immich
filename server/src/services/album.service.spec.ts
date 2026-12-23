@@ -494,23 +494,6 @@ describe(AlbumService.name, () => {
       expect(mocks.album.delete).toHaveBeenCalledTimes(1);
       expect(mocks.album.delete).toHaveBeenCalledWith(album.id);
     });
-
-    it('should tell every album user and the shared link owners', async () => {
-      const editor = UserFactory.create();
-      const album = AlbumFactory.from().albumUser({ userId: editor.id }).build();
-      const { user: owner } = album.albumUsers.find(({ role }) => role === AlbumUserRole.Owner)!;
-      const albumWithLink = AlbumFactory.from({ id: album.id }).sharedLink({ userId: editor.id }).build();
-      mocks.access.album.checkOwnerAccess.mockResolvedValue(new Set([album.id]));
-      mocks.album.getById.mockResolvedValue(getForAlbum({ ...album, sharedLinks: albumWithLink.sharedLinks }));
-
-      await sut.delete(AuthFactory.create(owner), album.id);
-
-      expectResourceEvents(
-        mocks,
-        { userIds: [owner.id, editor.id], changed: [Resource.albumStatistics()], deleted: [Resource.album(album)] },
-        { userIds: [editor.id], deleted: [Resource.sharedLink(albumWithLink.sharedLinks[0])] },
-      );
-    });
   });
 
   describe('addUsers', () => {
@@ -823,29 +806,6 @@ describe(AlbumService.name, () => {
       expect(mocks.access.album.checkOwnerAccess).toHaveBeenCalledWith(owner.id, new Set([album.id]));
     });
 
-    it('should get a shared album via a shared link', async () => {
-      const album = AlbumFactory.from().albumUser().build();
-      mocks.album.getById.mockResolvedValue(getForAlbum(album));
-      mocks.access.album.checkSharedLinkAccess.mockResolvedValue(new Set([album.id]));
-      mocks.album.getMetadataForIds.mockResolvedValue([
-        {
-          albumId: album.id,
-          assetCount: 1,
-          startDate: new Date('1970-01-01'),
-          endDate: new Date('1970-01-01'),
-          lastModifiedAssetTimestamp: new Date('1970-01-01'),
-        },
-      ]);
-
-      const auth = AuthFactory.from().sharedLink().build();
-      const result = await sut.get(auth, album.id);
-
-      expect(mocks.album.getById).toHaveBeenCalledWith(album.id, auth.user.id);
-      expect(mocks.access.album.checkSharedLinkAccess).toHaveBeenCalledWith(auth.sharedLink!.id, new Set([album.id]));
-      expect(result).toMatchObject({ albumUsers: [], shared: true, contributorCounts: undefined });
-      expect(mocks.album.getContributorCounts).not.toHaveBeenCalled();
-    });
-
     it('should get a shared album via shared with user', async () => {
       const user = UserFactory.create();
       const album = AlbumFactory.from().albumUser({ userId: user.id }).build();
@@ -1093,18 +1053,6 @@ describe(AlbumService.name, () => {
 
       expect(mocks.access.album.checkOwnerAccess).toHaveBeenCalled();
       expect(mocks.access.album.checkSharedAlbumAccess).toHaveBeenCalled();
-    });
-
-    it('should not allow unauthorized shared link access to the album', async () => {
-      const album = AlbumFactory.create();
-      const asset = AssetFactory.create();
-      mocks.album.getById.mockResolvedValue(getForAlbum(album));
-
-      await expect(
-        sut.addAssets(AuthFactory.from().sharedLink({ allowUpload: true }).build(), album.id, { ids: [asset.id] }),
-      ).rejects.toBeInstanceOf(BadRequestException);
-
-      expect(mocks.access.album.checkSharedLinkAccess).toHaveBeenCalled();
     });
   });
 
@@ -1524,25 +1472,6 @@ describe(AlbumService.name, () => {
       expect(mocks.album.addAssetIds).not.toHaveBeenCalled();
       expect(mocks.access.album.checkOwnerAccess).toHaveBeenCalled();
       expect(mocks.access.album.checkSharedAlbumAccess).toHaveBeenCalled();
-    });
-
-    it('should not allow unauthorized shared link access to the album', async () => {
-      const album1 = AlbumFactory.create();
-      const album2 = AlbumFactory.create();
-      const [asset1, asset2, asset3] = [AssetFactory.create(), AssetFactory.create(), AssetFactory.create()];
-      mocks.album.getById.mockResolvedValueOnce(getForAlbum(album1)).mockResolvedValueOnce(getForAlbum(album2));
-
-      await expect(
-        sut.addAssetsToAlbums(AuthFactory.from().sharedLink({ allowUpload: true }).build(), {
-          albumIds: [album1.id, album2.id],
-          assetIds: [asset1.id, asset2.id, asset3.id],
-        }),
-      ).resolves.toEqual({
-        success: false,
-        error: BulkIdErrorReason.NO_PERMISSION,
-      });
-
-      expect(mocks.access.album.checkSharedLinkAccess).toHaveBeenCalled();
     });
   });
 

@@ -1,4 +1,3 @@
-import { UnauthorizedException } from '@nestjs/common';
 import { AssetMediaStatus } from 'src/dtos/asset-media-response.dto.js';
 import { JobName, JobStatus } from 'src/enum.js';
 import { AssetUploadService } from 'src/services/asset-upload.service.js';
@@ -12,14 +11,6 @@ describe(AssetUploadService.name, () => {
 
   beforeEach(() => {
     ({ sut, mocks } = newTestService(AssetUploadService));
-  });
-
-  describe('startUpload', () => {
-    it('should reject a shared link without upload permission', async () => {
-      const auth = AuthFactory.from().sharedLink({ allowUpload: false }).build();
-
-      await expect(sut.startUpload(auth, {} as any, {} as any, {} as any)).rejects.toThrow(UnauthorizedException);
-    });
   });
 
   describe('onStart', () => {
@@ -37,10 +28,10 @@ describe(AssetUploadService.name, () => {
       ['an unsupported file type', auth, { ...assetData, originalFileName: 'document.xyz' }, 'unsupported file type'],
       ['an upload over quota', overQuota, assetData, 'Quota has been exceeded!'],
       [
-        'a live photo video the shared link cannot access',
-        AuthFactory.from().sharedLink().build(),
+        'a live photo video the user cannot access',
+        auth,
         { ...assetData, livePhotoVideoId: factory.uuid() },
-        'Not found or no asset.update permission',
+        'Not found or no asset.update access',
       ],
     ])('should reject %s before creating the upload', async (_, auth, data, message) => {
       mocks.assetUpload.getByChecksum.mockResolvedValue(void 0);
@@ -66,15 +57,10 @@ describe(AssetUploadService.name, () => {
 
   describe('onComplete', () => {
     it('should notify and queue metadata extraction only after the commit and utimes finish', async () => {
-      const [assetId, albumId, motionAssetId] = [factory.uuid(), factory.uuid(), factory.uuid()];
-      const userIds = [factory.uuid()];
+      const [assetId, motionAssetId] = [factory.uuid(), factory.uuid()];
       const checksum = Buffer.from('checksum');
-      const auth = AuthFactory.from().sharedLink({ albumId }).build();
-      mocks.assetUpload.complete.mockResolvedValue({
-        duplicateId: null,
-        motionId: motionAssetId,
-        albumUserIds: userIds,
-      });
+      const auth = AuthFactory.create();
+      mocks.assetUpload.complete.mockResolvedValue({ duplicateId: null, motionId: motionAssetId });
       mocks.storage.utimes.mockResolvedValue();
       mocks.event.emit.mockImplementation(() => {
         expect(mocks.assetUpload.complete).toHaveResolved();
@@ -93,7 +79,6 @@ describe(AssetUploadService.name, () => {
       });
 
       expect(mocks.event.emit).toHaveBeenCalledWith('AssetHide', { assetId: motionAssetId, userId: auth.user.id });
-      expect(mocks.event.emit).toHaveBeenCalledWith('AlbumUpdate', { id: albumId, userIds, recipientIds: userIds });
     });
 
     it('should leave the upload pending if setting the file time fails', async () => {

@@ -1,4 +1,3 @@
-import { authManager } from '#lib/managers/auth-manager.svelte.ts';
 import { eventManager } from '#lib/managers/event-manager.svelte.ts';
 import { getAssetInfoQuery, type AssetInfoParams } from '#lib/queries/asset.query.ts';
 import { queryClient } from '#lib/queries/client.ts';
@@ -50,13 +49,12 @@ class AssetCacheManager {
     });
   }
 
-  async getAsset({ id, key, slug }: { id: string; key?: string; slug?: string }, updateCache = true) {
-    return this.#assetCache.getOrFetch({ id, key, slug }, updateCache);
+  async getAsset({ id }: { id: string }, updateCache = true) {
+    return this.#assetCache.getOrFetch({ id }, updateCache);
   }
 
   invalidateAsset(id: string) {
-    const { key, slug } = authManager.params;
-    this.#assetCache.clearKey({ id, key, slug });
+    this.#assetCache.clearKey({ id });
   }
 
   clearAssetCache() {

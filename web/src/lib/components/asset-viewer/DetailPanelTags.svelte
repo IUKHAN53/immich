@@ -1,7 +1,6 @@
 <script lang="ts">
   import HeaderActionButton from '#lib/components/HeaderActionButton.svelte';
   import OnEvents from '#lib/components/OnEvents.svelte';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { getAssetInfoQuery } from '#lib/queries/asset.query.ts';
   import { executeMutation, queryClient } from '#lib/queries/client.ts';
   import { untagAssetsMutation } from '#lib/queries/tag.query.ts';
@@ -36,7 +35,7 @@
 
 <OnEvents {onAssetsTag} />
 
-{#if isOwner && !authManager.isSharedLink}
+{#if isOwner}
   <section class="mt-4 px-4">
     <div class="flex h-10 w-full items-center justify-between text-sm">
       <Text color="muted">{$t('tags')}</Text>

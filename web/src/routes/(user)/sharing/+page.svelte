@@ -9,7 +9,6 @@
   import { getPartnersQuery } from '#lib/queries/partner.query.ts';
   import { Route } from '#lib/route.ts';
   import { getAlbumsActions } from '#lib/services/album.service.ts';
-  import { getSharedLinksActions } from '#lib/services/shared-link.service.ts';
   import {
     AlbumFilter,
     AlbumGroupBy,
@@ -44,10 +43,9 @@
   };
 
   const { Create: CreateAlbum } = $derived(getAlbumsActions($t));
-  const { ViewAll: ViewSharedLinks } = $derived(getSharedLinksActions($t));
 </script>
 
-<UserPageLayout title={data.meta.title} actions={[CreateAlbum, ViewSharedLinks]}>
+<UserPageLayout title={data.meta.title} actions={[CreateAlbum]}>
   <div class="flex flex-col">
     {#if partners.length > 0}
       <div class="mt-2 mb-6">

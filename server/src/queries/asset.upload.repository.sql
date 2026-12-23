@@ -17,7 +17,6 @@ from
 where
   "ownerId" = $1
   and "checksum" = $2
-  and "sharedLinkId" = $3
 
 -- AssetUploadRepository.get
 select
@@ -43,7 +42,6 @@ from
 where
   "id" = $3
   and "ownerId" = $4
-  and "sharedLinkId" = $5
 
 -- AssetUploadRepository.complete
 with
@@ -159,15 +157,6 @@ with
       and "asset"."visibility" = 'timeline'
     returning
       "asset"."id"
-  ),
-  "album" as (
-    insert into
-      "album_asset" ("albumId", "assetId")
-    select
-      $4 as "albumId",
-      "id"
-    from
-      "new_asset"
   )
 select
   "pending".*,
@@ -176,17 +165,7 @@ select
       "motion_asset"."id"
     from
       "motion_asset"
-  ) as "motionId",
-  array(
-    (
-      select
-        "album_user"."userId"
-      from
-        "album_user"
-      where
-        "album_user"."albumId" = $5
-    )
-  ) as "albumUserIds"
+  ) as "motionId"
 from
   "pending"
 

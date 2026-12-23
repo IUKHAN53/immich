@@ -1,8 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { serverVersion } from 'src/constants.js';
 import { StorageCore } from 'src/cores/storage.core.js';
 import { OnEvent } from 'src/decorators.js';
-import { LicenseKeyDto, LicenseResponseDto } from 'src/dtos/license.dto.js';
 import {
   ServerAboutResponseDto,
   ServerApkLinksDto,
@@ -16,7 +15,6 @@ import {
 } from 'src/dtos/server.dto.js';
 import { StorageFolder, SystemMetadataKey } from 'src/enum.js';
 import { UserStatsQueryResponse } from 'src/repositories/user.repository.js';
-import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
 import { asHumanReadable } from 'src/utils/bytes.js';
 import { mimeTypes } from 'src/utils/mime-types.js';
@@ -45,12 +43,10 @@ export class ServerService extends BaseService {
     const version = `v${serverVersion.toString()}`;
     const { buildMetadata } = this.configRepository.getEnv();
     const buildVersions = await this.serverInfoRepository.getBuildVersions();
-    const licensed = await this.systemMetadataRepository.get(SystemMetadataKey.License);
 
     return {
       version,
       versionUrl: `https://github.com/immich-app/immich/releases/tag/${version}`,
-      licensed: !!licensed,
       ...buildMetadata,
       ...buildVersions,
     };
@@ -88,8 +84,9 @@ export class ServerService extends BaseService {
   }
 
   async getFeatures(): Promise<ServerFeaturesDto> {
-    const { reverseGeocoding, metadata, map, machineLearning, trash, oauth, passwordLogin, notifications, ffmpeg } =
-      await this.getConfig({ withCache: false });
+    const { reverseGeocoding, metadata, map, machineLearning, trash, passwordLogin, ffmpeg } = await this.getConfig({
+      withCache: false,
+    });
     const { configFile } = this.configRepository.getEnv();
 
     return {
@@ -102,12 +99,12 @@ export class ServerService extends BaseService {
       sidecar: true,
       search: true,
       trash: trash.enabled,
-      oauth: oauth.enabled,
-      oauthAutoLaunch: oauth.autoLaunch,
+      oauth: false,
+      oauthAutoLaunch: false,
       ocr: isOcrEnabled(machineLearning),
       passwordLogin: passwordLogin.enabled,
       configFile: !!configFile,
-      email: notifications.smtp.enabled,
+      email: false,
       realtimeTranscoding: ffmpeg.realtime.enabled,
     };
   }
@@ -122,7 +119,7 @@ export class ServerService extends BaseService {
       trashDays: config.trash.days,
       userDeleteDelay: config.user.deleteDelay,
       oauthButtonText: config.oauth.buttonText,
-      oauthAccountManagementUrl: config.oauth.accountManagementUrl,
+      oauthAccountManagementUrl: '',
       isInitialized,
       isOnboarded: onboarding?.isOnboarded || false,
       externalDomain: config.server.externalDomain,
@@ -173,46 +170,5 @@ export class ServerService extends BaseService {
       image: Object.keys(mimeTypes.image),
       sidecar: Object.keys(mimeTypes.sidecar),
     };
-  }
-
-  async deleteLicense(): Promise<void> {
-    await this.systemMetadataRepository.delete(SystemMetadataKey.License);
-    this.resourceRepository.send({
-      userIds: await this.userRepository.getAdminIds(),
-      changed: [Resource.serverLicense(), Resource.serverAbout()],
-    });
-  }
-
-  async getLicense(): Promise<LicenseResponseDto> {
-    const license = await this.systemMetadataRepository.get(SystemMetadataKey.License);
-    if (!license) {
-      throw new NotFoundException();
-    }
-    return license;
-  }
-
-  async setLicense(dto: LicenseKeyDto): Promise<LicenseResponseDto> {
-    if (!dto.licenseKey.startsWith('IMSV-')) {
-      throw new BadRequestException('Invalid license key');
-    }
-    const { licensePublicKey } = this.configRepository.getEnv();
-    const isLicenseValid = this.cryptoRepository.verifySha256(
-      dto.licenseKey,
-      dto.activationKey,
-      licensePublicKey.server,
-    );
-    if (!isLicenseValid) {
-      throw new BadRequestException('Invalid license key');
-    }
-
-    const licenseData = { ...dto, activatedAt: new Date() };
-
-    await this.systemMetadataRepository.set(SystemMetadataKey.License, licenseData);
-    this.resourceRepository.send({
-      userIds: await this.userRepository.getAdminIds(),
-      changed: [Resource.serverLicense(), Resource.serverAbout()],
-    });
-
-    return licenseData;
   }
 }

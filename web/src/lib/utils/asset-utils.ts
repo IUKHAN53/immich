@@ -10,7 +10,6 @@ import { downloadUrlPost } from '#lib/utils.ts';
 import { getByteUnitString } from '#lib/utils/byte-units.ts';
 import { getFormatter } from '#lib/utils/i18n.ts';
 import { navigate } from '#lib/utils/navigation.ts';
-import { asQueryString } from '#lib/utils/shared-links.ts';
 import {
   getBaseUrl,
   type AssetResponseDto,
@@ -27,11 +26,9 @@ import { handleError } from './handle-error';
 
 export const downloadArchive = async (fileName: string, options: Omit<DownloadInfoDto, 'archiveSize'>) => {
   const archiveSize = authManager.authenticated ? authManager.preferences.download.archiveSize : undefined;
-  await executeMutation(
-    getDownloadInfoMutation,
-    [{ ...authManager.params, downloadInfoDto: { ...options, archiveSize } }],
-    { onSuccess: (downloadInfo) => void startArchiveDownloads(fileName, downloadInfo) },
-  );
+  await executeMutation(getDownloadInfoMutation, [{ downloadInfoDto: { ...options, archiveSize } }], {
+    onSuccess: (downloadInfo) => void startArchiveDownloads(fileName, downloadInfo),
+  });
 };
 
 const startArchiveDownloads = async (fileName: string, downloadInfo: DownloadResponseDto) => {
@@ -39,14 +36,13 @@ const startArchiveDownloads = async (fileName: string, downloadInfo: DownloadRes
     const archive = downloadInfo.archives[index];
     const suffix = downloadInfo.archives.length > 1 ? `+${index + 1}` : '';
     const archiveName = `${fileName}${suffix}-${DateTime.now().toFormat('yyyyLLdd_HHmmss')}`;
-    const queryParams = asQueryString(authManager.params);
 
     const downloadKey =
       downloadInfo.archives.length > 1
         ? `${archiveName} (${index + 1}/${downloadInfo.archives.length})`
         : `${archiveName} `;
 
-    const url = getBaseUrl() + '/download/archive' + (queryParams ? `?${queryParams}` : '');
+    const url = getBaseUrl() + '/download/archive';
 
     try {
       if (downloadInfo.archives.length > 1) {

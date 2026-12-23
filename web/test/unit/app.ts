@@ -24,9 +24,6 @@ export const createApp = () => {
   const sidebar = page.getByTestId('sidebar-parent');
   const dialog = page.getByRole('dialog');
   const accountButton = page.getByRole('button').and(page.getByTitle(/\(.+@.+\)$/));
-  const purchasePanel = dialog.filter({
-    has: page.getByRole('heading', { name: 'purchase_panel_title', exact: true }),
-  });
   const searchFilters = page.getByRole('listbox').first();
   const tagsSection = () => page.getByTestId('search-tags-section');
 
@@ -34,12 +31,6 @@ export const createApp = () => {
     sidebar: {
       root: sidebar,
       links: sidebar.getByRole('link'),
-      purchaseInfo: {
-        buyButton: sidebar.getByRole('button', { name: 'purchase_button_buy_immich' }),
-        panel: purchasePanel,
-        neverShowAgainButton: purchasePanel.getByRole('button', { name: 'purchase_button_never_show_again' }),
-        remindMeButton: purchasePanel.getByRole('button', { name: 'purchase_button_reminder' }),
-      },
     },
     navbar: {
       avatar: accountButton,
@@ -156,7 +147,6 @@ export const createApp = () => {
       settings: {
         open: (title: string) => page.getByRole('button', { name: title, exact: false }).click(),
         numberInput: page.getByRole('spinbutton', { name: 'admin.user_delete_delay_settings', exact: true }),
-        unlinkAllOAuthAccountsButton: button('admin.unlink_all_oauth_accounts'),
         saveButton: button('save'),
         resetButton: button('reset'),
         resetToDefaultButton: button('reset_to_default'),
@@ -179,15 +169,6 @@ export const createApp = () => {
           cronPresetSelect: page.getByRole('combobox', { name: 'admin.cron_expression_presets', exact: true }),
           cronInput: page.getByRole('textbox', { name: 'admin.cron_expression', exact: true }),
         },
-        notifications: {
-          secureSwitch: page.getByRole('switch', { name: 'admin.notification_email_secure', exact: true }),
-          sendTestEmailButton: button('admin.notification_email_sent_test_email_button'),
-          appriseTimeoutInput: page.getByRole('spinbutton', {
-            name: 'admin.notification_apprise_timeout',
-            exact: true,
-          }),
-          sendTestAppriseButton: button('admin.notification_apprise_sent_test_button'),
-        },
       },
     },
     assetViewer: {
@@ -195,12 +176,8 @@ export const createApp = () => {
     },
     albumOptions: {
       text: (text: string) => dialog.getByText(text, { exact: true }),
-      commentsSwitch: dialog.getByRole('switch', { name: 'comments_and_likes', exact: true }),
-    },
-    sharedLinkForm: {
-      slugInput: dialog.getByLabelText('shared_link_custom_url_title', { exact: true }),
-      descriptionInput: dialog.getByLabelText('description', { exact: true }),
-      passwordInput: dialog.getByLabelText('password', { exact: true }),
+      orderSelect: dialog.getByRole('button', { name: 'display_order', exact: true }),
+      option: (name: string) => page.getByRole('option', { name, exact: true }),
     },
     albums: {
       createAlbumButton: button('create_album'),
@@ -212,15 +189,6 @@ export const createApp = () => {
       leaveMenuItem: page.getByRole('menuitem', { name: 'leave_album', exact: true }),
       descriptionInput: page.getByTestId('autogrow-textarea'),
       titleInput: page.getByTitle('edit_title', { exact: true }),
-      commentsButton: button('activity'),
-      likeButton: page.getByRole('button', { name: 'like', exact: true, pressed: false }),
-      likedButton: page.getByRole('button', { name: 'like', exact: true, pressed: true }),
-      activity: {
-        commentInput: page.getByPlaceholder('say_something'),
-        sendButton: button('send_message'),
-        commentMenu: (index: number) => button('comment_options').nth(index),
-        removeMenuItem: page.getByRole('menuitem', { name: 'remove', exact: true }),
-      },
     },
     confirmButton: page.getByRole('dialog').getByRole('button', { name: 'confirm', exact: true }),
     toast: (text: string | RegExp) => page.getByText(text, { exact: true }),
@@ -249,20 +217,6 @@ export const createApp = () => {
         deleteButton: page.getByRole('dialog').getByRole('button', { name: 'delete', exact: true }),
       },
     },
-    workflowLogs: {
-      result: (label: string) => dialog.getByRole('cell').getByText(label, { exact: true }),
-      loadingRow: dialog.getByText('...', { exact: true }),
-      filter: async (label: string) => {
-        await dialog.getByRole('button', { name: 'filter' }).click();
-        await page.getByRole('option', { name: label, exact: true }).click();
-      },
-      enableButton: button('workflow_logging_enable'),
-      disableButton: button('workflow_logging_disable'),
-    },
-    workflows: {
-      menuButton: (index: number) => page.getByRole('button', { name: 'open', exact: true }).nth(index),
-      deleteMenuItem: page.getByRole('menuitem', { name: 'delete', exact: true }),
-    },
     trash: {
       emptyTrashButton: button('empty_trash'),
       restoreAllButton: button('restore_all'),
@@ -270,16 +224,11 @@ export const createApp = () => {
       permanentlyDeleteButton: button('permanently_delete'),
       emptyPlaceholder: page.getByText('trash_no_results_message', { exact: true }),
     },
-    purchase: {
-      activatedTitle: page.getByText('purchase_activated_title', { exact: true }),
-      failedAlert: page.getByText('purchase_failed_activation', { exact: true }),
-    },
     maintenanceMode: {
       title: page.getByRole('heading', { name: 'maintenance_title', exact: true }),
       loggedInAs: page.getByText('maintenance_logged_in_as', { exact: true }),
       endButton: button('maintenance_end'),
       restoreFromBackupButton: button('maintenance_restore_from_backup'),
-      databaseBackupButton: button('maintenance_restore_source_database_backup'),
       nextButton: button('next'),
     },
     auth: {
@@ -292,14 +241,11 @@ export const createApp = () => {
       text: (text: string) => page.getByText(text, { exact: true }),
     },
     settings: {
-      unlinkOauthButton: button('unlink_oauth'),
       forgotPinCodeButton: button('forgot_pin_code_question'),
-      manageOauthAccountLink: page.getByRole('link', { name: 'manage_oauth_account', exact: true }),
       section: (title: string) => page.getByRole('button', { name: new RegExp(`^${title}`) }),
       rotateApiKeyButton: button('rotate_key'),
       apiKeySecretDoneButton: page.getByRole('dialog').getByRole('button', { name: 'done', exact: true }),
       deleteApiKeyButton: button('delete_key'),
-      deletePasskeyButton: button('delete_passkey'),
       logOutDeviceButton: button('log_out'),
       logOutAllDevicesButton: button('log_out_all_devices'),
       pinCodeTitle: (title: string) => main.getByText(title, { exact: true }),
@@ -308,13 +254,6 @@ export const createApp = () => {
       numberInput: main.getByRole('spinbutton'),
       saveButton: button('save'),
       usageCell: (view: string, column: number) => tableRow(view).getByRole('cell').nth(column),
-      purchase: {
-        productKeyInput: main.getByPlaceholder(/^IMCL-/),
-        removeKeyButton: button('purchase_button_remove_key'),
-        removeButton: page.getByRole('dialog').getByRole('button', { name: 'remove', exact: true }),
-        activatedTime: main.getByText('purchase_activated_time', { exact: true }),
-        serverActivated: main.getByText('purchase_settings_server_activated', { exact: true }),
-      },
       partners: {
         addButton: button('add_partner'),
         removeButton: button('stop_sharing_photos_with_user'),

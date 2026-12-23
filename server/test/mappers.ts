@@ -3,7 +3,6 @@ import { MapAsset } from 'src/dtos/asset-response.dto.js';
 import { AssetEditActionItem } from 'src/dtos/editing.dto.js';
 import { AssetFileType } from 'src/enum.js';
 import { FaceSearchResult } from 'src/repositories/search.repository.js';
-import { ActivityTable } from 'src/schema/tables/activity.table.js';
 import { AssetTable } from 'src/schema/tables/asset.table.js';
 import { PartnerTable } from 'src/schema/tables/partner.table.js';
 import type { AudioStreamInfo, VideoFormat, VideoStreamInfo } from 'src/types.js';
@@ -11,7 +10,6 @@ import { AlbumFactory } from 'test/factories/album.factory.js';
 import { AssetFaceFactory } from 'test/factories/asset-face.factory.js';
 import { AssetFactory } from 'test/factories/asset.factory.js';
 import { MemoryFactory } from 'test/factories/memory.factory.js';
-import { SharedLinkFactory } from 'test/factories/shared-link.factory.js';
 import { StackFactory } from 'test/factories/stack.factory.js';
 import { UserFactory } from 'test/factories/user.factory.js';
 import { newUuid } from 'test/small.factory.js';
@@ -99,12 +97,6 @@ export const getForAlbum = (album: ReturnType<AlbumFactory['build']>) => ({
     createdAt: albumUser.createdAt.toISOString(),
     user: getDehydrated(albumUser.user),
   })),
-  sharedLinks: album.sharedLinks.map((sharedLink) => getDehydrated(sharedLink)),
-});
-
-export const getForActivity = (activity: Selectable<ActivityTable> & { user: ReturnType<UserFactory['build']> }) => ({
-  ...activity,
-  user: getDehydrated(activity.user),
 });
 
 export const getForAsset = (asset: ReturnType<AssetFactory['build']>) => {
@@ -234,17 +226,3 @@ export const getForDuplicate = (asset: ReturnType<AssetFactory['build']>) =>
     ...getDehydrated(asset),
     exifInfo: getDehydrated(asset.exifInfo),
   }) as unknown as MapAsset;
-
-export const getForSharedLink = (sharedLink: ReturnType<SharedLinkFactory['build']>) => ({
-  ...sharedLink,
-  assets: sharedLink.assets.map((asset) => ({
-    ...getDehydrated({ ...getForAsset(asset) }),
-    exifInfo: getDehydrated(asset.exifInfo),
-  })),
-  album: sharedLink.album
-    ? {
-        ...getDehydrated(sharedLink.album),
-        assets: sharedLink.album.assets.map((asset) => getDehydrated(asset)),
-      }
-    : null,
-});

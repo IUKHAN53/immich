@@ -33,7 +33,7 @@ export class AssetUploadController {
   constructor(private service: AssetUploadService) {}
 
   @Post()
-  @Authenticated({ sharedLink: true, permission: Permission.AssetUpload })
+  @Authenticated({ permission: Permission.AssetUpload })
   @Endpoint({
     summary: 'Start an upload',
     description: 'Starts a resumable upload of an asset. The request can carry the whole file or only its first part.',
@@ -67,7 +67,7 @@ export class AssetUploadController {
   }
 
   @Patch(':id')
-  @Authenticated({ sharedLink: true, permission: Permission.AssetUpload })
+  @Authenticated({ permission: Permission.AssetUpload })
   @Endpoint({
     summary: 'Resume an upload',
     description: 'Appends data to a resumable upload at the offset in the Upload-Offset header.',
@@ -99,7 +99,7 @@ export class AssetUploadController {
   }
 
   @Put(':id/sidecar')
-  @Authenticated({ sharedLink: true, permission: Permission.AssetUpload })
+  @Authenticated({ permission: Permission.AssetUpload })
   @Endpoint({
     summary: 'Upload a sidecar',
     description: 'Stores an XMP sidecar for an incomplete upload, to be attached to the asset when it completes.',
@@ -113,7 +113,7 @@ export class AssetUploadController {
   }
 
   @Delete(':id')
-  @Authenticated({ sharedLink: true, permission: Permission.AssetUpload })
+  @Authenticated({ permission: Permission.AssetUpload })
   @Endpoint({
     summary: 'Cancel an upload',
     description: 'Cancels a resumable upload and removes the data received so far.',
@@ -125,7 +125,7 @@ export class AssetUploadController {
   }
 
   @Get(':id')
-  @Authenticated({ sharedLink: true, permission: Permission.AssetUpload })
+  @Authenticated({ permission: Permission.AssetUpload })
   @Endpoint({
     summary: 'Get upload status',
     description: 'Returns the offset of a resumable upload in the Upload-Offset header. HEAD returns the same headers.',

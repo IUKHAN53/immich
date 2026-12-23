@@ -154,13 +154,10 @@
         <AdminCard icon={mdiFeatureSearchOutline} title={$t('features')}>
           <Stack gap={3}>
             {#if userPreferences}
-              <FeatureSetting title={$t('email_notifications')} state={userPreferences.emailNotifications.enabled} />
               <FeatureSetting title={$t('folders')} state={userPreferences.folders.enabled} />
               <FeatureSetting title={$t('memories')} state={userPreferences.memories.enabled} />
               <FeatureSetting title={$t('people')} state={userPreferences.people.enabled} />
               <FeatureSetting title={$t('rating')} state={userPreferences.ratings.enabled} />
-              <FeatureSetting title={$t('shared_links')} state={userPreferences.sharedLinks.enabled} />
-              <FeatureSetting title={$t('show_supporter_badge')} state={userPreferences.purchase.showSupportBadge} />
               <FeatureSetting title={$t('tags')} state={userPreferences.tags.enabled} />
               <FeatureSetting title={$t('gcast_enabled')} state={userPreferences.cast.gCastEnabled} />
             {/if}

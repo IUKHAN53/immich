@@ -78,18 +78,6 @@ export class CliService extends BaseService {
     return { admin, password, provided: !!providedPassword };
   }
 
-  async disablePasswordLogin(): Promise<void> {
-    const config = await this.getConfig({ withCache: false });
-    config.passwordLogin.enabled = false;
-    await this.updateConfig(config);
-  }
-
-  async enablePasswordLogin(): Promise<void> {
-    const config = await this.getConfig({ withCache: false });
-    config.passwordLogin.enabled = true;
-    await this.updateConfig(config);
-  }
-
   async enableSetup(): Promise<{ alreadyEnabled: boolean }> {
     const state = await this.systemMetadataRepository.get(SystemMetadataKey.Setup);
     if (!state?.isComplete) {
@@ -185,18 +173,6 @@ export class CliService extends BaseService {
     }
 
     await this.userRepository.update(user.id, { isAdmin: false });
-  }
-
-  async disableOAuthLogin(): Promise<void> {
-    const config = await this.getConfig({ withCache: false });
-    config.oauth.enabled = false;
-    await this.updateConfig(config);
-  }
-
-  async enableOAuthLogin(): Promise<void> {
-    const config = await this.getConfig({ withCache: false });
-    config.oauth.enabled = true;
-    await this.updateConfig(config);
   }
 
   async getSampleFilePaths(): Promise<string[]> {

@@ -31,10 +31,10 @@ describe(ResourceRepository.name, () => {
     it('should send an empty deleted list when only paths changed', () => {
       const userId = newUuid();
 
-      sut.send({ userIds: [userId], changed: ['/albums/album-1', '/shared-links'] });
+      sut.send({ userIds: [userId], changed: ['/albums/album-1', '/tags'] });
 
       expect(websocket.clientSend).toHaveBeenCalledWith('ResourceEventV1', [userId], {
-        changed: ['/albums/album-1', '/shared-links'],
+        changed: ['/albums/album-1', '/tags'],
         deleted: [],
         correlationId: 'device-1.7',
       });
@@ -75,12 +75,12 @@ describe(ResourceRepository.name, () => {
 
       sut.send({
         userIds: [userId],
-        changed: ['/albums', false, undefined, '/shared-links'],
+        changed: ['/albums', false, undefined, '/tags'],
         deleted: [false, '/tags/tag-1', undefined],
       });
 
       expect(websocket.clientSend).toHaveBeenCalledWith('ResourceEventV1', [userId], {
-        changed: ['/albums', '/shared-links'],
+        changed: ['/albums', '/tags'],
         deleted: ['/tags/tag-1'],
         correlationId: 'device-1.7',
       });

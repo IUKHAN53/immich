@@ -3,10 +3,8 @@ import {
   downloadAsset,
   getAssetMetadata,
   getConfig,
-  getMySharedLink,
   getMyUser,
   LoginResponseDto,
-  SharedLinkType,
   updateConfig,
 } from '@immich/sdk';
 import { randomBytes } from 'node:crypto';
@@ -262,55 +260,6 @@ describe('/uploads', () => {
     });
 
     it.each([
-      {
-        type: 'an album',
-        link: async (seedId: string) => {
-          const album = await utils.createAlbum(admin.accessToken, { albumName: 'shared upload', assetIds: [seedId] });
-          const { key } = await utils.createSharedLink(admin.accessToken, {
-            type: SharedLinkType.Album,
-            albumId: album.id,
-            allowUpload: true,
-          });
-          const assetIds = async () => {
-            const { assets } = await utils.searchAssets(admin.accessToken, { albumIds: [album.id] });
-            return assets.items.map(({ id }) => id);
-          };
-          return { key, assetIds };
-        },
-      },
-      {
-        type: 'an individual',
-        link: async (seedId: string) => {
-          const { key } = await utils.createSharedLink(admin.accessToken, {
-            type: SharedLinkType.Individual,
-            assetIds: [seedId],
-            allowUpload: true,
-          });
-          const assetIds = async () => {
-            const { assets } = await getMySharedLink({ key });
-            return assets.map(({ id }) => id);
-          };
-          return { key, assetIds };
-        },
-      },
-    ])('should add uploads through $type shared link to it, including duplicates', async ({ link }) => {
-      const seed = await start(admin.accessToken, randomBytes(1024));
-      const existingContent = randomBytes(1024);
-      const existing = await start(admin.accessToken, existingContent);
-      const { key, assetIds } = await link(seed.body.id);
-      const uploadWithLink = (content: Buffer) =>
-        post(content, { 'Upload-Draft-Interop-Version': '11', 'Upload-Complete': '?1' }).query({ key });
-
-      const created = await uploadWithLink(randomBytes(1024));
-      const duplicate = await uploadWithLink(existingContent);
-
-      expect(created.body).toEqual({ id: expect.any(String), status: 'created' });
-      expect(duplicate.headers['upload-complete']).toBe('?1');
-      expect(duplicate.body).toEqual({ id: existing.body.id, status: 'duplicate' });
-      expect(new Set(await assetIds())).toEqual(new Set([seed.body.id, created.body.id, existing.body.id]));
-    });
-
-    it.each([
       [
         'a single request',
         (content: Buffer) => start(user.accessToken, content, { 'Repr-Digest': digest(randomBytes(16)) }),
@@ -420,66 +369,6 @@ describe('/uploads', () => {
       expect(await ownerStatus).toBe(200);
       const { status } = await otherRequest;
       expect(status).toBe(404);
-    });
-  });
-
-  describe('a shared link', () => {
-    let key: string;
-    let ownerUpload: string;
-    let ownerAssetId: string;
-
-    beforeAll(async () => {
-      const seed = await start(user.accessToken, randomBytes(1024));
-      ({ key } = await utils.createSharedLink(user.accessToken, {
-        type: SharedLinkType.Individual,
-        assetIds: [seed.body.id],
-        allowUpload: true,
-      }));
-      ownerUpload = await startPartial(user.accessToken, randomBytes(200), 100);
-      const asset = await start(user.accessToken, randomBytes(1024));
-      ownerAssetId = asset.body.id;
-    });
-
-    it("should not reach the owner's own upload", async () => {
-      const { status } = await request(baseUrl).delete(ownerUpload).query({ key });
-
-      expect(status).toBe(404);
-    });
-
-    it("should not reach the owner's assets outside the link", async () => {
-      const { status } = await request(baseUrl).head(`/api/uploads/${ownerAssetId}`).query({ key });
-
-      expect(status).toBe(404);
-    });
-
-    it('should resume and complete its own upload', async () => {
-      const content = randomBytes(1000);
-      const created = await post(content.subarray(0, 400), {
-        'Repr-Digest': digest(content),
-        'Upload-Complete': '?0',
-        'Upload-Length': '1000',
-      }).query({ key });
-      const resource = created.headers['location'];
-
-      const completed = await request(baseUrl)
-        .patch(resource)
-        .query({ key })
-        .set({ 'Upload-Offset': '400', 'Upload-Complete': '?1', 'Content-Type': 'application/partial-upload' })
-        .send(content.subarray(400));
-      const status = await request(baseUrl).head(resource).query({ key });
-
-      expect(completed.body).toEqual({ id: resource.replace('/api/uploads/', ''), status: 'created' });
-      expect(status.headers['upload-complete']).toBe('?1');
-    });
-
-    it("should conflict with the owner's upload of the same file", async () => {
-      const content = randomBytes(1000);
-      await startPartial(user.accessToken, content, 100);
-
-      const { status, body } = await post(content, { 'Upload-Complete': '?1' }).query({ key });
-
-      expect(status).toBe(409);
-      expect(body).toEqual({ message: 'Another upload of this file is in progress' });
     });
   });
 

@@ -47,8 +47,6 @@ jobs:
               - 'web/**'
               - 'i18n/**'
               - 'packages/sdk/**'
-              - 'packages/plugin-sdk/**'
-              - 'packages/plugin-core/**'
               - 'packages/cli/**'
               - 'package.json'
               - 'pnpm-lock.yaml'

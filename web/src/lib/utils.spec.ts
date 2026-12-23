@@ -39,33 +39,6 @@ describe('utils', () => {
 
       expect(getAssetUrl({ asset, forceOriginal: true })).toBe(original(asset.id));
     });
-
-    it.each([
-      { name: 'a static image with download and metadata allowed', overrides: gif, link: {}, expected: preview },
-      {
-        name: 'an animated gif with download and metadata allowed',
-        overrides: animatedGif,
-        link: {},
-        expected: original,
-      },
-      {
-        name: 'an animated gif when download is not allowed',
-        overrides: animatedGif,
-        link: { allowDownload: false },
-        expected: preview,
-      },
-      {
-        name: 'an animated gif when metadata is hidden',
-        overrides: animatedGif,
-        link: { showMetadata: false },
-        expected: preview,
-      },
-    ])('on a shared link serves the preview or the original for $name', ({ overrides, link, expected }) => {
-      const asset = factory.asset(overrides);
-      const sharedLink = factory.sharedLink({ ...link, assets: [asset] });
-
-      expect(getAssetUrl({ asset, sharedLink })).toBe(expected(asset.id));
-    });
   });
 
   describe('semverToName', () => {

@@ -26,7 +26,6 @@ services:
       - web_node_modules:/usr/src/app/web/node_modules
       - github_node_modules:/usr/src/app/.github/node_modules
       - cli_node_modules:/usr/src/app/packages/cli/node_modules
-      - docs_node_modules:/usr/src/app/docs/node_modules
       - e2e_node_modules:/usr/src/app/e2e/node_modules
       - sdk_node_modules:/usr/src/app/packages/sdk/node_modules
       - native_node_modules:/usr/src/app/native/crates/native_core_node/node_modules
@@ -48,7 +47,7 @@ services:
     command:
       - |
         mise install
-        pnpm --filter immich --filter immich-web --filter @immich/sdk --filter @immich/plugin-sdk exec true
+        pnpm --filter immich --filter immich-web --filter @immich/sdk exec true
         touch /tmp/init-complete
         exec tail -f /dev/null
     volumes:
@@ -77,7 +76,6 @@ services:
       - ${UPLOAD_LOCATION}/photos:/data
       - ${UPLOAD_LOCATION}/cache:/cache
       - /etc/localtime:/etc/localtime:ro
-      - ../packages/plugin-core:/build/plugins/immich-plugin-core
     env_file:
       - .env
     environment:
@@ -179,37 +177,14 @@ services:
     shm_size: 128mb
     healthcheck:
       disable: false
-  # set IMMICH_TELEMETRY_INCLUDE=all in .env to enable metrics
-  # immich-prometheus:
-  #   container_name: immich_prometheus
-  #   ports:
-  #     - 9090:9090
-  #   image: prom/prometheus
-  #   volumes:
-  #     - ./prometheus.yml:/etc/prometheus/prometheus.yml
-  #     - prometheus_data:/prometheus
-
-  # first login uses admin/admin
-  # add data source for http://immich-prometheus:9090 to get started
-  # immich-grafana:
-  #   container_name: immich_grafana
-  #   command: ['./run.sh', '-disable-reporting']
-  #   ports:
-  #     - 3000:3000
-  #   image: grafana/grafana:10.3.3-ubuntu
-  #   volumes:
-  #     - grafana_data:/var/lib/grafana
 
 volumes:
   model_cache:
-  prometheus_data:
-  grafana_data:
   build_cache:
   server_node_modules:
   web_node_modules:
   github_node_modules:
   cli_node_modules:
-  docs_node_modules:
   e2e_node_modules:
   sdk_node_modules:
   native_node_modules:

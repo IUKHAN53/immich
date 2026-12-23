@@ -30,7 +30,7 @@ export class SessionRepository {
   get(id: string) {
     return this.db
       .selectFrom('session')
-      .select(['id', 'expiresAt', 'pinExpiresAt', 'oauthBearerToken'])
+      .select(['id', 'expiresAt', 'pinExpiresAt'])
       .where('id', '=', id)
       .executeTakeFirst();
   }
@@ -107,28 +107,6 @@ export class SessionRepository {
       .where('userId', '=', userId)
       .$if(!!excludeId, (qb) => qb.where('id', '!=', excludeId!))
       .execute();
-  }
-
-  @GenerateSql({ params: [DummyValue.STRING, DummyValue.STRING] })
-  async invalidateOAuth({ oauthSid, oauthId }: { oauthSid?: string; oauthId?: string }): Promise<string[]> {
-    let query = this.db.deleteFrom('session').returning('session.id');
-
-    if (oauthSid && oauthId) {
-      query = query
-        .using('user')
-        .whereRef('user.id', '=', 'session.userId')
-        .where('session.oauthSid', '=', oauthSid)
-        .where('user.oauthId', '=', oauthId);
-    } else if (!oauthSid && oauthId) {
-      query = query.using('user').whereRef('user.id', '=', 'session.userId').where('user.oauthId', '=', oauthId);
-    } else if (oauthSid && !oauthId) {
-      query = query.where('session.oauthSid', '=', oauthSid);
-    } else {
-      throw new Error('Invalid arguments: at least one of oauthSid or oauthId must be present');
-    }
-
-    const deletedRows = await query.execute();
-    return deletedRows.map((row) => row.id);
   }
 
   @GenerateSql({ params: [DummyValue.UUID] })

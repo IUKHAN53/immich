@@ -37,18 +37,6 @@ const UsageByUserSchema = z
   })
   .meta({ id: 'UsageByUserDto' });
 
-export enum ReleaseType {
-  Major = 'major',
-  Premajor = 'premajor',
-  Minor = 'minor',
-  Preminor = 'preminor',
-  Patch = 'patch',
-  Prepatch = 'prepatch',
-  Prerelease = 'prerelease',
-}
-
-const ReleaseTypeSchema = z.enum(ReleaseType).meta({ id: 'ReleaseType' }).describe('Release type');
-
 export class ServerPingResponse extends createZodDto({
   res: z.string().meta({ example: 'pong' }),
 }) {}
@@ -70,7 +58,6 @@ export class ServerAboutResponseDto extends createZodDto({
   imagemagick: z.string().optional().describe('ImageMagick version'),
   libvips: z.string().optional().describe('libvips version'),
   exiftool: z.string().optional().describe('ExifTool version'),
-  licensed: z.boolean().describe('Whether the server is licensed'),
   thirdPartySourceUrl: z.string().optional().describe('Third-party source URL'),
   thirdPartyBugFeatureUrl: z.string().optional().describe('Third-party bug/feature URL'),
   thirdPartyDocumentationUrl: z.string().optional().describe('Third-party documentation URL'),
@@ -164,15 +151,6 @@ export class ServerFeaturesDto extends createZodDto({
   email: z.boolean().describe('Whether email notifications are enabled'),
   ocr: z.boolean().describe('Whether OCR is enabled'),
   realtimeTranscoding: z.boolean().describe('Whether real-time transcoding is enabled'),
-}) {}
-
-@ExtraModel()
-export class ReleaseEventV1 extends createZodDto({
-  isAvailable: z.boolean().describe('Whether a new version is available'),
-  checkedAt: z.string().describe('When the server last checked for a latest version. As an ISO timestamp'),
-  serverVersion: ServerVersionResponseSchema,
-  releaseVersion: ServerVersionResponseSchema,
-  type: ReleaseTypeSchema.nullable(),
 }) {}
 
 @ExtraModel()

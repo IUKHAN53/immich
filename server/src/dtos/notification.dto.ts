@@ -1,30 +1,7 @@
 import { createZodDto } from '@immich/nestjs-standard-schema/zod';
 import z from 'zod';
 import { NotificationLevel, NotificationLevelSchema, NotificationType, NotificationTypeSchema } from 'src/enum.js';
-import { EmailTemplate } from 'src/repositories/email.repository.js';
 import { isoDatetimeToDate, stringToBool } from 'src/validation.js';
-
-export class TestEmailResponseDto extends createZodDto({
-  messageId: z.string().describe('Email message ID'),
-}) {}
-
-export class TemplateResponseDto extends createZodDto({
-  name: z.string().describe('Template name'),
-  html: z.string().describe('Template HTML content'),
-}) {}
-
-export class TemplateDto extends createZodDto({
-  template: z.string().describe('Template name'),
-}) {}
-
-export class EmailTemplateParamDto extends createZodDto({
-  name: z.enum(EmailTemplate).describe('Email template name').meta({ id: 'EmailTemplate' }),
-}) {}
-
-export class AppriseTagsResponseDto extends createZodDto({
-  enabled: z.boolean().describe('Whether the Apprise configuration set by the administrator can be used'),
-  tags: z.array(z.string()).describe('Tags in that configuration'),
-}) {}
 
 export class NotificationDto extends createZodDto({
   id: z.uuidv4().describe('Notification ID'),

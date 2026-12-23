@@ -1,7 +1,6 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { hash } from 'bcrypt';
 import { Kysely } from 'kysely';
-import { AuthType } from 'src/enum.js';
 import { AccessRepository } from 'src/repositories/access.repository.js';
 import { AuthChallengeRepository } from 'src/repositories/auth-challenge.repository.js';
 import { ClusterGroupRepository } from 'src/repositories/cluster-group.repository.js';
@@ -14,7 +13,6 @@ import { ResourceRepository } from 'src/repositories/resource.repository.js';
 import { SessionRepository } from 'src/repositories/session.repository.js';
 import { StorageRepository } from 'src/repositories/storage.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
-import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import { UserRepository } from 'src/repositories/user.repository.js';
 import { DB } from 'src/schema/index.js';
 import { AuthService } from 'src/services/auth.service.js';
@@ -38,7 +36,7 @@ const setup = (db?: Kysely<DB>) => {
       SystemMetadataRepository,
       UserRepository,
     ],
-    mock: [ResourceRepository, LoggingRepository, StorageRepository, EventRepository, TelemetryRepository],
+    mock: [ResourceRepository, LoggingRepository, StorageRepository, EventRepository],
   });
 };
 
@@ -111,7 +109,7 @@ describe(AuthService.name, () => {
     it('should logout', async () => {
       const { sut } = setup();
       const auth = factory.auth();
-      await expect(sut.logout(auth, AuthType.Password)).resolves.toEqual({
+      await expect(sut.logout(auth)).resolves.toEqual({
         successful: true,
         redirectUri: '/auth/login?autoLaunch=0',
       });
@@ -127,7 +125,7 @@ describe(AuthService.name, () => {
       eventRepo.emit.mockResolvedValue();
 
       await expect(sessionRepo.get(session.id)).resolves.toEqual(expect.objectContaining({ id: session.id }));
-      await expect(sut.logout(auth, AuthType.Password)).resolves.toEqual({
+      await expect(sut.logout(auth)).resolves.toEqual({
         successful: true,
         redirectUri: '/auth/login?autoLaunch=0',
       });

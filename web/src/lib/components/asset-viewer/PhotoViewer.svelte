@@ -15,7 +15,7 @@
   import { handleError } from '#lib/utils/handle-error.ts';
   import { getOcrBoundingBoxes } from '#lib/utils/ocr-utils.ts';
   import { getBoundingBox, type BoundingBox } from '#lib/utils/people-utils.ts';
-  import { type AssetFaceResponseDto, type AssetOcrResponseDto, type SharedLinkResponseDto } from '@immich/sdk';
+  import { type AssetFaceResponseDto, type AssetOcrResponseDto } from '@immich/sdk';
   import { shortcuts, toastManager } from '@immich/ui';
   import { onDestroy, untrack } from 'svelte';
   import { useSwipe, type SwipeCustomEvent } from 'svelte-gestures';
@@ -25,7 +25,6 @@
   type Props = {
     cursor: AssetCursor;
     element?: HTMLDivElement;
-    sharedLink?: SharedLinkResponseDto;
     ocrData?: AssetOcrResponseDto[];
     assetFaces?: AssetFaceResponseDto[];
     onReady?: () => void;
@@ -33,16 +32,7 @@
     onSwipe?: (event: SwipeCustomEvent) => void;
   };
 
-  let {
-    cursor,
-    element = $bindable(),
-    sharedLink,
-    ocrData = [],
-    assetFaces = [],
-    onReady,
-    onError,
-    onSwipe,
-  }: Props = $props();
+  let { cursor, element = $bindable(), ocrData = [], assetFaces = [], onReady, onError, onSwipe }: Props = $props();
 
   const { slideshowState, slideshowLook } = slideshowStore;
   const asset = $derived(cursor.current);
@@ -236,7 +226,6 @@
 >
   <AdaptiveImage
     {asset}
-    {sharedLink}
     {container}
     objectFit={$slideshowState !== SlideshowState.None && $slideshowLook === SlideshowLook.Cover ? 'cover' : 'contain'}
     {onUrlChange}

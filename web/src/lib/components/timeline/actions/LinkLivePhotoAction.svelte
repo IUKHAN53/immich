@@ -1,7 +1,6 @@
 <script lang="ts">
   import MenuOption from '#lib/components/shared-components/context-menu/MenuOption.svelte';
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import type { TimelineAsset } from '#lib/managers/timeline-manager/types.ts';
   import { getAssetInfoQuery, updateAssetMutation } from '#lib/queries/asset.query.ts';
   import { executeMutation, queryClient } from '#lib/queries/client.ts';
@@ -62,7 +61,7 @@
       [{ id: still.id, updateAssetDto: { livePhotoVideoId: null } }],
     );
     if (stillResponse) {
-      const motionResponse = await queryClient.query(getAssetInfoQuery({ ...authManager.params, id: motionId }));
+      const motionResponse = await queryClient.query(getAssetInfoQuery({ id: motionId }));
       onUnlink({ still: toTimelineAsset(stillResponse), motion: toTimelineAsset(motionResponse) });
       assetMultiSelectManager.clear();
     }

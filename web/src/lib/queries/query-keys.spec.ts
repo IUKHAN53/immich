@@ -1,4 +1,3 @@
-import { getActivitiesQuery, getActivityStatisticsQuery, getMyLikeQuery } from '#lib/queries/activity.query.ts';
 import {
   getAlbumContributionsQuery,
   getAlbumInfoQuery,
@@ -36,13 +35,11 @@ import { getDatabaseBackupsQuery } from '#lib/queries/database-backup.query.ts';
 import { getAssetDuplicatesQuery } from '#lib/queries/duplicate.query.ts';
 import { getFacesQuery } from '#lib/queries/face.query.ts';
 import { getIntegrityReportQuery, getIntegrityReportSummaryQuery } from '#lib/queries/integrity-admin.query.ts';
-import { getAllLibrariesQuery, getLibraryQuery, getLibraryStatisticsQuery } from '#lib/queries/library.query.ts';
 import { detectPriorInstallQuery, getMaintenanceStatusQuery } from '#lib/queries/maintenance.query.ts';
 import { getMapMarkersQuery, reverseGeocodeQuery } from '#lib/queries/map.query.ts';
 import { memoriesStatisticsQuery, searchMemoriesQuery } from '#lib/queries/memory.query.ts';
-import { getAppriseTagsQuery, getNotificationsQuery } from '#lib/queries/notification.query.ts';
+import { getNotificationsQuery } from '#lib/queries/notification.query.ts';
 import { getPartnersQuery } from '#lib/queries/partner.query.ts';
-import { searchPasskeysQuery } from '#lib/queries/passkey.query.ts';
 import {
   getAllPeoplePagesQuery,
   getAllPeopleQuery,
@@ -50,7 +47,6 @@ import {
   getPersonStatisticsQuery,
   getUsersForPeopleQuery,
 } from '#lib/queries/person.query.ts';
-import { searchPluginMethodsQuery, searchPluginTemplatesQuery } from '#lib/queries/plugin.query.ts';
 import { QueryKeys } from '#lib/queries/query-keys.ts';
 import {
   getQueueQuery,
@@ -78,9 +74,7 @@ import {
   getSupportedMediaTypesQuery,
   getVersionHistoryQuery,
 } from '#lib/queries/server-info.query.ts';
-import { getServerLicenseQuery } from '#lib/queries/server-license.query.ts';
 import { getSessionsQuery } from '#lib/queries/session.query.ts';
-import { getAllSharedLinksQuery, getMySharedLinkQuery, getSharedLinkQuery } from '#lib/queries/shared-link.query.ts';
 import { getStackQuery } from '#lib/queries/stack.query.ts';
 import { getAllTagsQuery, getTagByIdQuery, getTagsForAssetsQuery } from '#lib/queries/tag.query.ts';
 import { getTimeBucketQuery, getTimeBucketsQuery } from '#lib/queries/timeline.query.ts';
@@ -104,31 +98,13 @@ import {
   getFolderTreeQuery,
   getUniqueOriginalPathsQuery,
 } from '#lib/queries/view.query.ts';
-import {
-  getWorkflowForShareQuery,
-  getWorkflowLogsQuery,
-  getWorkflowQuery,
-  getWorkflowTriggersQuery,
-  searchWorkflowsQuery,
-} from '#lib/queries/workflow.query.ts';
-import {
-  CalendarHeatmapType,
-  IntegrityReport,
-  PartnerDirection,
-  QueueName,
-  SearchSuggestionType,
-  WorkflowResult,
-  WorkflowTrigger,
-} from '@immich/sdk';
+import { CalendarHeatmapType, IntegrityReport, PartnerDirection, QueueName, SearchSuggestionType } from '@immich/sdk';
 
 type QueryFactory = () => { queryKey: readonly unknown[]; queryFn?: unknown };
 
 const id = 'resource-id';
 
 const queries: Record<string, QueryFactory> = {
-  getActivitiesQuery: () => getActivitiesQuery({ albumId: id, assetId: 'asset-id' }),
-  getMyLikeQuery: () => getMyLikeQuery({ albumId: id }),
-  getActivityStatisticsQuery: () => getActivityStatisticsQuery({ albumId: id }),
   getAllAlbumsQuery: () => getAllAlbumsQuery({ isOwned: true }),
   getRecentAlbumsQuery: () => getRecentAlbumsQuery(),
   getAlbumQuery: () => getAlbumQuery(id),
@@ -161,24 +137,17 @@ const queries: Record<string, QueryFactory> = {
   getFacesQuery: () => getFacesQuery('asset-id'),
   getIntegrityReportSummaryQuery: () => getIntegrityReportSummaryQuery(),
   getIntegrityReportQuery: () => getIntegrityReportQuery(IntegrityReport.MissingFile),
-  getAllLibrariesQuery: () => getAllLibrariesQuery(),
-  getLibraryQuery: () => getLibraryQuery(id),
-  getLibraryStatisticsQuery: () => getLibraryStatisticsQuery(id),
   getMaintenanceStatusQuery: () => getMaintenanceStatusQuery(),
   detectPriorInstallQuery: () => detectPriorInstallQuery(),
   getMapMarkersQuery: () => getMapMarkersQuery({ isFavorite: true }),
   reverseGeocodeQuery: () => reverseGeocodeQuery({ lat: 48.8566, lon: 2.3522 }),
   getNotificationsQuery: () => getNotificationsQuery(),
-  getAppriseTagsQuery: () => getAppriseTagsQuery(),
   getPartnersQuery: () => getPartnersQuery(PartnerDirection.SharedBy),
-  searchPasskeysQuery: () => searchPasskeysQuery(),
   getAllPeopleQuery: () => getAllPeopleQuery({ withHidden: true }),
   getAllPeoplePagesQuery: () => getAllPeoplePagesQuery({ withHidden: true }),
   getPersonQuery: () => getPersonQuery(id),
   getPersonStatisticsQuery: () => getPersonStatisticsQuery(id),
   getUsersForPeopleQuery: () => getUsersForPeopleQuery({ personId: id }),
-  searchPluginMethodsQuery: () => searchPluginMethodsQuery({ trigger: WorkflowTrigger.AssetCreate }),
-  searchPluginTemplatesQuery: () => searchPluginTemplatesQuery(),
   getQueuesQuery: () => getQueuesQuery(),
   getQueuesLegacyQuery: () => getQueuesLegacyQuery(),
   getQueueQuery: () => getQueueQuery(QueueName.ThumbnailGeneration),
@@ -198,11 +167,7 @@ const queries: Record<string, QueryFactory> = {
   getSupportedMediaTypesQuery: () => getSupportedMediaTypesQuery(),
   getServerStatisticsQuery: () => getServerStatisticsQuery(),
   getServerVersionQuery: () => getServerVersionQuery(),
-  getServerLicenseQuery: () => getServerLicenseQuery(),
   getSessionsQuery: () => getSessionsQuery(),
-  getAllSharedLinksQuery: () => getAllSharedLinksQuery({ albumId: id }),
-  getSharedLinkQuery: () => getSharedLinkQuery(id),
-  getMySharedLinkQuery: () => getMySharedLinkQuery({ key: 'shared-key' }),
   getStackQuery: () => getStackQuery(id),
   getAllTagsQuery: () => getAllTagsQuery(),
   getTagByIdQuery: () => getTagByIdQuery(id),
@@ -223,11 +188,6 @@ const queries: Record<string, QueryFactory> = {
   getUniqueOriginalPathsQuery: () => getUniqueOriginalPathsQuery(),
   getFolderTreeQuery: () => getFolderTreeQuery(),
   getAssetsByOriginalPathQuery: () => getAssetsByOriginalPathQuery('/photos/2024'),
-  searchWorkflowsQuery: () => searchWorkflowsQuery(),
-  getWorkflowQuery: () => getWorkflowQuery(id),
-  getWorkflowForShareQuery: () => getWorkflowForShareQuery(id),
-  getWorkflowTriggersQuery: () => getWorkflowTriggersQuery(),
-  getWorkflowLogsQuery: () => getWorkflowLogsQuery(id, WorkflowResult.Completed),
 };
 
 const clientOnlyQueries = new Set(['getQueueSnapshotsQuery']);

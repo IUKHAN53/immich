@@ -51,24 +51,6 @@ const albumOptionChanges = [
     expectSaved: (api: MockApi, albumId: string) =>
       expect(api.updateAlbumInfo).toHaveBeenCalledWith({ params: { id: albumId }, body: { order: AssetOrder.Asc } }),
   },
-  {
-    setting: 'comments and likes',
-    change: (app: App) => app.album.activitySwitch.click(),
-    expectChanged: (app: App) => expect(app.album.activitySwitch).not.toBeChecked(),
-    expectUnchanged: (app: App) => expect(app.album.activitySwitch).toBeChecked(),
-    hold: (saved: Promise<void>, data: MockData): Handlers => ({
-      updateAlbumInfo: async ({ params, body }) => {
-        await saved;
-        return { json: data.updateAlbum(params.id, body)! };
-      },
-    }),
-    fail: { updateAlbumInfo: () => serverError } satisfies Handlers,
-    expectSaved: (api: MockApi, albumId: string) =>
-      expect(api.updateAlbumInfo).toHaveBeenCalledWith({
-        params: { id: albumId },
-        body: { isActivityEnabled: false },
-      }),
-  },
 ];
 
 const openSharedAlbumOptions = async (page: Page, data: MockData, app: App) => {

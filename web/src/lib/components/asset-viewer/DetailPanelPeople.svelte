@@ -1,7 +1,6 @@
 <script lang="ts">
   import ImageThumbnail from '#lib/components/assets/thumbnail/ImageThumbnail.svelte';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { Route } from '#lib/route.ts';
   import { locale } from '#lib/stores/preferences.store.ts';
   import { getPeopleThumbnailUrl } from '#lib/utils.ts';
@@ -85,83 +84,81 @@
   );
 </script>
 
-{#if !authManager.isSharedLink}
-  <section class="px-4 pt-4 text-sm">
-    {#if isOwner || visiblePeople.length > 0}
-      <div class="flex h-10 w-full items-center justify-between">
-        <Text size="small" color="muted">{$t('people')}</Text>
-        <div class="flex items-center gap-2">
-          {#if isOwner}
-            {#if people.some((person) => person.isHidden)}
-              <IconButton
-                aria-label={$t('show_hidden_people')}
-                icon={assetViewerManager.isShowingHiddenPeople ? mdiEyeOff : mdiEye}
-                size="medium"
-                shape="round"
-                color="secondary"
-                variant="ghost"
-                onclick={() => assetViewerManager.toggleHiddenPeople()}
-              />
-            {/if}
+<section class="px-4 pt-4 text-sm">
+  {#if isOwner || visiblePeople.length > 0}
+    <div class="flex h-10 w-full items-center justify-between">
+      <Text size="small" color="muted">{$t('people')}</Text>
+      <div class="flex items-center gap-2">
+        {#if isOwner}
+          {#if people.some((person) => person.isHidden)}
             <IconButton
-              aria-label={$t('tag_people')}
-              icon={mdiPlus}
+              aria-label={$t('show_hidden_people')}
+              icon={assetViewerManager.isShowingHiddenPeople ? mdiEyeOff : mdiEye}
               size="medium"
               shape="round"
               color="secondary"
               variant="ghost"
-              onclick={() => assetViewerManager.toggleFaceEditMode()}
+              onclick={() => assetViewerManager.toggleHiddenPeople()}
             />
-
-            {#if assetFaces.length > 0}
-              <IconButton
-                aria-label={$t('edit_people')}
-                icon={mdiPencil}
-                size="medium"
-                shape="round"
-                color="secondary"
-                variant="ghost"
-                onclick={() => assetViewerManager.openEditFacesPanel()}
-              />
-            {/if}
           {/if}
-        </div>
-      </div>
-    {/if}
-
-    <div class="mt-2 grid {visiblePeople.length <= 6 ? 'grid-cols-3 gap-3' : 'grid-cols-4 gap-2'}">
-      {#each visiblePeople as person (person.id)}
-        {const personFaces = $derived(facesByPersonId.get(person.id) ?? [])}
-        {const isHighlighted = $derived(
-          personFaces.some((f) => assetViewerManager.highlightedFaces.some((b) => b.id === f.id)),
-        )}
-        <a
-          class="group outline-none"
-          href={Route.viewPerson(person, { previousRoute })}
-          onfocus={() => assetViewerManager.setHighlightedFaces(personFaces)}
-          onblur={() => assetViewerManager.clearHighlightedFaces()}
-          onpointerenter={() => assetViewerManager.setHighlightedFaces(personFaces)}
-          onpointerleave={() => assetViewerManager.clearHighlightedFaces()}
-        >
-          <ImageThumbnail
-            curve
-            shadow
-            url={getPeopleThumbnailUrl(person)}
-            altText={person.name}
-            title={person.name}
-            widthStyle="100%"
-            hidden={person.isHidden}
-            highlighted={isHighlighted}
-            class="outline-offset-2 outline-immich-primary group-focus-visible:outline-2 dark:outline-immich-dark-primary"
+          <IconButton
+            aria-label={$t('tag_people')}
+            icon={mdiPlus}
+            size="medium"
+            shape="round"
+            color="secondary"
+            variant="ghost"
+            onclick={() => assetViewerManager.toggleFaceEditMode()}
           />
-          <p class="mt-1 truncate font-medium" title={person.name}>{person.name}</p>
-          {#if person.birthDate && person.formattedAge}
-            <p class="font-light {visiblePeople.length > 6 ? 'text-xs' : ''}" title={person.formattedBirthDate!}>
-              {person.formattedAge}
-            </p>
+
+          {#if assetFaces.length > 0}
+            <IconButton
+              aria-label={$t('edit_people')}
+              icon={mdiPencil}
+              size="medium"
+              shape="round"
+              color="secondary"
+              variant="ghost"
+              onclick={() => assetViewerManager.openEditFacesPanel()}
+            />
           {/if}
-        </a>
-      {/each}
+        {/if}
+      </div>
     </div>
-  </section>
-{/if}
+  {/if}
+
+  <div class="mt-2 grid {visiblePeople.length <= 6 ? 'grid-cols-3 gap-3' : 'grid-cols-4 gap-2'}">
+    {#each visiblePeople as person (person.id)}
+      {const personFaces = $derived(facesByPersonId.get(person.id) ?? [])}
+      {const isHighlighted = $derived(
+        personFaces.some((f) => assetViewerManager.highlightedFaces.some((b) => b.id === f.id)),
+      )}
+      <a
+        class="group outline-none"
+        href={Route.viewPerson(person, { previousRoute })}
+        onfocus={() => assetViewerManager.setHighlightedFaces(personFaces)}
+        onblur={() => assetViewerManager.clearHighlightedFaces()}
+        onpointerenter={() => assetViewerManager.setHighlightedFaces(personFaces)}
+        onpointerleave={() => assetViewerManager.clearHighlightedFaces()}
+      >
+        <ImageThumbnail
+          curve
+          shadow
+          url={getPeopleThumbnailUrl(person)}
+          altText={person.name}
+          title={person.name}
+          widthStyle="100%"
+          hidden={person.isHidden}
+          highlighted={isHighlighted}
+          class="outline-offset-2 outline-immich-primary group-focus-visible:outline-2 dark:outline-immich-dark-primary"
+        />
+        <p class="mt-1 truncate font-medium" title={person.name}>{person.name}</p>
+        {#if person.birthDate && person.formattedAge}
+          <p class="font-light {visiblePeople.length > 6 ? 'text-xs' : ''}" title={person.formattedBirthDate!}>
+            {person.formattedAge}
+          </p>
+        {/if}
+      </a>
+    {/each}
+  </div>
+</section>

@@ -1,17 +1,12 @@
-import { WorkflowTrigger } from '@immich/plugin-sdk';
 import z from 'zod';
 import { asIntegerEnum } from 'src/utils/helpers.js';
 
 export enum AuthType {
   Password = 'password',
-  OAuth = 'oauth',
-  Passkey = 'passkey',
   Code = 'code',
 }
 
 export enum AuthChallengeType {
-  PasskeyRegistration = 'PasskeyRegistration',
-  PasskeyAuthentication = 'PasskeyAuthentication',
   AppLogin = 'AppLogin',
 }
 
@@ -20,17 +15,12 @@ export enum ImmichCookie {
   MaintenanceToken = 'immich_maintenance_token',
   AuthType = 'immich_auth_type',
   IsAuthenticated = 'immich_is_authenticated',
-  SharedLinkToken = 'immich_shared_link_token',
-  OAuthState = 'immich_oauth_state',
-  OAuthCodeVerifier = 'immich_oauth_code_verifier',
 }
 
 export enum ImmichHeader {
   ApiKey = 'x-api-key',
   UserToken = 'x-immich-user-token',
   SessionToken = 'x-immich-session-token',
-  SharedLinkKey = 'x-immich-share-key',
-  SharedLinkSlug = 'x-immich-share-slug',
   Checksum = 'x-immich-checksum',
   CorrelationId = 'X-Correlation-ID',
   HlsInitSegment = 'x-immich-hls-msn',
@@ -39,8 +29,6 @@ export enum ImmichHeader {
 }
 
 export enum ImmichQuery {
-  SharedLinkKey = 'key',
-  SharedLinkSlug = 'slug',
   ApiKey = 'apiKey',
   SessionKey = 'sessionKey',
 }
@@ -136,12 +124,6 @@ export const AssetOrderWithRandomSchema = z
 export enum Permission {
   All = 'all',
 
-  ActivityCreate = 'activity.create',
-  ActivityRead = 'activity.read',
-  ActivityUpdate = 'activity.update',
-  ActivityDelete = 'activity.delete',
-  ActivityStatistics = 'activity.statistics',
-
   ApiKeyCreate = 'apiKey.create',
   ApiKeyRead = 'apiKey.read',
   ApiKeyUpdate = 'apiKey.update',
@@ -219,12 +201,6 @@ export enum Permission {
   JobCreate = 'job.create',
   JobRead = 'job.read',
 
-  LibraryCreate = 'library.create',
-  LibraryRead = 'library.read',
-  LibraryUpdate = 'library.update',
-  LibraryDelete = 'library.delete',
-  LibraryStatistics = 'library.statistics',
-
   TimelineRead = 'timeline.read',
   TimelineDownload = 'timeline.download',
 
@@ -252,10 +228,6 @@ export enum Permission {
   PartnerUpdate = 'partner.update',
   PartnerDelete = 'partner.delete',
 
-  PasskeyRead = 'passkey.read',
-  PasskeyUpdate = 'passkey.update',
-  PasskeyDelete = 'passkey.delete',
-
   PersonCreate = 'person.create',
   PersonRead = 'person.read',
   PersonUpdate = 'person.update',
@@ -268,31 +240,16 @@ export enum Permission {
   PinCodeUpdate = 'pinCode.update',
   PinCodeDelete = 'pinCode.delete',
 
-  PluginCreate = 'plugin.create',
-  PluginRead = 'plugin.read',
-  PluginUpdate = 'plugin.update',
-  PluginDelete = 'plugin.delete',
-
   ServerAbout = 'server.about',
   ServerApkLinks = 'server.apkLinks',
   ServerStorage = 'server.storage',
   ServerStatistics = 'server.statistics',
-  ServerVersionCheck = 'server.versionCheck',
-
-  ServerLicenseRead = 'serverLicense.read',
-  ServerLicenseUpdate = 'serverLicense.update',
-  ServerLicenseDelete = 'serverLicense.delete',
 
   SessionCreate = 'session.create',
   SessionRead = 'session.read',
   SessionUpdate = 'session.update',
   SessionDelete = 'session.delete',
   SessionLock = 'session.lock',
-
-  SharedLinkCreate = 'sharedLink.create',
-  SharedLinkRead = 'sharedLink.read',
-  SharedLinkUpdate = 'sharedLink.update',
-  SharedLinkDelete = 'sharedLink.delete',
 
   StackCreate = 'stack.create',
   StackRead = 'stack.read',
@@ -319,11 +276,6 @@ export enum Permission {
   UserRead = 'user.read',
   UserUpdate = 'user.update',
 
-  UserLicenseCreate = 'userLicense.create',
-  UserLicenseRead = 'userLicense.read',
-  UserLicenseUpdate = 'userLicense.update',
-  UserLicenseDelete = 'userLicense.delete',
-
   UserOnboardingRead = 'userOnboarding.read',
   UserOnboardingUpdate = 'userOnboarding.update',
   UserOnboardingDelete = 'userOnboarding.delete',
@@ -344,20 +296,12 @@ export enum Permission {
   QueueJobUpdate = 'queueJob.update',
   QueueJobDelete = 'queueJob.delete',
 
-  WorkflowCreate = 'workflow.create',
-  WorkflowRead = 'workflow.read',
-  WorkflowUpdate = 'workflow.update',
-  WorkflowDelete = 'workflow.delete',
-  WorkflowLogs = 'workflow.logs',
-
   AdminUserCreate = 'adminUser.create',
   AdminUserRead = 'adminUser.read',
   AdminUserUpdate = 'adminUser.update',
   AdminUserDelete = 'adminUser.delete',
 
   AdminSessionRead = 'adminSession.read',
-
-  AdminAuthUnlinkAll = 'adminAuth.unlinkAll',
 }
 
 export enum SharedLinkType {
@@ -369,8 +313,6 @@ export enum SharedLinkType {
   */
   Individual = 'INDIVIDUAL',
 }
-
-export const SharedLinkTypeSchema = z.enum(SharedLinkType).describe('Shared link type').meta({ id: 'SharedLinkType' });
 
 export enum StorageFolder {
   EncodedVideo = 'encoded-video',
@@ -405,8 +347,6 @@ export enum SystemMetadataKey {
   Setup = 'setup',
   SystemConfig = 'system-config',
   SystemFlags = 'system-flags',
-  VersionCheckState = 'version-check-state',
-  License = 'license',
   IntegrityChecksumCheckpoint = 'integrity-checksum-checkpoint',
 }
 
@@ -465,13 +405,6 @@ export enum AssetStatus {
   Active = 'active',
   Trashed = 'trashed',
   Deleted = 'deleted',
-}
-
-export enum LibraryChange {
-  Import = 'import',
-  Offline = 'offline',
-  Online = 'online',
-  Refresh = 'refresh',
 }
 
 export enum SourceType {
@@ -683,7 +616,6 @@ export enum MetadataKey {
   ApiKeySecurity = 'api_key',
   EventConfig = 'event_config',
   JobConfig = 'job_config',
-  TelemetryEnabled = 'telemetry_enabled',
 }
 
 export enum RouteKey {
@@ -712,14 +644,6 @@ export enum ImmichWorker {
   Api = 'api',
   Maintenance = 'maintenance',
   Microservices = 'microservices',
-}
-
-export enum ImmichTelemetry {
-  Host = 'host',
-  Api = 'api',
-  Io = 'io',
-  Repo = 'repo',
-  Job = 'job',
 }
 
 export enum ExifOrientation {
@@ -876,9 +800,6 @@ export enum BootstrapEventPriority {
   JobService = -190,
   // Initialize config after other bootstrap services, stop other services from using config on bootstrap
   SystemConfig = 100,
-  PluginSync = 190,
-  // Load plugins into memory after sync
-  PluginLoad = 200,
 }
 
 export enum QueueName {
@@ -894,11 +815,9 @@ export enum QueueName {
   Migration = 'migration',
   Search = 'search',
   Sidecar = 'sidecar',
-  Library = 'library',
   Notification = 'notifications',
   BackupDatabase = 'backupDatabase',
   Ocr = 'ocr',
-  Workflow = 'workflow',
   IntegrityCheck = 'integrityCheck',
   Editor = 'editor',
 }
@@ -946,13 +865,6 @@ export enum JobName {
   FileDelete = 'FileDelete',
   FileMigrationQueueAll = 'FileMigrationQueueAll',
 
-  LibraryDeleteCheck = 'LibraryDeleteCheck',
-  LibraryDelete = 'LibraryDelete',
-  LibraryRemoveAsset = 'LibraryRemoveAsset',
-  LibrarySyncFilesQueueAll = 'LibrarySyncFilesQueueAll',
-  LibrarySyncFiles = 'LibrarySyncFiles',
-  LibraryScanQueueAll = 'LibraryScanQueueAll',
-
   HlsSessionCleanup = 'HlsSessionCleanup',
 
   MemoryCleanup = 'MemoryCleanup',
@@ -960,7 +872,6 @@ export enum JobName {
 
   NotificationsCleanup = 'NotificationsCleanup',
 
-  NotifyUserSignup = 'NotifyUserSignup',
   NotifyAlbumInvite = 'NotifyAlbumInvite',
   NotifyAlbumUpdate = 'NotifyAlbumUpdate',
 
@@ -974,9 +885,6 @@ export enum JobName {
 
   SessionCleanup = 'SessionCleanup',
 
-  SendMail = 'SendMail',
-  SendApprise = 'SendApprise',
-
   SidecarQueueAll = 'SidecarQueueAll',
   SidecarCheck = 'SidecarCheck',
   SidecarWrite = 'SidecarWrite',
@@ -989,14 +897,9 @@ export enum JobName {
 
   TagCleanup = 'TagCleanup',
 
-  VersionCheck = 'VersionCheck',
-
   // OCR
   OcrQueueAll = 'OcrQueueAll',
   Ocr = 'Ocr',
-
-  // Workflow
-  WorkflowAssetTrigger = 'WorkflowAssetTrigger',
 
   // Integrity
   IntegrityUntrackedFilesQueueAll = 'IntegrityUntrackedFilesQueueAll',
@@ -1052,16 +955,13 @@ export enum DatabaseLock {
   StorageTemplateMigration = 420,
   VersionHistory = 500,
   CLIPDimSize = 512,
-  Library = 1337,
   NightlyJobs = 600,
-  PluginImport = 666,
   MediaLocation = 700,
   GetSystemConfig = 69,
   BackupDatabase = 42,
   MaintenanceOperation = 621,
   MemoryCreation = 777,
   IntegrityCheck = 67,
-  VersionCheck = 800,
   HlsSessionCleanup = 850,
   FacialRecognition = 900,
   DuplicateDetection = 1000,
@@ -1072,7 +972,6 @@ export enum MaintenanceAction {
   End = 'end',
   SelectDatabaseRestore = 'select_database_restore',
   RestoreDatabase = 'restore_database',
-  Rollback = 'rollback',
 }
 
 export const MaintenanceActionSchema = z
@@ -1241,16 +1140,6 @@ export const NotificationTypeSchema = z
   .describe('Notification type')
   .meta({ id: 'NotificationType' });
 
-export enum OAuthTokenEndpointAuthMethod {
-  ClientSecretPost = 'client_secret_post',
-  ClientSecretBasic = 'client_secret_basic',
-}
-
-export const OAuthTokenEndpointAuthMethodSchema = z
-  .enum(OAuthTokenEndpointAuthMethod)
-  .describe('OAuth token endpoint auth method')
-  .meta({ id: 'OAuthTokenEndpointAuthMethod' });
-
 export enum AssetVisibility {
   Archive = 'archive',
   Timeline = 'timeline',
@@ -1265,17 +1154,8 @@ export const AssetVisibilitySchema = z
   .describe('Asset visibility')
   .meta({ id: 'AssetVisibility' });
 
-export enum ReleaseChannel {
-  Stable = 'stable',
-  ReleaseCandidate = 'releaseCandidate',
-}
-
-export const ReleaseChannelSchema = z.enum(ReleaseChannel).describe('Release channel').meta({ id: 'ReleaseChannel' });
-
 export enum CronJob {
-  LibraryScan = 'LibraryScan',
   NightlyJobs = 'NightlyJobs',
-  VersionCheck = 'VersionCheck',
 }
 
 export enum ConfigVisibility {
@@ -1285,11 +1165,9 @@ export enum ConfigVisibility {
 }
 
 export enum ApiTag {
-  Activities = 'Activities',
   Albums = 'Albums',
   ApiKeys = 'API keys',
   Authentication = 'Authentication',
-  AuthenticationAdmin = 'Authentication (admin)',
   Assets = 'Assets',
   AssetFiles = 'Asset files',
   ConfigUser = 'Config (user)',
@@ -1302,7 +1180,6 @@ export enum ApiTag {
   Faces = 'Faces',
   Integrity = 'Integrity (admin)',
   Jobs = 'Jobs',
-  Libraries = 'Libraries',
   Maintenance = 'Maintenance (admin)',
   Map = 'Map',
   Memories = 'Memories',
@@ -1310,14 +1187,11 @@ export enum ApiTag {
   NotificationsAdmin = 'Notifications (admin)',
   ClusterGroups = 'Cluster groups',
   Partners = 'Partners',
-  Passkeys = 'Passkeys',
   People = 'People',
-  Plugins = 'Plugins',
   Queues = 'Queues',
   Search = 'Search',
   Server = 'Server',
   Sessions = 'Sessions',
-  SharedLinks = 'Shared links',
   Stacks = 'Stacks',
   Sync = 'Sync',
   SystemConfig = 'System config',
@@ -1329,20 +1203,12 @@ export enum ApiTag {
   UsersAdmin = 'Users (admin)',
   Users = 'Users',
   Views = 'Views',
-  Workflows = 'Workflows',
 }
-
-export const WorkflowTriggerSchema = z
-  .enum(WorkflowTrigger)
-  .describe('Plugin trigger type')
-  .meta({ id: 'WorkflowTrigger' });
 
 export enum WorkflowType {
   AssetV1 = 'AssetV1',
   // AssetPersonV1 = 'AssetPersonV1',
 }
-
-export const WorkflowTypeSchema = z.enum(WorkflowType).describe('Workflow type').meta({ id: 'WorkflowType' });
 
 export enum CalendarHeatmapType {
   Upload = 'Upload',
@@ -1354,11 +1220,6 @@ export enum WorkflowResult {
   Halted = 'halted',
   Error = 'error',
 }
-
-export const WorkflowResultSchema = z
-  .enum(WorkflowResult)
-  .describe('Workflow run result')
-  .meta({ id: 'WorkflowResult' });
 
 export enum SearchOrderField {
   FileCreatedAt = 'fileCreatedAt',

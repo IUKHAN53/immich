@@ -152,17 +152,6 @@ export class UserRepository {
       .executeTakeFirst();
   }
 
-  @GenerateSql({ params: [DummyValue.STRING] })
-  getByOAuthId(oauthId: string) {
-    return this.db
-      .selectFrom('user')
-      .select(columns.userAdmin)
-      .select(withMetadata)
-      .where('user.oauthId', '=', oauthId)
-      .where('user.deletedAt', 'is', null)
-      .executeTakeFirst();
-  }
-
   @GenerateSql({ params: [DateTime.now().minus({ years: 1 })] })
   getDeletedAfter(target: DateTime) {
     return this.db.selectFrom('user').select(['id']).where('user.deletedAt', '<', target.toJSDate()).execute();

@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Put } from '@nestjs/common';
-import { ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { Endpoint, HistoryBuilder } from 'src/decorators.js';
-import { LicenseKeyDto, LicenseResponseDto } from 'src/dtos/license.dto.js';
 import {
   ServerAboutResponseDto,
   ServerApkLinksDto,
@@ -14,11 +13,9 @@ import {
   ServerVersionHistoryResponseDto,
   ServerVersionResponseDto,
 } from 'src/dtos/server.dto.js';
-import { VersionCheckStateResponseDto } from 'src/dtos/system-metadata.dto.js';
 import { ApiTag, Permission } from 'src/enum.js';
 import { Authenticated } from 'src/middleware/auth.guard.js';
 import { ServerService } from 'src/services/server.service.js';
-import { SystemMetadataService } from 'src/services/system-metadata.service.js';
 import { VersionService } from 'src/services/version.service.js';
 
 @ApiTags(ApiTag.Server)
@@ -26,7 +23,6 @@ import { VersionService } from 'src/services/version.service.js';
 export class ServerController {
   constructor(
     private service: ServerService,
-    private systemMetadataService: SystemMetadataService,
     private versionService: VersionService,
   ) {}
 
@@ -146,51 +142,5 @@ export class ServerController {
   })
   getSupportedMediaTypes(): ServerMediaTypesResponseDto {
     return this.service.getSupportedMediaTypes();
-  }
-
-  @Get('license')
-  @Authenticated({ permission: Permission.ServerLicenseRead, admin: true })
-  @ApiNotFoundResponse()
-  @Endpoint({
-    summary: 'Get product key',
-    description: 'Retrieve information about whether the server currently has a product key registered.',
-    history: new HistoryBuilder().added('v1').beta('v1').stable('v2'),
-  })
-  getServerLicense(): Promise<LicenseResponseDto> {
-    return this.service.getLicense();
-  }
-
-  @Put('license')
-  @Authenticated({ permission: Permission.ServerLicenseUpdate, admin: true })
-  @Endpoint({
-    summary: 'Set server product key',
-    description: 'Validate and set the server product key if successful.',
-    history: new HistoryBuilder().added('v1').beta('v1').stable('v2'),
-  })
-  setServerLicense(@Body() license: LicenseKeyDto): Promise<LicenseResponseDto> {
-    return this.service.setLicense(license);
-  }
-
-  @Delete('license')
-  @Authenticated({ permission: Permission.ServerLicenseDelete, admin: true })
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @Endpoint({
-    summary: 'Delete server product key',
-    description: 'Delete the currently set server product key.',
-    history: new HistoryBuilder().added('v1').beta('v1').stable('v2'),
-  })
-  deleteServerLicense(): Promise<void> {
-    return this.service.deleteLicense();
-  }
-
-  @Get('version-check')
-  @Authenticated({ permission: Permission.ServerVersionCheck })
-  @Endpoint({
-    summary: 'Get version check status',
-    description: 'Retrieve information about the last time the version check ran.',
-    history: new HistoryBuilder().added('v1').beta('v1').stable('v2'),
-  })
-  getVersionCheck(): Promise<VersionCheckStateResponseDto> {
-    return this.systemMetadataService.getVersionCheckState();
   }
 }

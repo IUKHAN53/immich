@@ -15,7 +15,6 @@ const readOperations = new Set<OperationId>([
   'checkBulkUpload',
   'previewStorageTemplate',
 ]);
-const activationPattern = /^\/api\/v1\/activate\/([^/]+)$/;
 
 export type Response = {
   status: number;
@@ -58,15 +57,9 @@ export class Dispatcher {
   readonly failures: string[] = [];
   private readonly handlers = new Map<string, Handler<OperationId>>();
   private readonly spies = new Map<string, OperationSpy<OperationId>>();
-  private readonly futoBackupsReads: Map<string, unknown>;
 
-  constructor(private readonly data: MockData) {
+  constructor(data: MockData) {
     this.on(createHandlers(data));
-    this.futoBackupsReads = new Map<string, unknown>([
-      ['/api/futo-backups/integrations', data.futoBackupsIntegrations],
-      ['/api/futo-backups/integrations/immich/status', data.futoBackupsStatus],
-      ['/api/futo-backups/backend/features', data.futoBackupsFeatures],
-    ]);
   }
 
   on(handlers: Handlers) {
@@ -114,16 +107,6 @@ export class Dispatcher {
   }
 
   async dispatch(method: string, url: URL, body: unknown): Promise<Response> {
-    const activation = activationPattern.exec(url.pathname);
-    if (activation) {
-      return this.activate(decodeURIComponent(activation[1]));
-    }
-
-    const futoBackupsRead = method === 'GET' ? this.futoBackupsReads.get(url.pathname) : undefined;
-    if (futoBackupsRead) {
-      return { status: 200, json: futoBackupsRead };
-    }
-
     const match = matchOperation(method, url.pathname);
     if (!match) {
       this.unhandled.push(`${method} ${url.pathname}${url.search} (no matching OpenAPI operation)`);
@@ -164,13 +147,5 @@ export class Dispatcher {
       return { status: result.status ?? 200, json: result.json, headers: result.headers };
     }
     return { status: result?.status ?? 204, headers: result?.headers };
-  }
-
-  private activate(licenseKey: string): Response {
-    const activationKey = this.data.getActivationKey(licenseKey);
-    const headers = { 'Access-Control-Allow-Origin': '*' };
-    return activationKey
-      ? { status: 200, body: activationKey, contentType: 'text/plain', headers }
-      : { status: 404, headers };
   }
 }

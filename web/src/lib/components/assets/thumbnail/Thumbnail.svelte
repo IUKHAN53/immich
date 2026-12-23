@@ -1,7 +1,6 @@
 <script lang="ts">
   import Thumbhash from '#lib/components/Thumbhash.svelte';
   import { ProjectionType } from '#lib/constants.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import type { TimelineAsset } from '#lib/managers/timeline-manager/types.ts';
   import { mediaQueryManager } from '#lib/stores/media-query-manager.svelte.ts';
   import { locale, playVideoThumbnailOnHover } from '#lib/stores/preferences.store.ts';
@@ -319,7 +318,7 @@
         {/if}
 
         <!-- Favorite asset star -->
-        {#if !authManager.isSharedLink && asset.isFavorite}
+        {#if asset.isFavorite}
           <div class="absolute inset-s-2 bottom-2 z-2">
             <Icon data-testid="favorite-icon" icon={mdiHeart} size="24" class="text-white" />
           </div>
@@ -333,7 +332,7 @@
           </div>
         {/if}
 
-        {#if !authManager.isSharedLink && showArchiveIcon && asset.visibility === AssetVisibility.Archive}
+        {#if showArchiveIcon && asset.visibility === AssetVisibility.Archive}
           <div class={['absolute inset-s-2 z-2', asset.isFavorite ? 'bottom-10' : 'bottom-2']}>
             <Icon data-testid="archive-icon" icon={mdiArchiveArrowDownOutline} size="24" class="text-white" />
           </div>

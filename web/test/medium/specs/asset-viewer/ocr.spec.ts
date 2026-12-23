@@ -4,7 +4,7 @@ import type { MockData } from '#test/common/data.ts';
 import { factory } from '#test/common/factories.ts';
 import { opaquePng } from '#test/common/helpers.ts';
 import { expect, test } from '#test/medium/fixtures.ts';
-import { AssetEditAction, SharedLinkType } from '@immich/sdk';
+import { AssetEditAction } from '@immich/sdk';
 import type { Page } from '@playwright/test';
 
 const helloWorld = { text: 'Hello World', x1: 0.1, y1: 0.1, x2: 0.4, y2: 0.1, x3: 0.4, y3: 0.15, x4: 0.1, y4: 0.15 };
@@ -215,19 +215,6 @@ test.describe('OCR bounding boxes', () => {
     await dispatchSplitTouch(page, (await app.viewer.content.boundingBox())!);
     expect(await app.viewer.ocr.imageTransform()).toBe(initialTransform);
   });
-  test('a shared link never looks up the recognized text', async ({ page, context, data, api, app }) => {
-    const asset = setup(data);
-    const link = factory.sharedLink({ type: SharedLinkType.Individual, assets: [asset] });
-    data.addSharedLinks(link);
-    await context.clearCookies();
-
-    await page.goto(Route.viewSharedLink({ key: link.key }));
-
-    await app.viewer.waitForAsset(asset);
-    await expect(app.viewer.ocr.button).toHaveCount(0);
-    expect(api.getAssetOcr).not.toHaveBeenCalled();
-  });
-
   test('show the new text after saving an edit', async ({ page, data, api, app }) => {
     const asset = setup(data);
     let ocr = data.getOcr(asset.id);

@@ -1,4 +1,4 @@
-import { OpenQueryParam, QueryParameter } from '#lib/constants.ts';
+import { OpenQueryParam } from '#lib/constants.ts';
 import { authManager } from '#lib/managers/auth-manager.svelte.ts';
 import PeopleFilterModal from '#lib/modals/PeopleFilterModal.svelte';
 import { Route } from '#lib/route.ts';
@@ -17,17 +17,6 @@ import { render as renderModal } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import Page from './+page.svelte';
 import { load } from './+page.ts';
-
-test('links to the OAuth account management page', async ({ data, router, render, app }) => {
-  data.user.oauthId = 'oauth-user';
-  data.userConfig.oauth.enabled = true;
-  data.userConfig.oauth.accountManagementUrl = 'https://idp.example/account';
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.OAUTH }));
-
-  await render(Page, load);
-
-  await expect.element(app.settings.manageOauthAccountLink).toHaveAttribute('href', 'https://idp.example/account');
-});
 
 test('rotates an api key', async ({ data, router, render, settle, api, app }) => {
   const apiKey = factory.apiKey({ name: 'CLI' });
@@ -68,26 +57,6 @@ test('deletes an api key', async ({ data, router, render, settle, api, app }) =>
   await settle();
 
   expect(api.deleteApiKey).toHaveBeenCalledWith({ params: { id: apiKey.id } });
-});
-
-test('deletes a passkey', async ({ data, router, render, settle, api, app }) => {
-  const passkey = factory.passkey({ name: 'Laptop' });
-  data.addPasskeys(passkey);
-  await router.goto(Route.userSettings());
-  await render(Page, load);
-  await app.settings.section('passkeys').click();
-
-  await app.settings.deletePasskeyButton.click();
-  await app.cancelButton.click();
-  await settle();
-
-  expect(api.deletePasskey).not.toHaveBeenCalled();
-
-  await app.settings.deletePasskeyButton.click();
-  await app.confirmButton.click();
-  await settle();
-
-  expect(api.deletePasskey).toHaveBeenCalledWith({ params: { id: passkey.id } });
 });
 
 test('logs out a device', async ({ data, router, render, settle, api, app }) => {
@@ -179,37 +148,6 @@ test('resets the PIN code with the account password', async ({ data, router, ren
 
   expect(api.resetPinCode).toHaveBeenCalledWith({ body: { password: 'password' } });
   await expect.element(app.settings.pinCodeTitle('setup_pin_code')).toBeVisible();
-});
-
-test('unlinks the OAuth account', async ({ data, router, render, settle, api, app }) => {
-  data.user.oauthId = 'oauth-user';
-  data.userConfig.oauth.enabled = true;
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.OAUTH }));
-  await render(Page, load);
-
-  await app.settings.unlinkOauthButton.click();
-  await settle();
-
-  expect(api.unlinkOAuthAccount).toHaveBeenCalled();
-  await expect.element(app.auth.button('link_to_oauth')).toBeVisible();
-});
-
-test('links the OAuth account from the callback url', async ({ data, router, render, settle, api }) => {
-  data.userConfig.oauth.enabled = true;
-  const path = location.pathname;
-  history.replaceState({}, '', '?code=oauth-code&state=oauth-state');
-
-  try {
-    await router.goto(Route.userSettings());
-    await render(Page, load);
-    await settle();
-
-    expect(api.linkOAuthAccount).toHaveBeenCalledWith({ body: { url: location.href } });
-    expect(router.url.pathname).toBe(Route.userSettings());
-    expect(router.url.searchParams.get(QueryParameter.IS_OPEN)).toBe(OpenQueryParam.OAUTH);
-  } finally {
-    history.replaceState({}, '', path);
-  }
 });
 
 test('adds a partner', async ({ data, router, render, settle, api, app }) => {
@@ -525,7 +463,6 @@ test('saves the feature settings', async ({ router, render, settle, api, app }) 
       memories: { enabled: true, duration: 5, sidebarWeb: false },
       people: { enabled: true, sidebarWeb: false, minimumFaces: 3, updateStrategy: PersonUpdateStrategy.Everyone },
       ratings: { enabled: true },
-      sharedLinks: { enabled: true, sidebarWeb: false },
       tags: { enabled: false, sidebarWeb: false },
       cast: { gCastEnabled: false },
       recentlyAdded: { sidebarWeb: false },
@@ -551,59 +488,6 @@ test('keeps the feature settings when saving fails', async ({ router, render, se
   expect(logger.error).toHaveBeenCalledWith(/handleError/);
   await expect.element(app.toast(/Server error/)).toBeVisible();
   await expect.element(app.settings.switch('enable')).toBeChecked();
-});
-
-test('saves the notification settings', async ({ router, render, settle, api, app }) => {
-  await router.goto(Route.userSettings());
-  await render(Page, load);
-  await app.settings.section('notifications ').click();
-
-  await app.settings.switch('enable').click();
-  await app.settings.saveButton.click();
-  await settle();
-
-  expect(api.updateMyPreferences).toHaveBeenCalledWith({
-    body: {
-      emailNotifications: { enabled: false, albumInvite: false, albumUpdate: false },
-      appriseNotifications: {
-        enabled: false,
-        albumInvite: false,
-        albumUpdate: false,
-        urls: [],
-        useServerConfig: false,
-        tag: '',
-      },
-    },
-  });
-  await expect.element(app.toast('saved_settings')).toBeVisible();
-});
-
-test('keeps the notification settings when saving fails', async ({ router, render, settle, api, app, logger }) => {
-  api.on({ updateMyPreferences: () => ({ status: 500, json: { message: 'Server error', statusCode: 500 } }) });
-  await router.goto(Route.userSettings());
-  await render(Page, load);
-  await app.settings.section('notifications ').click();
-
-  await app.settings.switch('enable').click();
-  await app.settings.saveButton.click();
-  await settle();
-
-  expect(api.updateMyPreferences).toHaveBeenCalledWith({
-    body: {
-      emailNotifications: { enabled: false, albumInvite: false, albumUpdate: false },
-      appriseNotifications: {
-        enabled: false,
-        albumInvite: false,
-        albumUpdate: false,
-        urls: [],
-        useServerConfig: false,
-        tag: '',
-      },
-    },
-  });
-  expect(logger.error).toHaveBeenCalledWith(/handleError/);
-  await expect.element(app.toast(/Server error/)).toBeVisible();
-  await expect.element(app.settings.switch('enable')).not.toBeChecked();
 });
 
 test('changes the password', async ({ router, render, settle, api, app }) => {
@@ -671,123 +555,4 @@ test('shows the usage statistics', async ({ data, router, render, settle, api, a
   expect(api.getMyCalendarHeatmap).toHaveBeenCalledWith({
     params: { $from: expect.any(String), to: expect.any(String), $type: CalendarHeatmapType.Taken },
   });
-});
-
-const serverKey = 'IMSV-AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH';
-
-test('removes the individual product key', async ({ data, router, render, settle, api, app }) => {
-  data.user.license = factory.license();
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.PURCHASE_SETTINGS }));
-  await render(Page, load);
-  await settle();
-
-  await app.settings.purchase.removeKeyButton.click();
-  await app.cancelButton.click();
-  await settle();
-
-  expect(api.deleteUserLicense).not.toHaveBeenCalled();
-
-  await app.settings.purchase.removeKeyButton.click();
-  await app.settings.purchase.removeButton.click();
-  await settle();
-
-  expect(api.deleteUserLicense).toHaveBeenCalled();
-  expect(api.deleteServerLicense).not.toHaveBeenCalled();
-  await expect.element(app.settings.purchase.productKeyInput).toBeVisible();
-});
-
-test('removes the server product key', async ({ data, router, render, settle, api, app }) => {
-  data.setServerLicense({ licenseKey: serverKey, activationKey: 'activation-key' });
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.PURCHASE_SETTINGS }));
-  await render(Page, load);
-  await settle();
-
-  await app.settings.purchase.removeKeyButton.click();
-  await app.cancelButton.click();
-  await settle();
-
-  expect(api.deleteServerLicense).not.toHaveBeenCalled();
-
-  await app.settings.purchase.removeKeyButton.click();
-  await app.settings.purchase.removeButton.click();
-  await settle();
-
-  expect(api.deleteServerLicense).toHaveBeenCalled();
-  expect(api.deleteUserLicense).not.toHaveBeenCalled();
-  await expect.element(app.settings.purchase.productKeyInput).toBeVisible();
-});
-
-test('shows when the server license was activated', async ({ data, router, render, app }) => {
-  data.setServerLicense({ licenseKey: serverKey, activationKey: 'activation-key' });
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.PURCHASE_SETTINGS }));
-
-  await render(Page, load);
-
-  await expect.element(app.settings.purchase.activatedTime).toBeVisible();
-  await expect.element(app.settings.purchase.serverActivated).not.toBeInTheDocument();
-});
-
-test('shows the server as licensed when it has no license details', async ({ data, router, render, api, app }) => {
-  data.aboutInfo.licensed = true;
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.PURCHASE_SETTINGS }));
-
-  await render(Page, load);
-
-  await expect.element(app.settings.purchase.serverActivated).toBeVisible();
-  expect(api.getServerLicense).toHaveBeenCalled();
-  await expect.element(app.settings.purchase.activatedTime).not.toBeInTheDocument();
-});
-
-test('shows the supporter badge', async ({ data, router, render, settle, api, app }) => {
-  data.user.license = factory.license();
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.PURCHASE_SETTINGS }));
-  await render(Page, load);
-  await settle();
-
-  await app.settings.switch('show_supporter_badge').click();
-  await settle();
-
-  expect(api.updateMyPreferences).toHaveBeenCalledWith({ body: { purchase: { showSupportBadge: true } } });
-});
-
-test('shows an error when linking the OAuth account fails', async ({ data, router, render, settle, api, logger }) => {
-  data.userConfig.oauth.enabled = true;
-  api.on({ linkOAuthAccount: () => ({ status: 400, json: { message: 'Bad request', statusCode: 400 } }) });
-  const path = location.pathname;
-  history.replaceState({}, '', '?code=oauth-code&state=oauth-state');
-
-  try {
-    await router.goto(Route.userSettings());
-    await render(Page, load);
-    await settle();
-
-    expect(api.linkOAuthAccount).toHaveBeenCalled();
-    expect(logger.error).toHaveBeenCalledWith(/handleError/);
-    expect(router.url.searchParams.get(QueryParameter.IS_OPEN)).toBe(OpenQueryParam.OAUTH);
-  } finally {
-    history.replaceState({}, '', path);
-  }
-});
-
-test('keeps the OAuth account linked when unlinking fails', async ({
-  data,
-  router,
-  render,
-  settle,
-  api,
-  app,
-  logger,
-}) => {
-  data.user.oauthId = 'oauth-user';
-  data.userConfig.oauth.enabled = true;
-  api.on({ unlinkOAuthAccount: () => ({ status: 400, json: { message: 'Bad request', statusCode: 400 } }) });
-  await router.goto(Route.userSettings({ isOpen: OpenQueryParam.OAUTH }));
-  await render(Page, load);
-
-  await app.settings.unlinkOauthButton.click();
-  await settle();
-
-  expect(api.unlinkOAuthAccount).toHaveBeenCalled();
-  expect(logger.error).toHaveBeenCalledWith(/handleError/);
-  await expect.element(app.settings.unlinkOauthButton).toBeVisible();
 });

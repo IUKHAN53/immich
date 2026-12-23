@@ -295,25 +295,4 @@ describe(UserAdminService.name, () => {
       expect(preferences.appriseNotifications).toEqual(expect.objectContaining({ enabled: true, urls: [] }));
     });
   });
-
-  describe('updatePreferences', () => {
-    it("should keep the user's apprise urls", async () => {
-      mocks.user.get.mockResolvedValue(userStub.user1);
-      mocks.user.getMetadata.mockResolvedValue([
-        {
-          key: UserMetadataKey.Preferences,
-          value: { appriseNotifications: { enabled: true, urls: ['tgram://token'] } },
-        },
-      ]);
-
-      await sut.updatePreferences(authStub.admin, userStub.user1.id, {
-        appriseNotifications: { enabled: false, urls: [] },
-      });
-
-      expect(mocks.user.upsertMetadata).toHaveBeenCalledWith(userStub.user1.id, {
-        key: UserMetadataKey.Preferences,
-        value: { appriseNotifications: { urls: ['tgram://token'] } },
-      });
-    });
-  });
 });

@@ -92,7 +92,7 @@
   const refreshUpdatedAssets = async () => {
     const updatedAssets = await Promise.all(
       assetMultiSelectManager.assets.map(async (asset) => {
-        const updatedAsset = await queryClient.query(getAssetInfoQuery({ ...authManager.params, id: asset.id }));
+        const updatedAsset = await queryClient.query(getAssetInfoQuery({ id: asset.id }));
         return toTimelineAsset(updatedAsset);
       }),
     );

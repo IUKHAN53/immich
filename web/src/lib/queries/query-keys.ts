@@ -4,12 +4,9 @@ import type {
   MetadataSearchDto,
   PartnerDirection,
   SmartSearchDto,
-  WorkflowResult,
-  WorkflowTrigger,
   getAllPeople,
   getAssetStatistics,
   getMapMarkers,
-  getMySharedLink,
   getSearchSuggestions,
   getTimeBucket,
   getTimeBuckets,
@@ -21,15 +18,10 @@ import type {
 } from '@immich/sdk';
 
 type IdParams = { id: string };
-type ActivityParams = { albumId: string; assetId?: string };
 type PeopleParams = Parameters<typeof getAllPeople>[0];
 type MemoryParams = Parameters<typeof searchMemories>[0];
 
 export const QueryKeys = {
-  // activities
-  activities: (...params: [ActivityParams?]) => ['activities', ...params],
-  activityStatistics: (...params: [ActivityParams?]) => [...QueryKeys.activities(), 'statistics', ...params],
-
   // system settings
   adminConfig: () => ['admin', 'config'],
   adminConfigDefaults: () => [...QueryKeys.adminConfig(), 'defaults'],
@@ -97,10 +89,6 @@ export const QueryKeys = {
   // jobs
   jobs: () => ['jobs'],
 
-  // libraries
-  libraries: () => ['libraries'],
-  libraryStatistics: ({ id }: IdParams) => [...QueryKeys.libraries(), id, 'statistics'],
-
   // map
   mapMarkers: (...params: [Parameters<typeof getMapMarkers>[0]?]) => ['map', 'markers', ...params],
   mapReverseGeocode: (params: Parameters<typeof reverseGeocode>[0]) => ['map', 'reverse-geocode', params],
@@ -111,13 +99,9 @@ export const QueryKeys = {
 
   // notifications
   notifications: (params: { unread: boolean }) => ['notifications', params],
-  appriseTags: () => ['notifications', 'apprise', 'tags'],
 
   // partners
   partners: (...params: [{ direction: PartnerDirection }?]) => ['partners', ...params],
-
-  // passkeys
-  passkeys: () => ['passkeys'],
 
   // people
   people: (...params: [PeopleParams?]) => ['people', ...params],
@@ -126,10 +110,6 @@ export const QueryKeys = {
   peopleUsers: (params: Parameters<typeof getUsersForPeople>[0]) => [...QueryKeys.people(), 'users', params],
   person: ({ id }: IdParams) => [...QueryKeys.people(), id],
   personStatistics: ({ id }: IdParams) => [...QueryKeys.person({ id }), 'statistics'],
-
-  // plugins
-  pluginMethods: (params: { trigger?: WorkflowTrigger }) => ['plugins', 'methods', params],
-  pluginTemplates: () => ['plugins', 'templates'],
 
   // public
   publicConfig: () => ['public', 'config'],
@@ -152,7 +132,6 @@ export const QueryKeys = {
   serverAbout: () => [...QueryKeys.server(), 'about'],
   serverConfig: () => [...QueryKeys.server(), 'config'],
   serverFeatures: () => [...QueryKeys.server(), 'features'],
-  serverLicense: () => [...QueryKeys.server(), 'license'],
   serverMediaTypes: () => [...QueryKeys.server(), 'media-types'],
   serverStatistics: () => [...QueryKeys.server(), 'statistics'],
   serverStorage: () => [...QueryKeys.server(), 'storage'],
@@ -161,10 +140,6 @@ export const QueryKeys = {
 
   // sessions
   sessions: () => ['sessions'],
-
-  // shared links
-  sharedLinks: () => ['shared-links'],
-  mySharedLink: (params: Parameters<typeof getMySharedLink>[0]) => [...QueryKeys.sharedLinks(), 'me', params],
 
   // stacks
   stack: ({ id }: IdParams) => ['stacks', id],
@@ -187,17 +162,6 @@ export const QueryKeys = {
   // folders
   folderAssets: (params: { path?: string }) => ['view', 'folder', params],
   folderPaths: () => ['view', 'folder', 'unique-paths'],
-
-  // workflows
-  workflows: () => ['workflows'],
-  workflowTriggers: () => [...QueryKeys.workflows(), 'triggers'],
-  workflowLogs: ({ id, ...params }: IdParams & { result?: WorkflowResult }) => [
-    ...QueryKeys.workflows(),
-    id,
-    'logs',
-    params,
-  ],
-  workflowShare: ({ id }: IdParams) => [...QueryKeys.workflows(), id, 'share'],
 
   // client only
   queueSnapshots: () => ['queue-snapshots'],

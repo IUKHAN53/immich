@@ -36,9 +36,6 @@
       allText: $t('all'),
       missingText: $t('missing'),
     },
-    [QueueName.Library]: {
-      missingText: $t('rescan'),
-    },
     [QueueName.Sidecar]: {
       allText: $t('sync'),
       missingText: $t('discover'),

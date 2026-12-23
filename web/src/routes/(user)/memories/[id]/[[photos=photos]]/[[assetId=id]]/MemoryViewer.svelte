@@ -72,7 +72,7 @@
   const assetIndex = $derived(current ? current.memory.assets.findIndex(({ id }) => id === currentAssetId) : -1);
   const queries = {
     asset: createQuery(() => ({
-      ...getAssetInfoQuery({ ...authManager.params, id: currentAssetId ?? '' }),
+      ...getAssetInfoQuery({ id: currentAssetId ?? '' }),
       enabled: !!currentAssetId,
       meta: { error: { toast: 'error_retrieving_asset_information' } },
     })),
@@ -293,7 +293,6 @@
       {const Actions = $derived(getAssetBulkActions($t))}
       <CommandPaletteDefaultProvider name={$t('assets')} actions={Object.values(Actions)} />
 
-      <ActionButton action={Actions.CreateSharedLink} />
       <IconButton
         shape="round"
         color="secondary"

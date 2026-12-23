@@ -68,37 +68,6 @@ const TagsUpdateSchema = z
   .optional()
   .meta({ id: 'TagsUpdate' });
 
-const EmailNotificationsUpdateSchema = z
-  .object({
-    enabled: z.boolean().optional().describe('Whether email notifications are enabled'),
-    albumInvite: z.boolean().optional().describe('Whether to receive email notifications for album invites'),
-    albumUpdate: z.boolean().optional().describe('Whether to receive email notifications for album updates'),
-  })
-  .optional()
-  .meta({ id: 'EmailNotificationsUpdate' });
-
-const appriseTagRegex = /^([\dA-Za-z][\w-]*)?$/;
-
-const AppriseNotificationsUpdateSchema = z
-  .object({
-    enabled: z.boolean().optional().describe('Whether Apprise notifications are enabled'),
-    albumInvite: z.boolean().optional().describe('Whether to receive Apprise notifications for album invites'),
-    albumUpdate: z.boolean().optional().describe('Whether to receive Apprise notifications for album updates'),
-    urls: z.array(z.string().min(1)).optional().describe('Apprise URLs to notify'),
-    useServerConfig: z
-      .boolean()
-      .optional()
-      .describe('Whether to notify through the Apprise configuration set by the administrator instead of the URLs'),
-    tag: z
-      .string()
-      .regex(appriseTagRegex)
-      .refine((tag) => tag.toLowerCase() !== 'all', { error: 'Tag cannot be "all"' })
-      .optional()
-      .describe('Tag to notify in that configuration'),
-  })
-  .optional()
-  .meta({ id: 'AppriseNotificationsUpdate' });
-
 const DownloadUpdateSchema = z
   .object({
     archiveSize: z.int().min(1).optional().describe('Maximum archive size in bytes'),
@@ -106,14 +75,6 @@ const DownloadUpdateSchema = z
   })
   .optional()
   .meta({ id: 'DownloadUpdate' });
-
-const PurchaseUpdateSchema = z
-  .object({
-    showSupportBadge: z.boolean().optional().describe('Whether to show support badge'),
-    hideBuyButtonUntil: z.string().optional().describe('Date until which to hide buy button'),
-  })
-  .optional()
-  .meta({ id: 'PurchaseUpdate' });
 
 const CastUpdateSchema = z
   .object({
@@ -231,12 +192,9 @@ export class UserPreferencesUpdateDto extends createZodDto({
   avatar: AvatarUpdateSchema,
   cast: CastUpdateSchema,
   download: DownloadUpdateSchema,
-  emailNotifications: EmailNotificationsUpdateSchema,
-  appriseNotifications: AppriseNotificationsUpdateSchema,
   folders: FoldersUpdateSchema,
   memories: MemoriesUpdateSchema,
   people: PeopleUpdateSchema,
-  purchase: PurchaseUpdateSchema,
   ratings: RatingsUpdateSchema,
   sharedLinks: SharedLinksUpdateSchema,
   tags: TagsUpdateSchema,

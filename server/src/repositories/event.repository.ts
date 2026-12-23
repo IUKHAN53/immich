@@ -72,10 +72,6 @@ type EventMap = {
   /** job finishes with error */
   JobError: [JobErrorEvent];
 
-  LibraryCreate: [];
-  LibraryUpdate: [];
-  LibraryDelete: [];
-
   // queue events
   QueueStart: [QueueStartEvent];
 
@@ -94,7 +90,6 @@ type EventMap = {
   UploadAbort: [{ key: string; abortTime: string }];
 
   // user events
-  UserSignup: [{ notify: boolean; id: string; password?: string }];
   UserCreate: [UserEvent];
   /** user is soft deleted */
   UserTrash: [UserEvent];

@@ -1,4 +1,3 @@
-import { authManager } from '#lib/managers/auth-manager.svelte.ts';
 import { queryClient } from '#lib/queries/client.ts';
 import { getTimeBucketQuery } from '#lib/queries/timeline.query.ts';
 import { toISOYearMonthUTC } from '#lib/utils/timeline-util.ts';
@@ -17,17 +16,14 @@ export async function loadFromTimeBuckets(
   }
 
   const timeBucket = toISOYearMonthUTC(timelineMonth.yearMonth);
-  const bucketResponse = await queryTimeBucket({ ...authManager.params, ...options, timeBucket }, signal);
+  const bucketResponse = await queryTimeBucket({ ...options, timeBucket }, signal);
 
   if (!bucketResponse || signal.aborted) {
     return;
   }
 
   if (options.timelineAlbumId) {
-    const albumAssets = await queryTimeBucket(
-      { ...authManager.params, albumId: options.timelineAlbumId, timeBucket },
-      signal,
-    );
+    const albumAssets = await queryTimeBucket({ albumId: options.timelineAlbumId, timeBucket }, signal);
     if (!albumAssets || signal.aborted) {
       return;
     }

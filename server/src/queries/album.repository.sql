@@ -48,20 +48,7 @@ select
           "album_user"."userId" = $2 desc,
           "user"."name" asc
       ) as agg
-  ) as "albumUsers",
-  (
-    select
-      coalesce(json_agg(agg), '[]')
-    from
-      (
-        select
-          "shared_link".*
-        from
-          "shared_link"
-        where
-          "shared_link"."albumId" = "album"."id"
-      ) as agg
-  ) as "sharedLinks"
+  ) as "albumUsers"
 from
   "album"
 where
@@ -214,20 +201,7 @@ select
           "album_user"."userId" = $1 desc,
           "user"."name" asc
       ) as agg
-  ) as "albumUsers",
-  (
-    select
-      coalesce(json_agg(agg), '[]')
-    from
-      (
-        select
-          "shared_link".*
-        from
-          "shared_link"
-        where
-          "shared_link"."albumId" = "album"."id"
-      ) as agg
-  ) as "sharedLinks"
+  ) as "albumUsers"
 from
   "album"
   inner join "album_user" on "album_user"."albumId" = "album"."id"
@@ -235,22 +209,13 @@ from
 where
   "album"."deletedAt" is null
   and "album_user"."role" = 'owner'
-  and (
-    exists (
-      select
-      from
-        "album_user" as "au"
-      where
-        "au"."albumId" = "album"."id"
-        and "au"."role" != 'owner'
-    )
-    or exists (
-      select
-      from
-        "shared_link"
-      where
-        "shared_link"."albumId" = "album"."id"
-    )
+  and exists (
+    select
+    from
+      "album_user" as "au"
+    where
+      "au"."albumId" = "album"."id"
+      and "au"."role" != 'owner'
   )
 order by
   "album"."createdAt" desc
@@ -265,22 +230,13 @@ from
 where
   "album"."deletedAt" is null
   and "album_user"."role" = 'owner'
-  and (
-    exists (
-      select
-      from
-        "album_user" as "au"
-      where
-        "au"."albumId" = "album"."id"
-        and "au"."role" != 'owner'
-    )
-    or exists (
-      select
-      from
-        "shared_link"
-      where
-        "shared_link"."albumId" = "album"."id"
-    )
+  and exists (
+    select
+    from
+      "album_user" as "au"
+    where
+      "au"."albumId" = "album"."id"
+      and "au"."role" != 'owner'
   )
 order by
   "album"."createdAt" desc

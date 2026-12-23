@@ -32,11 +32,9 @@ export class QueuesResponseLegacyDto extends createZodDto({
   [QueueName.FaceDetection]: QueueResponseLegacySchema,
   [QueueName.FacialRecognition]: QueueResponseLegacySchema,
   [QueueName.Sidecar]: QueueResponseLegacySchema,
-  [QueueName.Library]: QueueResponseLegacySchema,
   [QueueName.Notification]: QueueResponseLegacySchema,
   [QueueName.BackupDatabase]: QueueResponseLegacySchema,
   [QueueName.Ocr]: QueueResponseLegacySchema,
-  [QueueName.Workflow]: QueueResponseLegacySchema,
   [QueueName.Editor]: QueueResponseLegacySchema,
   [QueueName.IntegrityCheck]: QueueResponseLegacySchema,
 }) {}

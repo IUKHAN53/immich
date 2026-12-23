@@ -41,7 +41,6 @@ describe('config visibility', () => {
     const paths = getKeysDeep(defaults);
 
     expect(paths).toEqual(expect.arrayContaining(PUBLIC_PROPERTIES));
-    expect(paths).toContain('oauth.clientSecret');
     expect(paths.length).toBeGreaterThan(100);
   });
 
@@ -74,16 +73,6 @@ describe('config visibility', () => {
     });
     expect(config.job).toBeUndefined();
     expect(config.image).toBeUndefined();
-    expect(config.notifications).toBeUndefined();
-  });
-
-  it('should expose only whether smtp is enabled to users', () => {
-    const config = mapUserConfig(defaults) as Record<string, any>;
-
-    expect(config.notifications).toEqual({
-      smtp: { enabled: defaults.notifications.smtp.enabled },
-      apprise: { enabled: defaults.notifications.apprise.enabled },
-    });
   });
 
   it('should keep the visibility metadata out of the schemas', () => {
@@ -91,47 +80,5 @@ describe('config visibility', () => {
       const json = JSON.stringify(z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }));
       expect(json).not.toContain('visibility');
     }
-  });
-});
-
-const parsePasskey = (passkey: Record<string, unknown>) => AdminConfigDto.schema.safeParse({ ...defaults, passkey });
-const passkeyMessages = (passkey: Record<string, unknown>) =>
-  parsePasskey(passkey).error?.issues.map((issue) => issue.message);
-
-describe('passkey config', () => {
-  it('should allow enabling without a domain', () => {
-    expect(parsePasskey({ enabled: true, domain: null, additionalDomains: [] }).success).toBe(true);
-  });
-
-  it('should reject domains that are not https', () => {
-    expect(passkeyMessages({ enabled: true, domain: 'ftp://immich.example', additionalDomains: [] })).toEqual([
-      'Invalid URL',
-    ]);
-  });
-
-  it('should reject domains with a path', () => {
-    expect(
-      passkeyMessages({ enabled: true, domain: null, additionalDomains: ['https://immich.tailnet.example/photos'] }),
-    ).toEqual(['Additional domain must not include a path, query, or fragment']);
-  });
-
-  it('should reject duplicate additional domains', () => {
-    expect(
-      passkeyMessages({
-        enabled: true,
-        domain: null,
-        additionalDomains: ['https://immich.tailnet.example', 'https://immich.tailnet.example/'],
-      }),
-    ).toEqual(['Duplicate domain']);
-  });
-
-  it('should reject the passkey domain as an additional domain', () => {
-    expect(
-      passkeyMessages({
-        enabled: true,
-        domain: 'https://immich.example',
-        additionalDomains: ['https://immich.example/'],
-      }),
-    ).toEqual(['The passkey domain is always allowed and must not be listed as an additional domain']);
   });
 });

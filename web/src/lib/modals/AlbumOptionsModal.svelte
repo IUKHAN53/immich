@@ -1,10 +1,8 @@
 <script lang="ts">
   import HeaderActionButton from '#lib/components/HeaderActionButton.svelte';
-  import AlbumSharedLink from '#lib/components/album-page/AlbumSharedLink.svelte';
   import UserAvatar from '#lib/components/shared-components/UserAvatar.svelte';
   import { getAlbumContributionsQuery, getAlbumQuery, updateAlbumInfoMutation } from '#lib/queries/album.query.ts';
   import { createQuery, executeMutation } from '#lib/queries/client.ts';
-  import { getAllSharedLinksQuery } from '#lib/queries/shared-link.query.ts';
   import {
     getAlbumActions,
     handleRemoveUserFromAlbum,
@@ -17,7 +15,7 @@
     type UpdateAlbumDto,
     type UserResponseDto,
   } from '@immich/sdk';
-  import { Field, HStack, Modal, ModalBody, Select, Stack, Switch, Text, type SelectOption } from '@immich/ui';
+  import { Field, HStack, Modal, ModalBody, Select, Stack, Text, type SelectOption } from '@immich/ui';
   import { t } from 'svelte-i18n';
   import { SvelteMap } from 'svelte/reactivity';
 
@@ -59,7 +57,7 @@
     }
   };
 
-  const { AddUsers, CreateSharedLink } = $derived(getAlbumActions($t, album));
+  const { AddUsers } = $derived(getAlbumActions($t, album));
 
   const updateAlbum = async (updateAlbumDto: UpdateAlbumDto) => {
     pendingSettings = { ...pendingSettings, ...updateAlbumDto };
@@ -71,9 +69,6 @@
       );
     }
   };
-
-  const sharedLinksQuery = createQuery(() => getAllSharedLinksQuery({ albumId: album.id }));
-  const sharedLinks = $derived(sharedLinksQuery.data ?? []);
 </script>
 
 <Modal title={readOnly ? $t('album') : $t('options')} {onClose} size="small">
@@ -93,14 +88,6 @@
               />
             </Field>
           {/if}
-          <Field label={$t('comments_and_likes')} description={$t('let_others_respond')} disabled={readOnly}>
-            <Switch
-              bind:checked={
-                () => pendingSettings.isActivityEnabled ?? album.isActivityEnabled,
-                (isActivityEnabled) => updateAlbum({ isActivityEnabled })
-              }
-            />
-          </Field>
         </div>
       </div>
 
@@ -142,22 +129,6 @@
           {/each}
         </div>
       </div>
-      {#if !readOnly}
-        <div class="mb-4">
-          <HStack class="mb-2 justify-between">
-            <Text size="medium" fontWeight="semi-bold">{$t('shared_links')}</Text>
-            <HeaderActionButton action={CreateSharedLink} />
-          </HStack>
-
-          <div class="ps-2">
-            <Stack gap={4}>
-              {#each sharedLinks as sharedLink (sharedLink.id)}
-                <AlbumSharedLink {album} {sharedLink} />
-              {/each}
-            </Stack>
-          </div>
-        </div>
-      {/if}
     </Stack>
   </ModalBody>
 </Modal>

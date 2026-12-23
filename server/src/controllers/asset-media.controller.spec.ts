@@ -186,16 +186,6 @@ describe(AssetMediaController.name, () => {
         expect(headers['cross-origin-resource-policy']).toBe('cross-origin');
       });
 
-      it('should allow cross-origin embedding with a shared link', async () => {
-        ctx.authenticate.mockResolvedValue(factory.auth({ sharedLink: {} }));
-        service.viewThumbnail.mockResolvedValue({ targetSize: AssetMediaSize.PREVIEW });
-
-        const { status, headers } = await request(ctx.getHttpServer()).get(`/assets/${factory.uuid()}/thumbnail`);
-
-        expect(status).toBe(302);
-        expect(headers['cross-origin-resource-policy']).toBe('cross-origin');
-      });
-
       it('should allow cross-origin embedding with an api key', async () => {
         ctx.authenticate.mockResolvedValue(factory.auth({ apiKey: {} }));
         service.viewThumbnail.mockResolvedValue({ targetSize: AssetMediaSize.PREVIEW });

@@ -7,10 +7,10 @@
 
   type Props = {
     next: () => void;
-    previous: () => void;
+    end: () => void;
   };
 
-  const { next, previous }: Props = $props();
+  const { next, end }: Props = $props();
 
   const detectedInstallQuery = createQuery(detectPriorInstallQuery);
   const detectedInstall = $derived(detectedInstallQuery.data);
@@ -89,6 +89,6 @@
 </div>
 <Text>{$t('maintenance_restore_library_confirm')}</Text>
 <HStack>
-  <Button onclick={previous} variant="ghost">{$t('back')}</Button>
+  <Button onclick={end} variant="ghost">{$t('cancel')}</Button>
   <Button onclick={next} trailingIcon={mdiArrowRight}>{$t('next')}</Button>
 </HStack>

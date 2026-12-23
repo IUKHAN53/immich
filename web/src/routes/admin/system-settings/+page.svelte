@@ -10,41 +10,33 @@
   import {
     mdiAccountOutline,
     mdiBackupRestore,
-    mdiBellOutline,
-    mdiBookshelf,
     mdiClockOutline,
     mdiDatabaseOutline,
     mdiFileCheckOutline,
     mdiFileDocumentOutline,
     mdiFolderOutline,
     mdiImageOutline,
-    mdiLockOutline,
     mdiMapMarkerOutline,
     mdiPaletteOutline,
     mdiRobotOutline,
     mdiServerOutline,
     mdiSync,
     mdiTrashCanOutline,
-    mdiUpdate,
     mdiVideoOutline,
   } from '@mdi/js';
   import type { Component } from 'svelte';
   import { t } from 'svelte-i18n';
   import type { PageData } from './$types';
-  import AuthSettings from './AuthSettings.svelte';
   import BackupSettings from './BackupSettings.svelte';
   import FFmpegSettings from './FFmpegSettings.svelte';
   import ImageSettings from './ImageSettings.svelte';
   import IntegrityChecksSettings from './IntegrityChecksSettings.svelte';
   import JobSettings from './JobSettings.svelte';
-  import LibrarySettings from './LibrarySettings.svelte';
   import LoggingSettings from './LoggingSettings.svelte';
   import MachineLearningSettings from './MachineLearningSettings.svelte';
   import MapSettings from './MapSettings.svelte';
   import MetadataSettings from './MetadataSettings.svelte';
-  import NewVersionCheckSettings from './NewVersionCheckSettings.svelte';
   import NightlyTasksSettings from './NightlyTasksSettings.svelte';
-  import NotificationSettings from './NotificationSettings.svelte';
   import ServerSettings from './ServerSettings.svelte';
   import ThemeSettings from './ThemeSettings.svelte';
   import TrashSettings from './TrashSettings.svelte';
@@ -66,13 +58,6 @@
     key: string;
     icon: string;
   }> = [
-    {
-      component: AuthSettings,
-      title: $t('admin.authentication_settings'),
-      subtitle: $t('admin.authentication_settings_description'),
-      key: 'authentication',
-      icon: mdiLockOutline,
-    },
     {
       component: BackupSettings,
       title: $t('admin.backup_settings'),
@@ -100,13 +85,6 @@
       subtitle: $t('admin.job_settings_description'),
       key: 'job',
       icon: mdiSync,
-    },
-    {
-      component: LibrarySettings,
-      title: $t('admin.library_settings'),
-      subtitle: $t('admin.library_settings_description'),
-      key: 'external-library',
-      icon: mdiBookshelf,
     },
     {
       component: LoggingSettings,
@@ -144,13 +122,6 @@
       icon: mdiClockOutline,
     },
     {
-      component: NotificationSettings,
-      title: $t('admin.notification_settings'),
-      subtitle: $t('admin.notification_settings_description'),
-      key: 'notifications',
-      icon: mdiBellOutline,
-    },
-    {
       component: ServerSettings,
       title: $t('admin.server_settings'),
       subtitle: $t('admin.server_settings_description'),
@@ -184,13 +155,6 @@
       subtitle: $t('admin.user_settings_description'),
       key: 'user-settings',
       icon: mdiAccountOutline,
-    },
-    {
-      component: NewVersionCheckSettings,
-      title: $t('admin.version_check_settings'),
-      subtitle: $t('admin.version_check_settings_description'),
-      key: 'version-check',
-      icon: mdiUpdate,
     },
     {
       component: FFmpegSettings,

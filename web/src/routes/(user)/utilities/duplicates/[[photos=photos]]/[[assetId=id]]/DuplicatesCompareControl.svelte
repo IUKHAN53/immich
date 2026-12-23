@@ -1,7 +1,6 @@
 <script lang="ts">
   import Portal from '#lib/elements/Portal.svelte';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { getAssetInfoQuery } from '#lib/queries/asset.query.ts';
   import { queryClient } from '#lib/queries/client.ts';
   import { handlePromiseError } from '#lib/utils.ts';
@@ -83,7 +82,7 @@
   };
 
   const onViewAsset = async ({ id }: AssetResponseDto) => {
-    const asset = await queryClient.query(getAssetInfoQuery({ ...authManager.params, id }));
+    const asset = await queryClient.query(getAssetInfoQuery({ id }));
     assetViewerManager.setAsset(asset);
     await navigate({ targetRoute: 'current', assetId: asset.id });
   };

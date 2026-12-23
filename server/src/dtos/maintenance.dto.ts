@@ -6,8 +6,6 @@ const SetMaintenanceModeSchema = z
   .object({
     action: MaintenanceActionSchema,
     restoreBackupFilename: z.string().optional().describe('Restore backup filename'),
-    rollbackRepositoryId: z.string().optional().describe('Rollback repository ID'),
-    rollbackSnapshotId: z.string().optional().describe('Rollback snapshot ID'),
   })
   .refine(
     (data) => data.action !== MaintenanceAction.RestoreDatabase || (data.restoreBackupFilename?.length ?? 0) > 0,
@@ -40,7 +38,6 @@ export class MaintenanceStatusResponseDto extends createZodDto({
   progress: z.int().optional(),
   task: z.string().optional(),
   error: z.string().optional(),
-  futoBackupsJobId: z.string().optional().describe('FUTO Backups job ID'),
 }) {}
 
 export class MaintenanceDetectInstallResponseDto extends createZodDto({

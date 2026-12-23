@@ -6,7 +6,6 @@ import { UploadState } from '#lib/types.ts';
 import { uploadRequest } from '#lib/utils.ts';
 import { factory } from '#test/unit/factories.ts';
 import { test } from '#test/unit/fixtures.ts';
-import { setPage } from '#test/unit/mocks/app-state.svelte.ts';
 import { AssetMediaStatus, AssetUploadAction, type AssetMediaResponseDto } from '@immich/sdk';
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, vi } from 'vitest';
@@ -97,17 +96,6 @@ describe('fileUploader error handling', () => {
     expect(api.checkBulkUpload).toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledWith(/Error calculating sha1/);
     expect(logger.error).not.toHaveBeenCalledWith(/handleError/);
-  });
-
-  test('skips the duplicate check for shared links', async ({ api }) => {
-    setPage({ route: { id: '/(user)/share/[key]/[[photos=photos]]/[[assetId=id]]' }, params: { key: 'shared-key' } });
-    vi.mocked(uploadRequest).mockResolvedValue({ status: 201, data: mockUploadResponse });
-
-    await fileUploadHandler({ files: [newFile()] });
-
-    const [item] = get(uploadAssetsStore);
-    expect(item.state).toBe(UploadState.DONE);
-    expect(api.checkBulkUpload).not.toHaveBeenCalled();
   });
 
   test('should suppress errors on logout', async () => {

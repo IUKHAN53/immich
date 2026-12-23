@@ -45,7 +45,7 @@ export const isCrossOriginRequest = (headers: IncomingHttpHeaders, method?: stri
 
 export const REDACTED = '********';
 
-const SENSITIVE_QUERY_PARAMS = [...Object.values(ImmichQuery), 'code'];
+const SENSITIVE_QUERY_PARAMS = [...Object.values(ImmichQuery), 'code', 'key', 'slug'];
 const sensitiveQueryParamRegex = new RegExp(`([?&](?:${SENSITIVE_QUERY_PARAMS.join('|')})=)[^&#]*`, 'g');
 
 export const redactUrl = (url: string) =>

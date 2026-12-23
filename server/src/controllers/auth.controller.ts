@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, Put, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, Put, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import { Endpoint, HistoryBuilder } from 'src/decorators.js';
 import {
   AuthCodeCreateDto,
@@ -130,14 +130,8 @@ export class AuthController {
     description: 'Logout the current user and invalidate the session token.',
     history: new HistoryBuilder().added('v1').beta('v1').stable('v2'),
   })
-  async logout(
-    @Req() request: Request,
-    @Res({ passthrough: true }) res: Response,
-    @Auth() auth: AuthDto,
-  ): Promise<LogoutResponseDto> {
-    const authType = (request.cookies || {})[ImmichCookie.AuthType];
-
-    const body = await this.service.logout(auth, authType);
+  async logout(@Res({ passthrough: true }) res: Response, @Auth() auth: AuthDto): Promise<LogoutResponseDto> {
+    const body = await this.service.logout(auth);
     return respondWithoutCookie(res, body, [
       ImmichCookie.AccessToken,
       ImmichCookie.AuthType,

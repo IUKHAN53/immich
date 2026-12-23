@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { StorageCore } from 'src/cores/storage.core.js';
-import { AuthDto, isEditedOnly } from 'src/dtos/auth.dto.js';
+import { AuthDto } from 'src/dtos/auth.dto.js';
 import {
   DownloadArchiveDto,
   DownloadArchiveInfo,
@@ -91,7 +91,7 @@ export class DownloadService extends BaseService {
 
     const config = await this.getConfig({ withCache: true });
 
-    const edited = isEditedOnly(auth, dto.edited);
+    const edited = dto.edited ?? false;
     const zip = this.storageRepository.createZipStream();
     const assets = await this.assetRepository.getForOriginals(dto.assetIds, edited);
     const assetMap = new Map(assets.map((asset) => [asset.id, asset]));

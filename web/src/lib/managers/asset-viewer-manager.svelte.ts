@@ -1,4 +1,3 @@
-import { authManager } from '#lib/managers/auth-manager.svelte.ts';
 import { userPreferencesManager } from '#lib/managers/user-preferences-manager.svelte.ts';
 import { getAssetInfoQuery } from '#lib/queries/asset.query.ts';
 import { queryClient } from '#lib/queries/client.ts';
@@ -52,7 +51,6 @@ class AssetViewerManager extends BaseEventManager<Events> {
     const loadingOriginal = this.zoom > 1 && quality.original !== 'success';
     return !previewOrOriginalReady || loadingOriginal;
   });
-  isShowActivityPanel = $state(false);
   isPlayingMotionPhoto = $state(false);
   isShowEditor = $state(false);
   #isFaceEditMode = $state(false);
@@ -168,21 +166,11 @@ class AssetViewerManager extends BaseEventManager<Events> {
     this.zoomState = createDefaultZoomState();
   }
 
-  toggleActivityPanel() {
-    this.closeDetailPanel();
-    this.isShowActivityPanel = !this.isShowActivityPanel;
-  }
-
-  closeActivityPanel() {
-    this.isShowActivityPanel = false;
-  }
-
   toggleAssetPath() {
     this.isShowAssetPath = !this.isShowAssetPath;
   }
 
   toggleDetailPanel() {
-    this.closeActivityPanel();
     this.isShowDetailPanel = !this.isShowDetailPanel;
   }
 
@@ -191,7 +179,6 @@ class AssetViewerManager extends BaseEventManager<Events> {
   }
 
   openEditor() {
-    this.closeActivityPanel();
     this.isShowEditor = true;
   }
 
@@ -255,7 +242,7 @@ class AssetViewerManager extends BaseEventManager<Events> {
   }
 
   async setAssetId(id: string): Promise<AssetResponseDto> {
-    const asset = await queryClient.query(getAssetInfoQuery({ ...authManager.params, id }));
+    const asset = await queryClient.query(getAssetInfoQuery({ id }));
     this.setAsset(asset);
     return asset;
   }

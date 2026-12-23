@@ -36,22 +36,14 @@ export class UserAdminService extends BaseService {
   }
 
   async create(dto: UserAdminCreateDto): Promise<UserAdminResponseDto> {
-    const { notify, ...userDto } = dto;
-    const config = await this.getConfig({ withCache: false });
-    if (!config.oauth.enabled && !userDto.password) {
+    if (!dto.password) {
       throw new BadRequestException('password is required');
     }
 
-    const user = await this.createUser(userDto);
+    const user = await this.createUser(dto);
     this.resourceRepository.send({
       userIds: await this.userRepository.getAdminIds(),
       changed: [Resource.adminUsers()],
-    });
-
-    await this.eventRepository.emit('UserSignup', {
-      notify: !!notify,
-      id: user.id,
-      password: userDto.password,
     });
 
     return mapUserAdmin(user);
@@ -169,10 +161,7 @@ export class UserAdminService extends BaseService {
   async updatePreferences(auth: AuthDto, id: string, dto: UserPreferencesUpdateDto) {
     await this.findOrFail(id, { withDeleted: false });
     const metadata = await this.userRepository.getMetadata(id);
-    const { urls } = getPreferences(metadata).appriseNotifications;
     const newPreferences = mergePreferences(getPreferences(metadata), dto);
-    // Admins never see a user's Apprise URLs, so they can't change them either
-    newPreferences.appriseNotifications.urls = urls;
 
     await this.userRepository.upsertMetadata(id, {
       key: UserMetadataKey.Preferences,

@@ -1,338 +1,6 @@
 {
   "openapi": "3.1.0",
   "paths": {
-    "/activities": {
-      "get": {
-        "description": "Returns a list of activities for the selected asset or album. The activities are returned in sorted order, with the oldest activities appearing first.",
-        "operationId": "getActivities",
-        "parameters": [
-          {
-            "description": "Album ID",
-            "in": "query",
-            "name": "albumId",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Asset ID (if activity is for an asset)",
-            "in": "query",
-            "name": "assetId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "level",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/ReactionLevel"
-            }
-          },
-          {
-            "in": "query",
-            "name": "type",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/ReactionType"
-            }
-          },
-          {
-            "description": "Filter by user ID",
-            "in": "query",
-            "name": "userId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ActivityResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "List all activities",
-        "tags": [
-          "Activities"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "activity.read",
-        "x-immich-state": "Stable"
-      },
-      "post": {
-        "description": "Create a like or a comment for an album, or an asset in an album.",
-        "operationId": "createActivity",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ActivityCreateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ActivityResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Create an activity",
-        "tags": [
-          "Activities"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "activity.create",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/activities/statistics": {
-      "get": {
-        "description": "Returns the number of likes and comments for a given album or asset in an album.",
-        "operationId": "getActivityStatistics",
-        "parameters": [
-          {
-            "description": "Album ID",
-            "in": "query",
-            "name": "albumId",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Asset ID (if activity is for an asset)",
-            "in": "query",
-            "name": "assetId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ActivityStatisticsResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve activity statistics",
-        "tags": [
-          "Activities"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "activity.statistics",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/activities/{id}": {
-      "delete": {
-        "description": "Removes a like or comment from a given album or asset in an album.",
-        "operationId": "deleteActivity",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete an activity",
-        "tags": [
-          "Activities"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "activity.delete",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/admin/auth/unlink-all": {
-      "post": {
-        "description": "Unlinks all OAuth accounts associated with user accounts in the system.",
-        "operationId": "unlinkAllOAuthAccountsAdmin",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Unlink all OAuth accounts",
-        "tags": [
-          "Authentication (admin)"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "adminAuth.unlinkAll",
-        "x-immich-state": "Stable"
-      }
-    },
     "/admin/config": {
       "get": {
         "description": "Retrieve admin configuration.",
@@ -1377,260 +1045,6 @@
           }
         ],
         "summary": "Create a notification",
-        "tags": [
-          "Notifications (admin)"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "notification.create",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/admin/notifications/templates/{name}": {
-      "post": {
-        "deprecated": true,
-        "description": "Retrieve a preview of the provided email template.",
-        "operationId": "getNotificationTemplateAdmin",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TemplateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TemplateResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Render email template",
-        "tags": [
-          "Notifications (admin)",
-          "Deprecated"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          },
-          {
-            "replacementId": "previewNotificationTemplateAdmin",
-            "state": "Deprecated",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "notification.create",
-        "x-immich-state": "Deprecated"
-      }
-    },
-    "/admin/notifications/templates/{name}/preview": {
-      "post": {
-        "description": "Render the provided email template as an HTML document.",
-        "operationId": "previewNotificationTemplateAdmin",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EmailTemplate"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TemplateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Preview email template",
-        "tags": [
-          "Notifications (admin)"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Internal",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "notification.create",
-        "x-immich-state": "Internal"
-      }
-    },
-    "/admin/notifications/test-apprise": {
-      "post": {
-        "description": "Check that the Apprise API server can be reached with the provided login, without sending anything.",
-        "operationId": "sendTestAppriseAdmin",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AdminConfigAppriseDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Test Apprise connection",
-        "tags": [
-          "Notifications (admin)"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Beta",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "notification.create",
-        "x-immich-state": "Beta"
-      }
-    },
-    "/admin/notifications/test-email": {
-      "post": {
-        "description": "Send a test email using the provided SMTP configuration.",
-        "operationId": "sendTestEmailAdmin",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AdminConfigSmtpDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TestEmailResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Send test email",
         "tags": [
           "Notifications (admin)"
         ],
@@ -2784,22 +2198,6 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
             }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -3134,22 +2532,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           }
@@ -4210,22 +3592,6 @@
         "operationId": "uploadAsset",
         "parameters": [
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "description": "sha1 checksum that can be used for duplicate detection before the file is uploaded",
             "in": "header",
             "name": "x-immich-checksum",
@@ -4662,22 +4028,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           }
@@ -5332,22 +4682,6 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
             }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -5422,14 +4756,6 @@
           },
           {
             "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
             "name": "size",
             "required": false,
             "schema": {
@@ -5447,14 +4773,6 @@
                 "version": "v4.0.0"
               }
             ]
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -5515,22 +4833,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           }
@@ -5595,22 +4897,6 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
             }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -5670,28 +4956,12 @@
             }
           },
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "in": "path",
             "name": "sessionId",
             "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           }
@@ -5746,28 +5016,12 @@
             }
           },
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "in": "path",
             "name": "sessionId",
             "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           },
@@ -5857,28 +5111,12 @@
             }
           },
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "in": "path",
             "name": "sessionId",
             "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           },
@@ -7087,24 +6325,7 @@
       "post": {
         "description": "Download a ZIP archive containing the specified assets. The assets must have been previously requested via the \"getDownloadInfo\" endpoint.",
         "operationId": "downloadArchive",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
@@ -7165,24 +6386,7 @@
       "post": {
         "description": "Retrieve information about how to request a download for the specified assets or album. The response includes groups of assets that can be downloaded together.",
         "operationId": "getDownloadInfo",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
@@ -7887,502 +7091,6 @@
         ],
         "x-immich-permission": "job.create",
         "x-immich-state": "Deprecated"
-      }
-    },
-    "/libraries": {
-      "get": {
-        "description": "Retrieve a list of external libraries.",
-        "operationId": "getAllLibraries",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/LibraryResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve libraries",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "library.read",
-        "x-immich-state": "Stable"
-      },
-      "post": {
-        "description": "Create a new external library.",
-        "operationId": "createLibrary",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLibraryDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibraryResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Create a library",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "library.create",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/libraries/{id}": {
-      "delete": {
-        "description": "Delete an external library by its ID.",
-        "operationId": "deleteLibrary",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete a library",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "library.delete",
-        "x-immich-state": "Stable"
-      },
-      "get": {
-        "description": "Retrieve an external library by its ID.",
-        "operationId": "getLibrary",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibraryResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve a library",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "library.read",
-        "x-immich-state": "Stable"
-      },
-      "patch": {
-        "description": "Update an existing external library.",
-        "operationId": "updateLibrary",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateLibraryDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibraryResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Update a library",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          },
-          {
-            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v3.0.0"
-          },
-          {
-            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "library.update",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/libraries/{id}/scan": {
-      "post": {
-        "description": "Queue a scan for the external library to find and import new assets.",
-        "operationId": "scanLibrary",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Scan a library",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "library.update",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/libraries/{id}/statistics": {
-      "get": {
-        "description": "Retrieve statistics for a specific external library, including number of videos, images, and storage usage.",
-        "operationId": "getLibraryStatistics",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibraryStatsResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve library statistics",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "library.statistics",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/libraries/{id}/validate": {
-      "post": {
-        "description": "Validate the settings of an external library.",
-        "operationId": "validate",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ValidateLibraryDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidateLibraryResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Validate library settings",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-state": "Stable"
       }
     },
     "/map/markers": {
@@ -9442,52 +8150,6 @@
         "x-immich-state": "Stable"
       }
     },
-    "/notifications/apprise/tags": {
-      "get": {
-        "description": "Retrieve the tags in the Apprise configuration set by the administrator.",
-        "operationId": "getAppriseTags",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppriseTagsResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve Apprise tags",
-        "tags": [
-          "Notifications"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Beta",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "notification.read",
-        "x-immich-state": "Beta"
-      }
-    },
     "/notifications/{id}": {
       "delete": {
         "description": "Delete a specific notification.",
@@ -9667,273 +8329,6 @@
           }
         ],
         "x-immich-permission": "notification.update",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/oauth/authorize": {
-      "post": {
-        "description": "Initiate the OAuth authorization process.",
-        "operationId": "startOAuth",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OAuthConfigDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OAuthAuthorizeResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Start OAuth",
-        "tags": [
-          "Authentication"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-state": "Stable"
-      }
-    },
-    "/oauth/backchannel-logout": {
-      "post": {
-        "description": "Logout the OAuth account and invalidate the session specified by the sid claim or all sessions if the sid claim is not present.",
-        "operationId": "logoutOAuth",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/OAuthBackchannelLogoutDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Backchannel OAuth logout",
-        "tags": [
-          "Authentication"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v2"
-          }
-        ]
-      }
-    },
-    "/oauth/callback": {
-      "post": {
-        "description": "Complete the OAuth authorization process by exchanging the authorization code for a session token.",
-        "operationId": "finishOAuth",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OAuthCallbackDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LoginResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Finish OAuth",
-        "tags": [
-          "Authentication"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-state": "Stable"
-      }
-    },
-    "/oauth/link": {
-      "post": {
-        "description": "Link an OAuth account to the authenticated user.",
-        "operationId": "linkOAuthAccount",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OAuthCallbackDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAdminResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Link OAuth account",
-        "tags": [
-          "Authentication"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-state": "Stable"
-      }
-    },
-    "/oauth/mobile-redirect": {
-      "get": {
-        "description": "Requests to this URL are automatically forwarded to the mobile app, and is used in some cases for OAuth redirecting.",
-        "operationId": "redirectOAuthToMobile",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Redirect OAuth to mobile",
-        "tags": [
-          "Authentication"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-state": "Stable"
-      }
-    },
-    "/oauth/unlink": {
-      "post": {
-        "description": "Unlink the OAuth account from the authenticated user.",
-        "operationId": "unlinkOAuthAccount",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAdminResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Unlink OAuth account",
-        "tags": [
-          "Authentication"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
         "x-immich-state": "Stable"
       }
     },
@@ -10178,415 +8573,6 @@
         ],
         "x-immich-permission": "partner.update",
         "x-immich-state": "Stable"
-      }
-    },
-    "/passkeys": {
-      "get": {
-        "description": "Search the passkeys of the current user.",
-        "operationId": "searchPasskeys",
-        "parameters": [
-          {
-            "description": "Filter by passkey ID",
-            "in": "query",
-            "name": "id",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PasskeyResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Search passkeys",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "passkey.read",
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/passkeys/authentication/finish": {
-      "post": {
-        "description": "Verify the response from the authenticator and receive a session token.",
-        "operationId": "finishAuthentication",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyAuthenticationFinishDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LoginResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Finish passkey authentication",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/passkeys/authentication/start": {
-      "post": {
-        "description": "Generate the options used by the browser to sign in with a passkey.",
-        "operationId": "startAuthentication",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyAuthenticationOptionsDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Start passkey authentication",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/passkeys/registration/finish": {
-      "post": {
-        "description": "Verify the response from the authenticator and save the new passkey for the current user.",
-        "operationId": "finishRegistration",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyRegistrationFinishDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Finish passkey registration",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/passkeys/registration/start": {
-      "post": {
-        "description": "Generate the options used by the browser to create a new passkey for the current user.",
-        "operationId": "startRegistration",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyRegistrationOptionsDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Start passkey registration",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/passkeys/{id}": {
-      "delete": {
-        "description": "Delete a passkey by its ID. The current user must own this passkey.",
-        "operationId": "deletePasskey",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete a passkey",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "passkey.delete",
-        "x-immich-state": "Alpha"
-      },
-      "get": {
-        "description": "Retrieve a passkey by its ID. The current user must own this passkey.",
-        "operationId": "getPasskey",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve a passkey",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "passkey.read",
-        "x-immich-state": "Alpha"
-      },
-      "patch": {
-        "description": "Update the name of a passkey by its ID. The current user must own this passkey.",
-        "operationId": "updatePasskey",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyUpdateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Update a passkey",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "passkey.update",
-        "x-immich-state": "Alpha"
       }
     },
     "/people": {
@@ -11642,324 +9628,6 @@
         ],
         "x-immich-permission": "person.read",
         "x-immich-state": "Stable"
-      }
-    },
-    "/plugins": {
-      "get": {
-        "description": "Retrieve a list of plugins available to the authenticated user.",
-        "operationId": "searchPlugins",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "description",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Whether the plugin is enabled",
-            "in": "query",
-            "name": "enabled",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Plugin ID",
-            "in": "query",
-            "name": "id",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "name",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "title",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "version",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PluginResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "List all plugins",
-        "tags": [
-          "Plugins"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "plugin.read"
-      }
-    },
-    "/plugins/methods": {
-      "get": {
-        "description": "Retrieve a list of plugin methods",
-        "operationId": "searchPluginMethods",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "description",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Whether the plugin method is enabled",
-            "in": "query",
-            "name": "enabled",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Plugin method ID",
-            "in": "query",
-            "name": "id",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "name",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Plugin name",
-            "in": "query",
-            "name": "pluginName",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Plugin version",
-            "in": "query",
-            "name": "pluginVersion",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "title",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow trigger",
-            "in": "query",
-            "name": "trigger",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/WorkflowTrigger"
-            }
-          },
-          {
-            "description": "Workflow types",
-            "in": "query",
-            "name": "type",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/WorkflowType"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PluginMethodResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve plugin methods",
-        "tags": [
-          "Plugins"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "plugin.read"
-      }
-    },
-    "/plugins/templates": {
-      "get": {
-        "description": "Retrieve workflow templates provided by installed plugins",
-        "operationId": "searchPluginTemplates",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PluginTemplateResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve workflow templates",
-        "tags": [
-          "Plugins"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "plugin.read"
-      }
-    },
-    "/plugins/{id}": {
-      "get": {
-        "description": "Retrieve information about a specific plugin by its ID.",
-        "operationId": "getPlugin",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PluginResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve a plugin",
-        "tags": [
-          "Plugins"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "plugin.read"
       }
     },
     "/public/config": {
@@ -13309,24 +10977,7 @@
       "post": {
         "description": "Search for assets based on various metadata criteria.",
         "operationId": "searchAssets",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
@@ -14017,161 +11668,6 @@
         "x-immich-state": "Deprecated"
       }
     },
-    "/server/license": {
-      "delete": {
-        "description": "Delete the currently set server product key.",
-        "operationId": "deleteServerLicense",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete server product key",
-        "tags": [
-          "Server"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "serverLicense.delete",
-        "x-immich-state": "Stable"
-      },
-      "get": {
-        "description": "Retrieve information about whether the server currently has a product key registered.",
-        "operationId": "getServerLicense",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicenseResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Get product key",
-        "tags": [
-          "Server"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "serverLicense.read",
-        "x-immich-state": "Stable"
-      },
-      "put": {
-        "description": "Validate and set the server product key if successful.",
-        "operationId": "setServerLicense",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LicenseKeyDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicenseResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Set server product key",
-        "tags": [
-          "Server"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "serverLicense.update",
-        "x-immich-state": "Stable"
-      }
-    },
     "/server/media-types": {
       "get": {
         "description": "Retrieve all media types supported by the server.",
@@ -14384,56 +11880,6 @@
             "version": "v2"
           }
         ],
-        "x-immich-state": "Stable"
-      }
-    },
-    "/server/version-check": {
-      "get": {
-        "description": "Retrieve information about the last time the version check ran.",
-        "operationId": "getVersionCheck",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VersionCheckStateResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Get version check status",
-        "tags": [
-          "Server"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "server.versionCheck",
         "x-immich-state": "Stable"
       }
     },
@@ -14814,612 +12260,6 @@
           }
         ],
         "x-immich-permission": "session.lock",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/shared-links": {
-      "get": {
-        "description": "Retrieve a list of all shared links.",
-        "operationId": "getAllSharedLinks",
-        "parameters": [
-          {
-            "description": "Filter by album ID",
-            "in": "query",
-            "name": "albumId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by shared link ID",
-            "in": "query",
-            "name": "id",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            },
-            "x-immich-history": [
-              {
-                "state": "Added",
-                "version": "v2.5.0"
-              }
-            ]
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SharedLinkResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve all shared links",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "sharedLink.read",
-        "x-immich-state": "Stable"
-      },
-      "post": {
-        "description": "Create a new shared link.",
-        "operationId": "createSharedLink",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SharedLinkCreateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SharedLinkResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Create a shared link",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "sharedLink.create",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/shared-links/login": {
-      "post": {
-        "description": "Login to a password protected shared link",
-        "operationId": "sharedLinkLogin",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SharedLinkLoginDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SharedLinkResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Shared link login",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v2.6.0"
-          },
-          {
-            "state": "Beta",
-            "version": "v2.6.0"
-          }
-        ],
-        "x-immich-state": "Beta"
-      }
-    },
-    "/shared-links/me": {
-      "get": {
-        "description": "Retrieve the current shared link associated with authentication method.",
-        "operationId": "getMySharedLink",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SharedLinkResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve current shared link",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-state": "Stable"
-      }
-    },
-    "/shared-links/{id}": {
-      "delete": {
-        "description": "Delete a specific shared link by its ID.",
-        "operationId": "removeSharedLink",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete a shared link",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "sharedLink.delete",
-        "x-immich-state": "Stable"
-      },
-      "get": {
-        "description": "Retrieve a specific shared link by its ID.",
-        "operationId": "getSharedLinkById",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SharedLinkResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve a shared link",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "sharedLink.read",
-        "x-immich-state": "Stable"
-      },
-      "patch": {
-        "description": "Update an existing shared link by its ID.",
-        "operationId": "updateSharedLink",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SharedLinkEditDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SharedLinkResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Update a shared link",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "sharedLink.update",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/shared-links/{id}/assets": {
-      "delete": {
-        "description": "Remove assets from a specific shared link by its ID. This endpoint is only relevant for shared link of type individual.",
-        "operationId": "removeSharedLinkAssets",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssetIdsDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/AssetIdsResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Remove assets from a shared link",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "sharedLink.update",
-        "x-immich-state": "Stable"
-      },
-      "put": {
-        "description": "Add assets to a specific shared link by its ID. This endpoint is only relevant for shared link of type individual.",
-        "operationId": "addSharedLinkAssets",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssetIdsDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/AssetIdsResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Add assets to a shared link",
-        "tags": [
-          "Shared links"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "sharedLink.update",
         "x-immich-state": "Stable"
       }
     },
@@ -16455,57 +13295,6 @@
         "x-immich-state": "Stable"
       }
     },
-    "/system-metadata/version-check-state": {
-      "get": {
-        "description": "Retrieve the current state of the version check process.",
-        "operationId": "getVersionCheckState",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VersionCheckStateResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve version check state",
-        "tags": [
-          "System metadata"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "systemMetadata.read",
-        "x-immich-state": "Stable"
-      }
-    },
     "/tags": {
       "get": {
         "description": "Retrieve a list of all tags.",
@@ -17243,14 +14032,6 @@
             }
           },
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "description": "Sort order for assets within time buckets (ASC for oldest first, DESC for newest first)",
             "in": "query",
             "name": "order",
@@ -17276,14 +14057,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           },
@@ -17451,14 +14224,6 @@
             }
           },
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "description": "Sort order for assets within time buckets (ASC for oldest first, DESC for newest first)",
             "in": "query",
             "name": "order",
@@ -17484,14 +14249,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           },
@@ -17803,26 +14560,10 @@
         "operationId": "startUpload",
         "parameters": [
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "description": "RFC 9651 structured dictionary containing an `sha` (bytesequence) checksum used to detect duplicate files and validate data integrity.",
             "in": "header",
             "name": "repr-digest",
             "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
             "schema": {
               "type": "string"
             }
@@ -18002,22 +14743,6 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
             }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -18064,22 +14789,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           }
@@ -18158,22 +14867,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           },
@@ -18318,22 +15011,6 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           }
@@ -18631,155 +15308,6 @@
           }
         ],
         "x-immich-permission": "user.read",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/users/me/license": {
-      "delete": {
-        "description": "Delete the registered product key for the current user.",
-        "operationId": "deleteUserLicense",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete user product key",
-        "tags": [
-          "Users"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "userLicense.delete",
-        "x-immich-state": "Stable"
-      },
-      "get": {
-        "description": "Retrieve information about whether the current user has a registered product key.",
-        "operationId": "getUserLicense",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicenseResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve user product key",
-        "tags": [
-          "Users"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "userLicense.read",
-        "x-immich-state": "Stable"
-      },
-      "put": {
-        "description": "Register a product key for the current user.",
-        "operationId": "setUserLicense",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LicenseKeyDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LicenseResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Set user product key",
-        "tags": [
-          "Users"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "userLicense.update",
         "x-immich-state": "Stable"
       }
     },
@@ -19389,504 +15917,6 @@
         "x-immich-permission": "folder.read",
         "x-immich-state": "Stable"
       }
-    },
-    "/workflows": {
-      "get": {
-        "description": "Retrieve a list of workflows available to the authenticated user.",
-        "operationId": "searchWorkflows",
-        "parameters": [
-          {
-            "description": "Workflow description",
-            "in": "query",
-            "name": "description",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow enabled",
-            "in": "query",
-            "name": "enabled",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Workflow ID",
-            "in": "query",
-            "name": "id",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow logs run results",
-            "in": "query",
-            "name": "logging",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Workflow name",
-            "in": "query",
-            "name": "name",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow trigger type",
-            "in": "query",
-            "name": "trigger",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/WorkflowTrigger"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/WorkflowResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "List all workflows",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "workflow.read"
-      },
-      "post": {
-        "description": "Create a new workflow, the workflow can also be created with empty filters and actions.",
-        "operationId": "createWorkflow",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WorkflowCreateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkflowResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Create a workflow",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "workflow.create"
-      }
-    },
-    "/workflows/triggers": {
-      "get": {
-        "description": "Retrieve a list of all available workflow triggers.",
-        "operationId": "getWorkflowTriggers",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/WorkflowTriggerResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "List all workflow triggers",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ]
-      }
-    },
-    "/workflows/{id}": {
-      "delete": {
-        "description": "Delete a workflow by its ID.",
-        "operationId": "deleteWorkflow",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete a workflow",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "workflow.delete"
-      },
-      "get": {
-        "description": "Retrieve information about a specific workflow by its ID.",
-        "operationId": "getWorkflow",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkflowResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve a workflow",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "workflow.read"
-      },
-      "patch": {
-        "description": "Update the information of a specific workflow by its ID. This endpoint can be used to update the workflow name, description, trigger type, filters and actions order, etc.",
-        "operationId": "updateWorkflow",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WorkflowUpdateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkflowResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Update a workflow",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          },
-          {
-            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v3.0.0"
-          },
-          {
-            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "workflow.update"
-      }
-    },
-    "/workflows/{id}/logs": {
-      "get": {
-        "description": "Retrieve logs of a workflows runs by ID",
-        "operationId": "getWorkflowLogs",
-        "parameters": [
-          {
-            "description": "Filter by runs before a date/time",
-            "in": "query",
-            "name": "before",
-            "required": false,
-            "schema": {
-              "example": "2024-01-01T00:00:00.000Z",
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Maximum number of logs",
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "exclusiveMinimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Filter by run result",
-            "in": "query",
-            "name": "result",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/WorkflowResult"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/WorkflowLogEntryDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve workflow logs",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "workflow.logs"
-      }
-    },
-    "/workflows/{id}/share": {
-      "get": {
-        "description": "Retrieve a workflow details without ids, default values, etc.",
-        "operationId": "getWorkflowForShare",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkflowShareResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve a workflow",
-        "tags": [
-          "Workflows"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "workflow.read"
-      }
     }
   },
   "info": {
@@ -19896,10 +15926,6 @@
     "version": "4.0.1"
   },
   "tags": [
-    {
-      "description": "An activity is a like or a comment made by a user on an asset or album.",
-      "name": "Activities"
-    },
     {
       "description": "An album is a collection of assets that can be shared with other users or via shared links.",
       "name": "Albums"
@@ -19917,12 +15943,8 @@
       "name": "Asset files"
     },
     {
-      "description": "Endpoints related to user authentication, including OAuth.",
+      "description": "Endpoints related to user authentication.",
       "name": "Authentication"
-    },
-    {
-      "description": "Administrative endpoints related to authentication.",
-      "name": "Authentication (admin)"
     },
     {
       "description": "A cluster group is a set of users whose faces are clustered together, so that a person can be shared between them.",
@@ -19969,10 +15991,6 @@
       "name": "Jobs"
     },
     {
-      "description": "An external library is made up of input file paths or expressions that are scanned for asset files. Discovered files are automatically imported. Assets much be unique within a library, but can be duplicated across libraries. Each user has a default upload library, and can have one or more external libraries.",
-      "name": "Libraries"
-    },
-    {
       "description": "Maintenance mode allows you to put Immich in a read-only state to perform various operations.",
       "name": "Maintenance (admin)"
     },
@@ -19997,16 +16015,8 @@
       "name": "Partners"
     },
     {
-      "description": "A passkey is a WebAuthn credential that can be used to login without a password.",
-      "name": "Passkeys"
-    },
-    {
       "description": "A person is a collection of faces, which can be favorited and named. A person can also be merged into another person. People are automatically created via the face recognition job.",
       "name": "People"
-    },
-    {
-      "description": "A plugin is an installed module that makes filters and actions available for the workflow feature.",
-      "name": "Plugins"
     },
     {
       "description": "Queues and background jobs are used for processing tasks asynchronously. Queues can be paused and resumed as needed.",
@@ -20023,10 +16033,6 @@
     {
       "description": "A session represents an authenticated login session for a user. Sessions also appear in the web application as \"Authorized devices\".",
       "name": "Sessions"
-    },
-    {
-      "description": "A shared link is a public url that provides access to a specific album, asset, or collection of assets. A shared link can be protected with a password, include a specific slug, allow or disallow downloads, and optionally include an expiration date.",
-      "name": "Shared links"
     },
     {
       "description": "A stack is a group of related assets. One asset is the \"primary\" asset, and the rest are \"child\" assets. On the main timeline, stack parents are included by default, while child assets are hidden.",
@@ -20065,16 +16071,12 @@
       "name": "Users (admin)"
     },
     {
-      "description": "Endpoints for viewing and updating the current users, including product key information, profile picture data, onboarding progress, and more.",
+      "description": "Endpoints for viewing and updating the current users, including profile picture data, onboarding progress, and more.",
       "name": "Users"
     },
     {
       "description": "Endpoints for specialized views, such as the folder view.",
       "name": "Views"
-    },
-    {
-      "description": "A workflow is a set of actions that run whenever a triggering event occurs. Workflows also can include filters to further limit execution.",
-      "name": "Workflows"
     }
   ],
   "servers": [
@@ -20096,103 +16098,6 @@
       }
     },
     "schemas": {
-      "ActivityCreateDto": {
-        "description": "Activity create",
-        "properties": {
-          "albumId": {
-            "description": "Album ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "assetId": {
-            "description": "Asset ID (if activity is for an asset)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "comment": {
-            "description": "Comment text (required if type is comment)",
-            "type": "string"
-          },
-          "type": {
-            "$ref": "#/components/schemas/ReactionType"
-          }
-        },
-        "required": [
-          "albumId",
-          "type"
-        ],
-        "type": "object"
-      },
-      "ActivityResponseDto": {
-        "properties": {
-          "assetId": {
-            "description": "Asset ID (if activity is for an asset)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "comment": {
-            "description": "Comment text (for comment activities)",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "createdAt": {
-            "description": "Creation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "id": {
-            "description": "Activity ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "type": {
-            "$ref": "#/components/schemas/ReactionType"
-          },
-          "user": {
-            "$ref": "#/components/schemas/UserResponseDto"
-          }
-        },
-        "required": [
-          "assetId",
-          "createdAt",
-          "id",
-          "type",
-          "user"
-        ],
-        "type": "object"
-      },
-      "ActivityStatisticsResponseDto": {
-        "properties": {
-          "comments": {
-            "description": "Number of comments",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "likes": {
-            "description": "Number of likes",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "comments",
-          "likes"
-        ],
-        "type": "object"
-      },
       "AddUsersDto": {
         "properties": {
           "albumUsers": {
@@ -20206,45 +16111,6 @@
         },
         "required": [
           "albumUsers"
-        ],
-        "type": "object"
-      },
-      "AdminConfigAppriseDto": {
-        "properties": {
-          "configId": {
-            "description": "Apprise configuration ID the username and password belong to",
-            "type": "string"
-          },
-          "enabled": {
-            "description": "Whether Apprise notifications are enabled",
-            "type": "boolean"
-          },
-          "password": {
-            "description": "Apprise API password",
-            "type": "string"
-          },
-          "timeout": {
-            "description": "Request timeout in seconds",
-            "maximum": 300,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "url": {
-            "description": "Apprise API server URL",
-            "type": "string"
-          },
-          "username": {
-            "description": "Apprise API username",
-            "type": "string"
-          }
-        },
-        "required": [
-          "configId",
-          "enabled",
-          "password",
-          "timeout",
-          "url",
-          "username"
         ],
         "type": "object"
       },
@@ -20318,9 +16184,6 @@
           "job": {
             "$ref": "#/components/schemas/AdminConfigJobDto"
           },
-          "library": {
-            "$ref": "#/components/schemas/AdminConfigLibraryDto"
-          },
           "logging": {
             "$ref": "#/components/schemas/AdminConfigLoggingDto"
           },
@@ -20333,14 +16196,8 @@
           "metadata": {
             "$ref": "#/components/schemas/AdminConfigMetadataDto"
           },
-          "newVersionCheck": {
-            "$ref": "#/components/schemas/AdminConfigNewVersionCheckDto"
-          },
           "nightlyTasks": {
             "$ref": "#/components/schemas/AdminConfigNightlyTasksDto"
-          },
-          "notifications": {
-            "$ref": "#/components/schemas/AdminConfigNotificationsDto"
           },
           "oauth": {
             "$ref": "#/components/schemas/AdminConfigOAuthDto"
@@ -20359,9 +16216,6 @@
           },
           "storageTemplate": {
             "$ref": "#/components/schemas/AdminConfigStorageTemplateDto"
-          },
-          "templates": {
-            "$ref": "#/components/schemas/AdminConfigTemplatesDto"
           },
           "theme": {
             "$ref": "#/components/schemas/AdminConfigThemeDto"
@@ -20382,21 +16236,17 @@
           "image",
           "integrityChecks",
           "job",
-          "library",
           "logging",
           "machineLearning",
           "map",
           "metadata",
-          "newVersionCheck",
           "nightlyTasks",
-          "notifications",
           "oauth",
           "passkey",
           "passwordLogin",
           "reverseGeocoding",
           "server",
           "storageTemplate",
-          "templates",
           "theme",
           "trash",
           "upload",
@@ -20861,9 +16711,6 @@
           "integrityCheck": {
             "$ref": "#/components/schemas/AdminConfigJobSettingsDto"
           },
-          "library": {
-            "$ref": "#/components/schemas/AdminConfigJobSettingsDto"
-          },
           "metadataExtraction": {
             "$ref": "#/components/schemas/AdminConfigJobSettingsDto"
           },
@@ -20890,9 +16737,6 @@
           },
           "videoConversion": {
             "$ref": "#/components/schemas/AdminConfigJobSettingsDto"
-          },
-          "workflow": {
-            "$ref": "#/components/schemas/AdminConfigJobSettingsDto"
           }
         },
         "required": [
@@ -20900,7 +16744,6 @@
           "editor",
           "faceDetection",
           "integrityCheck",
-          "library",
           "metadataExtraction",
           "migration",
           "notifications",
@@ -20909,8 +16752,7 @@
           "sidecar",
           "smartSearch",
           "thumbnailGeneration",
-          "videoConversion",
-          "workflow"
+          "videoConversion"
         ],
         "type": "object"
       },
@@ -20925,50 +16767,6 @@
         },
         "required": [
           "concurrency"
-        ],
-        "type": "object"
-      },
-      "AdminConfigLibraryDto": {
-        "properties": {
-          "scan": {
-            "$ref": "#/components/schemas/AdminConfigLibraryScanDto"
-          },
-          "watch": {
-            "$ref": "#/components/schemas/AdminConfigLibraryWatchDto"
-          }
-        },
-        "required": [
-          "scan",
-          "watch"
-        ],
-        "type": "object"
-      },
-      "AdminConfigLibraryScanDto": {
-        "properties": {
-          "cronExpression": {
-            "description": "Cron expression",
-            "type": "string"
-          },
-          "enabled": {
-            "description": "Enabled",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "cronExpression",
-          "enabled"
-        ],
-        "type": "object"
-      },
-      "AdminConfigLibraryWatchDto": {
-        "properties": {
-          "enabled": {
-            "description": "Enabled",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled"
         ],
         "type": "object"
       },
@@ -21088,22 +16886,6 @@
         ],
         "type": "object"
       },
-      "AdminConfigNewVersionCheckDto": {
-        "properties": {
-          "channel": {
-            "$ref": "#/components/schemas/ReleaseChannel"
-          },
-          "enabled": {
-            "description": "Enabled",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "channel",
-          "enabled"
-        ],
-        "type": "object"
-      },
       "AdminConfigNightlyTasksDto": {
         "properties": {
           "clusterNewFaces": {
@@ -21147,141 +16929,31 @@
         ],
         "type": "object"
       },
-      "AdminConfigNotificationsDto": {
-        "properties": {
-          "apprise": {
-            "$ref": "#/components/schemas/AdminConfigAppriseDto"
-          },
-          "smtp": {
-            "$ref": "#/components/schemas/AdminConfigSmtpDto"
-          }
-        },
-        "required": [
-          "apprise",
-          "smtp"
-        ],
-        "type": "object"
-      },
       "AdminConfigOAuthDto": {
         "properties": {
-          "accountManagementUrl": {
-            "default": "",
-            "description": "Account management URL",
-            "type": "string"
-          },
-          "allowInsecureRequests": {
-            "description": "Allow insecure requests",
-            "type": "boolean"
-          },
           "autoLaunch": {
             "description": "Auto launch",
-            "type": "boolean"
-          },
-          "autoRegister": {
-            "description": "Auto register",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           },
           "buttonText": {
             "description": "Button text",
             "type": "string"
           },
-          "clientId": {
-            "description": "Client ID",
-            "type": "string"
-          },
-          "clientSecret": {
-            "description": "Client secret",
-            "type": "string"
-          },
-          "defaultStorageQuota": {
-            "description": "Default storage quota",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              false
+            ],
             "type": "boolean"
-          },
-          "endSessionEndpoint": {
-            "description": "End session endpoint",
-            "type": "string"
-          },
-          "issuerUrl": {
-            "description": "Issuer URL",
-            "type": "string"
-          },
-          "mobileOverrideEnabled": {
-            "description": "Mobile override enabled",
-            "type": "boolean"
-          },
-          "mobileRedirectUri": {
-            "description": "Mobile redirect URI (set to empty string to disable)",
-            "type": "string"
-          },
-          "profileSigningAlgorithm": {
-            "description": "Profile signing algorithm",
-            "type": "string"
-          },
-          "prompt": {
-            "description": "OAuth prompt parameter (e.g. select_account, login, consent)",
-            "type": "string"
-          },
-          "roleClaim": {
-            "description": "Role claim",
-            "type": "string"
-          },
-          "scope": {
-            "description": "Scope",
-            "type": "string"
-          },
-          "signingAlgorithm": {
-            "description": "Signing algorithm",
-            "type": "string"
-          },
-          "storageLabelClaim": {
-            "description": "Storage label claim",
-            "type": "string"
-          },
-          "storageQuotaClaim": {
-            "description": "Storage quota claim",
-            "type": "string"
-          },
-          "timeout": {
-            "description": "Timeout",
-            "maximum": 9007199254740991,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "tokenEndpointAuthMethod": {
-            "$ref": "#/components/schemas/OAuthTokenEndpointAuthMethod"
           }
         },
         "required": [
-          "allowInsecureRequests",
           "autoLaunch",
-          "autoRegister",
           "buttonText",
-          "clientId",
-          "clientSecret",
-          "defaultStorageQuota",
-          "enabled",
-          "endSessionEndpoint",
-          "issuerUrl",
-          "mobileOverrideEnabled",
-          "mobileRedirectUri",
-          "profileSigningAlgorithm",
-          "prompt",
-          "roleClaim",
-          "scope",
-          "signingAlgorithm",
-          "storageLabelClaim",
-          "storageQuotaClaim",
-          "timeout",
-          "tokenEndpointAuthMethod"
+          "enabled"
         ],
         "type": "object"
       },
@@ -21327,30 +16999,15 @@
       },
       "AdminConfigPasskeyDto": {
         "properties": {
-          "additionalDomains": {
-            "description": "Additional domains",
-            "items": {
-              "format": "uri",
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "domain": {
-            "description": "Passkey domain",
-            "format": "uri",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           }
         },
         "required": [
-          "additionalDomains",
-          "domain",
           "enabled"
         ],
         "type": "object"
@@ -21359,6 +17016,9 @@
         "properties": {
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              true
+            ],
             "type": "boolean"
           }
         },
@@ -21401,71 +17061,6 @@
         ],
         "type": "object"
       },
-      "AdminConfigSmtpDto": {
-        "properties": {
-          "enabled": {
-            "description": "Whether SMTP email notifications are enabled",
-            "type": "boolean"
-          },
-          "from": {
-            "description": "Email address to send from",
-            "type": "string"
-          },
-          "replyTo": {
-            "description": "Email address for replies",
-            "type": "string"
-          },
-          "transport": {
-            "$ref": "#/components/schemas/AdminConfigSmtpTransportDto"
-          }
-        },
-        "required": [
-          "enabled",
-          "from",
-          "replyTo",
-          "transport"
-        ],
-        "type": "object"
-      },
-      "AdminConfigSmtpTransportDto": {
-        "properties": {
-          "host": {
-            "description": "SMTP server hostname",
-            "type": "string"
-          },
-          "ignoreCert": {
-            "description": "Whether to ignore SSL certificate errors",
-            "type": "boolean"
-          },
-          "password": {
-            "description": "SMTP password",
-            "type": "string"
-          },
-          "port": {
-            "description": "SMTP server port",
-            "maximum": 65535,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "secure": {
-            "description": "Whether to use secure connection (TLS/SSL)",
-            "type": "boolean"
-          },
-          "username": {
-            "description": "SMTP username",
-            "type": "string"
-          }
-        },
-        "required": [
-          "host",
-          "ignoreCert",
-          "password",
-          "port",
-          "secure",
-          "username"
-        ],
-        "type": "object"
-      },
       "AdminConfigStorageTemplateDto": {
         "properties": {
           "enabled": {
@@ -21485,39 +17080,6 @@
           "enabled",
           "hashVerificationEnabled",
           "template"
-        ],
-        "type": "object"
-      },
-      "AdminConfigTemplateEmailsDto": {
-        "properties": {
-          "albumInviteTemplate": {
-            "description": "Album invite template",
-            "type": "string"
-          },
-          "albumUpdateTemplate": {
-            "description": "Album update template",
-            "type": "string"
-          },
-          "welcomeTemplate": {
-            "description": "Welcome template",
-            "type": "string"
-          }
-        },
-        "required": [
-          "albumInviteTemplate",
-          "albumUpdateTemplate",
-          "welcomeTemplate"
-        ],
-        "type": "object"
-      },
-      "AdminConfigTemplatesDto": {
-        "properties": {
-          "email": {
-            "$ref": "#/components/schemas/AdminConfigTemplateEmailsDto"
-          }
-        },
-        "required": [
-          "email"
         ],
         "type": "object"
       },
@@ -21741,7 +17303,7 @@
             "type": "string"
           },
           "isActivityEnabled": {
-            "description": "Activity feed enabled",
+            "description": "Always false, the activity feed was removed",
             "type": "boolean"
           },
           "isPinned": {
@@ -22121,60 +17683,6 @@
         ],
         "type": "object"
       },
-      "AppriseNotificationsUpdate": {
-        "properties": {
-          "albumInvite": {
-            "description": "Whether to receive Apprise notifications for album invites",
-            "type": "boolean"
-          },
-          "albumUpdate": {
-            "description": "Whether to receive Apprise notifications for album updates",
-            "type": "boolean"
-          },
-          "enabled": {
-            "description": "Whether Apprise notifications are enabled",
-            "type": "boolean"
-          },
-          "tag": {
-            "description": "Tag to notify in that configuration",
-            "pattern": "^([\\dA-Za-z][\\w-]*)?$",
-            "type": "string"
-          },
-          "urls": {
-            "description": "Apprise URLs to notify",
-            "items": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "useServerConfig": {
-            "description": "Whether to notify through the Apprise configuration set by the administrator instead of the URLs",
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "AppriseTagsResponseDto": {
-        "properties": {
-          "enabled": {
-            "description": "Whether the Apprise configuration set by the administrator can be used",
-            "type": "boolean"
-          },
-          "tags": {
-            "description": "Tags in that configuration",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "enabled",
-          "tags"
-        ],
-        "type": "object"
-      },
       "AssetBulkDeleteDto": {
         "properties": {
           "force": {
@@ -22380,11 +17888,6 @@
           "favorite": {
             "default": true,
             "description": "Copy favorite status",
-            "type": "boolean"
-          },
-          "sharedLinks": {
-            "default": true,
-            "description": "Copy shared links",
             "type": "boolean"
           },
           "sidecar": {
@@ -22780,54 +18283,6 @@
           "encoded_video"
         ],
         "type": "string"
-      },
-      "AssetIdErrorReason": {
-        "description": "Error reason if failed",
-        "enum": [
-          "duplicate",
-          "no_permission",
-          "not_found"
-        ],
-        "type": "string"
-      },
-      "AssetIdsDto": {
-        "properties": {
-          "assetIds": {
-            "description": "Asset IDs",
-            "items": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "assetIds"
-        ],
-        "type": "object"
-      },
-      "AssetIdsResponseDto": {
-        "properties": {
-          "assetId": {
-            "description": "Asset ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "error": {
-            "$ref": "#/components/schemas/AssetIdErrorReason"
-          },
-          "success": {
-            "description": "Whether operation succeeded",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "assetId",
-          "success"
-        ],
-        "type": "object"
       },
       "AssetJobName": {
         "description": "Job name",
@@ -23965,41 +19420,6 @@
         ],
         "type": "object"
       },
-      "CreateLibraryDto": {
-        "properties": {
-          "exclusionPatterns": {
-            "description": "Exclusion patterns (max 128)",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 128,
-            "type": "array"
-          },
-          "importPaths": {
-            "description": "Import paths (max 128)",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 128,
-            "type": "array"
-          },
-          "name": {
-            "description": "Library name",
-            "minLength": 1,
-            "type": "string"
-          },
-          "ownerId": {
-            "description": "Owner user ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ownerId"
-        ],
-        "type": "object"
-      },
       "CreateProfileImageDto": {
         "properties": {
           "file": {
@@ -24467,34 +19887,6 @@
           "enabled"
         ],
         "type": "object"
-      },
-      "EmailNotificationsUpdate": {
-        "properties": {
-          "albumInvite": {
-            "description": "Whether to receive email notifications for album invites",
-            "type": "boolean"
-          },
-          "albumUpdate": {
-            "description": "Whether to receive email notifications for album updates",
-            "type": "boolean"
-          },
-          "enabled": {
-            "description": "Whether email notifications are enabled",
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "EmailTemplate": {
-        "description": "Email template name",
-        "enum": [
-          "test",
-          "welcome",
-          "reset-password",
-          "album-invite",
-          "album-update"
-        ],
-        "type": "string"
       },
       "EnumFilterAssetType": {
         "properties": {
@@ -24995,17 +20387,10 @@
           "FacialRecognition",
           "FileDelete",
           "FileMigrationQueueAll",
-          "LibraryDeleteCheck",
-          "LibraryDelete",
-          "LibraryRemoveAsset",
-          "LibrarySyncFilesQueueAll",
-          "LibrarySyncFiles",
-          "LibraryScanQueueAll",
           "HlsSessionCleanup",
           "MemoryCleanup",
           "MemoryGenerate",
           "NotificationsCleanup",
-          "NotifyUserSignup",
           "NotifyAlbumInvite",
           "NotifyAlbumUpdate",
           "UserDelete",
@@ -25015,8 +20400,6 @@
           "PersonFileMigration",
           "PersonGenerateThumbnail",
           "SessionCleanup",
-          "SendMail",
-          "SendApprise",
           "SidecarQueueAll",
           "SidecarCheck",
           "SidecarWrite",
@@ -25025,10 +20408,8 @@
           "StorageTemplateMigration",
           "StorageTemplateMigrationSingle",
           "TagCleanup",
-          "VersionCheck",
           "OcrQueueAll",
           "Ocr",
-          "WorkflowAssetTrigger",
           "IntegrityUntrackedFilesQueueAll",
           "IntegrityUntrackedFiles",
           "IntegrityUntrackedRefresh",
@@ -25041,138 +20422,6 @@
           "IntegrityDeleteReports"
         ],
         "type": "string"
-      },
-      "LibraryResponseDto": {
-        "properties": {
-          "assetCount": {
-            "description": "Number of assets",
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "createdAt": {
-            "description": "Creation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "exclusionPatterns": {
-            "description": "Exclusion patterns",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "id": {
-            "description": "Library ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "importPaths": {
-            "description": "Import paths",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "name": {
-            "description": "Library name",
-            "type": "string"
-          },
-          "ownerId": {
-            "description": "Owner user ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "refreshedAt": {
-            "description": "Last refresh date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "updatedAt": {
-            "description": "Last update date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "assetCount",
-          "createdAt",
-          "exclusionPatterns",
-          "id",
-          "importPaths",
-          "name",
-          "ownerId",
-          "refreshedAt",
-          "updatedAt"
-        ],
-        "type": "object"
-      },
-      "LibraryStatsResponseDto": {
-        "properties": {
-          "photos": {
-            "description": "Number of photos",
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "total": {
-            "description": "Total number of assets",
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "usage": {
-            "description": "Storage usage in bytes",
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "videos": {
-            "description": "Number of videos",
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "photos",
-          "total",
-          "usage",
-          "videos"
-        ],
-        "type": "object"
-      },
-      "LicenseKeyDto": {
-        "properties": {
-          "activationKey": {
-            "description": "Activation key",
-            "type": "string"
-          },
-          "licenseKey": {
-            "description": "License key (format: /^IM(SV|CL)(-[\\dA-Za-z]{4}){8}$/)",
-            "pattern": "^IM(SV|CL)(-[\\dA-Za-z]{4}){8}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "activationKey",
-          "licenseKey"
-        ],
-        "type": "object"
-      },
-      "LicenseResponseDto": {
-        "$ref": "#/components/schemas/UserLicense"
       },
       "LogLevel": {
         "description": "Log level",
@@ -25300,8 +20549,7 @@
           "start",
           "end",
           "select_database_restore",
-          "restore_database",
-          "rollback"
+          "restore_database"
         ],
         "type": "string"
       },
@@ -25377,10 +20625,6 @@
             "type": "boolean"
           },
           "error": {
-            "type": "string"
-          },
-          "futoBackupsJobId": {
-            "description": "FUTO Backups job ID",
             "type": "string"
           },
           "progress": {
@@ -27014,79 +22258,6 @@
         },
         "type": "object"
       },
-      "OAuthAuthorizeResponseDto": {
-        "properties": {
-          "url": {
-            "description": "OAuth authorization URL",
-            "type": "string"
-          }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
-      },
-      "OAuthBackchannelLogoutDto": {
-        "properties": {
-          "logout_token": {
-            "description": "OAuth logout token",
-            "type": "string"
-          }
-        },
-        "required": [
-          "logout_token"
-        ],
-        "type": "object"
-      },
-      "OAuthCallbackDto": {
-        "properties": {
-          "codeVerifier": {
-            "description": "OAuth code verifier (PKCE)",
-            "type": "string"
-          },
-          "state": {
-            "description": "OAuth state parameter",
-            "type": "string"
-          },
-          "url": {
-            "description": "OAuth callback URL",
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
-      },
-      "OAuthConfigDto": {
-        "properties": {
-          "codeChallenge": {
-            "description": "OAuth code challenge (PKCE)",
-            "type": "string"
-          },
-          "redirectUri": {
-            "description": "OAuth redirect URI",
-            "type": "string"
-          },
-          "state": {
-            "description": "OAuth state parameter",
-            "type": "string"
-          }
-        },
-        "required": [
-          "redirectUri"
-        ],
-        "type": "object"
-      },
-      "OAuthTokenEndpointAuthMethod": {
-        "description": "OAuth token endpoint auth method",
-        "enum": [
-          "client_secret_post",
-          "client_secret_basic"
-        ],
-        "type": "string"
-      },
       "OnboardingDto": {
         "properties": {
           "isOnboarded": {
@@ -27207,141 +22378,6 @@
         },
         "required": [
           "inTimeline"
-        ],
-        "type": "object"
-      },
-      "PasskeyAuthenticationFinishDto": {
-        "properties": {
-          "response": {
-            "additionalProperties": {},
-            "description": "Response returned by @simplewebauthn/browser's `startAuthentication()`",
-            "properties": {
-              "id": {
-                "contentEncoding": "base64url",
-                "description": "Credential ID",
-                "format": "base64url",
-                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
-                "type": "string"
-              },
-              "response": {
-                "additionalProperties": {},
-                "properties": {
-                  "userHandle": {
-                    "contentEncoding": "base64url",
-                    "description": "User handle",
-                    "format": "base64url",
-                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            },
-            "required": [
-              "id",
-              "response"
-            ],
-            "type": "object"
-          }
-        },
-        "required": [
-          "response"
-        ],
-        "type": "object"
-      },
-      "PasskeyAuthenticationOptionsDto": {
-        "additionalProperties": {},
-        "description": "Response returned by @simplewebauthn/server's `generateAuthenticationOptions`",
-        "propertyNames": {
-          "type": "string"
-        },
-        "type": "object"
-      },
-      "PasskeyRegistrationFinishDto": {
-        "properties": {
-          "name": {
-            "description": "Passkey name",
-            "type": "string"
-          },
-          "response": {
-            "description": "Response returned by @simplewebauthn/browser's `startAuthentication()`"
-          }
-        },
-        "required": [
-          "response"
-        ],
-        "type": "object"
-      },
-      "PasskeyRegistrationOptionsDto": {
-        "additionalProperties": {},
-        "description": "Response returned by @simplewebauthn/server's `generateRegistrationOptions`",
-        "propertyNames": {
-          "type": "string"
-        },
-        "type": "object"
-      },
-      "PasskeyResponseDto": {
-        "properties": {
-          "createdAt": {
-            "description": "Creation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "id": {
-            "description": "Passkey ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "name": {
-            "description": "Passkey name",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "updatedAt": {
-            "description": "Last update date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "usedAt": {
-            "description": "Last used date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "createdAt",
-          "id",
-          "name",
-          "updatedAt",
-          "usedAt"
-        ],
-        "type": "object"
-      },
-      "PasskeyUpdateDto": {
-        "properties": {
-          "name": {
-            "description": "Passkey name",
-            "minLength": 1,
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name"
         ],
         "type": "object"
       },
@@ -27654,11 +22690,6 @@
         "description": "List of permissions",
         "enum": [
           "all",
-          "activity.create",
-          "activity.read",
-          "activity.update",
-          "activity.delete",
-          "activity.statistics",
           "apiKey.create",
           "apiKey.read",
           "apiKey.update",
@@ -27717,11 +22748,6 @@
           "folder.read",
           "job.create",
           "job.read",
-          "library.create",
-          "library.read",
-          "library.update",
-          "library.delete",
-          "library.statistics",
           "timeline.read",
           "timeline.download",
           "maintenance",
@@ -27742,9 +22768,6 @@
           "partner.read",
           "partner.update",
           "partner.delete",
-          "passkey.read",
-          "passkey.update",
-          "passkey.delete",
           "person.create",
           "person.read",
           "person.update",
@@ -27755,27 +22778,15 @@
           "pinCode.create",
           "pinCode.update",
           "pinCode.delete",
-          "plugin.create",
-          "plugin.read",
-          "plugin.update",
-          "plugin.delete",
           "server.about",
           "server.apkLinks",
           "server.storage",
           "server.statistics",
-          "server.versionCheck",
-          "serverLicense.read",
-          "serverLicense.update",
-          "serverLicense.delete",
           "session.create",
           "session.read",
           "session.update",
           "session.delete",
           "session.lock",
-          "sharedLink.create",
-          "sharedLink.read",
-          "sharedLink.update",
-          "sharedLink.delete",
           "stack.create",
           "stack.read",
           "stack.update",
@@ -27795,10 +22806,6 @@
           "tag.asset",
           "user.read",
           "user.update",
-          "userLicense.create",
-          "userLicense.read",
-          "userLicense.update",
-          "userLicense.delete",
           "userOnboarding.read",
           "userOnboarding.update",
           "userOnboarding.delete",
@@ -27814,17 +22821,11 @@
           "queueJob.read",
           "queueJob.update",
           "queueJob.delete",
-          "workflow.create",
-          "workflow.read",
-          "workflow.update",
-          "workflow.delete",
-          "workflow.logs",
           "adminUser.create",
           "adminUser.read",
           "adminUser.update",
           "adminUser.delete",
-          "adminSession.read",
-          "adminAuth.unlinkAll"
+          "adminSession.read"
         ],
         "type": "string"
       },
@@ -28309,189 +23310,6 @@
         ],
         "type": "object"
       },
-      "PluginMethodResponseDto": {
-        "properties": {
-          "description": {
-            "description": "Description",
-            "type": "string"
-          },
-          "hostFunctions": {
-            "type": "boolean"
-          },
-          "key": {
-            "description": "Key",
-            "type": "string"
-          },
-          "name": {
-            "description": "Name",
-            "type": "string"
-          },
-          "schema": {
-            "properties": {},
-            "type": "object"
-          },
-          "title": {
-            "description": "Title",
-            "type": "string"
-          },
-          "types": {
-            "description": "Workflow types",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowType"
-            },
-            "type": "array"
-          },
-          "uiHints": {
-            "description": "Ui hints",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "description",
-          "hostFunctions",
-          "key",
-          "name",
-          "title",
-          "types",
-          "uiHints"
-        ],
-        "type": "object"
-      },
-      "PluginResponseDto": {
-        "properties": {
-          "author": {
-            "description": "Plugin author",
-            "type": "string"
-          },
-          "createdAt": {
-            "description": "Creation date",
-            "type": "string"
-          },
-          "description": {
-            "description": "Plugin description",
-            "type": "string"
-          },
-          "id": {
-            "description": "Plugin ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "methods": {
-            "description": "Plugin methods",
-            "items": {
-              "$ref": "#/components/schemas/PluginMethodResponseDto"
-            },
-            "type": "array"
-          },
-          "name": {
-            "description": "Plugin name",
-            "type": "string"
-          },
-          "title": {
-            "description": "Plugin title",
-            "type": "string"
-          },
-          "updatedAt": {
-            "description": "Last update date",
-            "type": "string"
-          },
-          "version": {
-            "description": "Plugin version",
-            "type": "string"
-          }
-        },
-        "required": [
-          "author",
-          "createdAt",
-          "description",
-          "id",
-          "methods",
-          "name",
-          "title",
-          "updatedAt",
-          "version"
-        ],
-        "type": "object"
-      },
-      "PluginTemplateResponseDto": {
-        "properties": {
-          "description": {
-            "description": "Template description",
-            "type": "string"
-          },
-          "key": {
-            "description": "Template key (unique across all templates)",
-            "type": "string"
-          },
-          "steps": {
-            "description": "Workflow steps",
-            "items": {
-              "$ref": "#/components/schemas/PluginTemplateStepResponseDto"
-            },
-            "type": "array"
-          },
-          "title": {
-            "description": "Template title",
-            "type": "string"
-          },
-          "trigger": {
-            "$ref": "#/components/schemas/WorkflowTrigger",
-            "description": "Workflow trigger"
-          },
-          "uiHints": {
-            "description": "Ui hints, for example \"smart-album\"",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "description",
-          "key",
-          "steps",
-          "title",
-          "trigger",
-          "uiHints"
-        ],
-        "type": "object"
-      },
-      "PluginTemplateStepResponseDto": {
-        "properties": {
-          "config": {
-            "anyOf": [
-              {
-                "additionalProperties": {},
-                "propertyNames": {
-                  "type": "string"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Step configuration"
-          },
-          "enabled": {
-            "description": "Whether the step is enabled",
-            "type": "boolean"
-          },
-          "method": {
-            "description": "Step plugin method",
-            "type": "string"
-          }
-        },
-        "required": [
-          "config",
-          "method"
-        ],
-        "type": "object"
-      },
       "PublicConfigDto": {
         "description": "Configuration properties that are visible to everyone",
         "properties": {
@@ -28575,6 +23393,9 @@
         "properties": {
           "autoLaunch": {
             "description": "Auto launch",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           },
           "buttonText": {
@@ -28583,6 +23404,9 @@
           },
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           }
         },
@@ -28597,6 +23421,9 @@
         "properties": {
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           }
         },
@@ -28609,6 +23436,9 @@
         "properties": {
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              true
+            ],
             "type": "boolean"
           }
         },
@@ -28644,19 +23474,6 @@
           "hideBuyButtonUntil",
           "showSupportBadge"
         ],
-        "type": "object"
-      },
-      "PurchaseUpdate": {
-        "properties": {
-          "hideBuyButtonUntil": {
-            "description": "Date until which to hide buy button",
-            "type": "string"
-          },
-          "showSupportBadge": {
-            "description": "Whether to show support badge",
-            "type": "boolean"
-          }
-        },
         "type": "object"
       },
       "QueueCommand": {
@@ -28762,11 +23579,9 @@
           "migration",
           "search",
           "sidecar",
-          "library",
           "notifications",
           "backupDatabase",
           "ocr",
-          "workflow",
           "integrityCheck",
           "editor"
         ],
@@ -28921,9 +23736,6 @@
           "integrityCheck": {
             "$ref": "#/components/schemas/QueueResponseLegacyDto"
           },
-          "library": {
-            "$ref": "#/components/schemas/QueueResponseLegacyDto"
-          },
           "metadataExtraction": {
             "$ref": "#/components/schemas/QueueResponseLegacyDto"
           },
@@ -28953,9 +23765,6 @@
           },
           "videoConversion": {
             "$ref": "#/components/schemas/QueueResponseLegacyDto"
-          },
-          "workflow": {
-            "$ref": "#/components/schemas/QueueResponseLegacyDto"
           }
         },
         "required": [
@@ -28966,7 +23775,6 @@
           "faceDetection",
           "facialRecognition",
           "integrityCheck",
-          "library",
           "metadataExtraction",
           "migration",
           "notifications",
@@ -28976,8 +23784,7 @@
           "smartSearch",
           "storageTemplateMigration",
           "thumbnailGeneration",
-          "videoConversion",
-          "workflow"
+          "videoConversion"
         ],
         "type": "object"
       },
@@ -29673,22 +24480,6 @@
         },
         "type": "object"
       },
-      "ReactionLevel": {
-        "description": "Reaction level",
-        "enum": [
-          "album",
-          "asset"
-        ],
-        "type": "string"
-      },
-      "ReactionType": {
-        "description": "Reaction type",
-        "enum": [
-          "comment",
-          "like"
-        ],
-        "type": "string"
-      },
       "RecentlyAddedResponse": {
         "properties": {
           "sidebarWeb": {
@@ -29709,63 +24500,6 @@
           }
         },
         "type": "object"
-      },
-      "ReleaseChannel": {
-        "description": "Release channel",
-        "enum": [
-          "stable",
-          "releaseCandidate"
-        ],
-        "type": "string"
-      },
-      "ReleaseEventV1": {
-        "properties": {
-          "checkedAt": {
-            "description": "When the server last checked for a latest version. As an ISO timestamp",
-            "type": "string"
-          },
-          "isAvailable": {
-            "description": "Whether a new version is available",
-            "type": "boolean"
-          },
-          "releaseVersion": {
-            "$ref": "#/components/schemas/ServerVersionResponseDto"
-          },
-          "serverVersion": {
-            "$ref": "#/components/schemas/ServerVersionResponseDto"
-          },
-          "type": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ReleaseType"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Release type"
-          }
-        },
-        "required": [
-          "checkedAt",
-          "isAvailable",
-          "releaseVersion",
-          "serverVersion",
-          "type"
-        ],
-        "type": "object"
-      },
-      "ReleaseType": {
-        "enum": [
-          "major",
-          "premajor",
-          "minor",
-          "preminor",
-          "patch",
-          "prepatch",
-          "prerelease"
-        ],
-        "type": "string"
       },
       "ReverseGeocodingStateResponseDto": {
         "properties": {
@@ -30202,10 +24936,6 @@
             "description": "libvips version",
             "type": "string"
           },
-          "licensed": {
-            "description": "Whether the server is licensed",
-            "type": "boolean"
-          },
           "nodejs": {
             "description": "Node.js version",
             "type": "string"
@@ -30256,7 +24986,6 @@
           }
         },
         "required": [
-          "licensed",
           "version",
           "versionUrl"
         ],
@@ -30928,261 +25657,12 @@
           "restoreBackupFilename": {
             "description": "Restore backup filename",
             "type": "string"
-          },
-          "rollbackRepositoryId": {
-            "description": "Rollback repository ID",
-            "type": "string"
-          },
-          "rollbackSnapshotId": {
-            "description": "Rollback snapshot ID",
-            "type": "string"
           }
         },
         "required": [
           "action"
         ],
         "type": "object"
-      },
-      "SharedLinkCreateDto": {
-        "properties": {
-          "albumId": {
-            "description": "Album ID (for album sharing)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "allowDownload": {
-            "default": true,
-            "description": "Allow downloads",
-            "type": "boolean"
-          },
-          "allowUpload": {
-            "default": false,
-            "description": "Allow uploads",
-            "type": "boolean"
-          },
-          "assetIds": {
-            "description": "Asset IDs (for individual assets)",
-            "items": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "description": {
-            "description": "Link description",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "expiresAt": {
-            "description": "Expiration date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "password": {
-            "description": "Link password",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "showMetadata": {
-            "default": true,
-            "description": "Show metadata",
-            "type": "boolean"
-          },
-          "slug": {
-            "description": "Custom URL slug",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "type": {
-            "$ref": "#/components/schemas/SharedLinkType"
-          }
-        },
-        "required": [
-          "type"
-        ],
-        "type": "object"
-      },
-      "SharedLinkEditDto": {
-        "properties": {
-          "allowDownload": {
-            "description": "Allow downloads",
-            "type": "boolean"
-          },
-          "allowUpload": {
-            "description": "Allow uploads",
-            "type": "boolean"
-          },
-          "description": {
-            "description": "Link description",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "expiresAt": {
-            "description": "Expiration date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "password": {
-            "description": "Link password",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "showMetadata": {
-            "description": "Show metadata",
-            "type": "boolean"
-          },
-          "slug": {
-            "description": "Custom URL slug",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "SharedLinkLoginDto": {
-        "properties": {
-          "password": {
-            "description": "Shared link password",
-            "example": "password",
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "password"
-        ],
-        "type": "object"
-      },
-      "SharedLinkResponseDto": {
-        "description": "Shared link response",
-        "properties": {
-          "album": {
-            "$ref": "#/components/schemas/AlbumResponseDto"
-          },
-          "allowDownload": {
-            "description": "Allow downloads",
-            "type": "boolean"
-          },
-          "allowUpload": {
-            "description": "Allow uploads",
-            "type": "boolean"
-          },
-          "assets": {
-            "items": {
-              "$ref": "#/components/schemas/AssetResponseDto"
-            },
-            "type": "array"
-          },
-          "createdAt": {
-            "description": "Creation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "description": {
-            "description": "Link description",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "expiresAt": {
-            "description": "Expiration date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "description": "Shared link ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "key": {
-            "description": "Encryption key (base64url)",
-            "type": "string"
-          },
-          "password": {
-            "description": "Has password",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "showMetadata": {
-            "description": "Show metadata",
-            "type": "boolean"
-          },
-          "slug": {
-            "description": "Custom URL slug",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "type": {
-            "$ref": "#/components/schemas/SharedLinkType"
-          },
-          "userId": {
-            "description": "Owner user ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "allowDownload",
-          "allowUpload",
-          "assets",
-          "createdAt",
-          "description",
-          "expiresAt",
-          "id",
-          "key",
-          "password",
-          "showMetadata",
-          "slug",
-          "type",
-          "userId"
-        ],
-        "type": "object"
-      },
-      "SharedLinkType": {
-        "description": "Shared link type",
-        "enum": [
-          "ALBUM",
-          "INDIVIDUAL"
-        ],
-        "type": "string"
       },
       "SharedLinksResponse": {
         "properties": {
@@ -35456,47 +29936,6 @@
         },
         "type": "object"
       },
-      "TemplateDto": {
-        "properties": {
-          "template": {
-            "description": "Template name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "template"
-        ],
-        "type": "object"
-      },
-      "TemplateResponseDto": {
-        "properties": {
-          "html": {
-            "description": "Template HTML content",
-            "type": "string"
-          },
-          "name": {
-            "description": "Template name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "html",
-          "name"
-        ],
-        "type": "object"
-      },
-      "TestEmailResponseDto": {
-        "properties": {
-          "messageId": {
-            "description": "Email message ID",
-            "type": "string"
-          }
-        },
-        "required": [
-          "messageId"
-        ],
-        "type": "object"
-      },
       "TimeBucketAssetResponseDto": {
         "properties": {
           "city": {
@@ -35792,7 +30231,7 @@
             ]
           },
           "isActivityEnabled": {
-            "description": "Enable activity feed",
+            "description": "Ignored, the activity feed was removed",
             "type": "boolean"
           },
           "isPinned": {
@@ -35890,32 +30329,6 @@
           },
           "visibility": {
             "$ref": "#/components/schemas/AssetVisibility"
-          }
-        },
-        "type": "object"
-      },
-      "UpdateLibraryDto": {
-        "properties": {
-          "exclusionPatterns": {
-            "description": "Exclusion patterns (max 128)",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 128,
-            "type": "array"
-          },
-          "importPaths": {
-            "description": "Import paths (max 128)",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 128,
-            "type": "array"
-          },
-          "name": {
-            "description": "Library name",
-            "minLength": 1,
-            "type": "string"
           }
         },
         "type": "object"
@@ -36066,12 +30479,8 @@
               }
             ]
           },
-          "notify": {
-            "description": "Send notification email",
-            "type": "boolean"
-          },
           "password": {
-            "description": "User password (required unless OAuth is enabled)",
+            "description": "User password",
             "minLength": 1,
             "type": "string"
           },
@@ -36170,14 +30579,8 @@
             "type": "boolean"
           },
           "license": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UserLicense"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "description": "Always null: licences are removed, the field stays for the phone app",
+            "type": "null"
           },
           "name": {
             "description": "User name",
@@ -36376,18 +30779,6 @@
         ],
         "type": "string"
       },
-      "UserConfigAppriseDto": {
-        "properties": {
-          "enabled": {
-            "description": "Whether Apprise notifications are enabled",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled"
-        ],
-        "type": "object"
-      },
       "UserConfigClipDto": {
         "properties": {
           "enabled": {
@@ -36414,9 +30805,6 @@
           },
           "map": {
             "$ref": "#/components/schemas/UserConfigMapDto"
-          },
-          "notifications": {
-            "$ref": "#/components/schemas/UserConfigNotificationsDto"
           },
           "oauth": {
             "$ref": "#/components/schemas/UserConfigOAuthDto"
@@ -36445,7 +30833,6 @@
           "image",
           "machineLearning",
           "map",
-          "notifications",
           "oauth",
           "passkey",
           "passwordLogin",
@@ -36623,30 +31010,13 @@
         ],
         "type": "object"
       },
-      "UserConfigNotificationsDto": {
-        "properties": {
-          "apprise": {
-            "$ref": "#/components/schemas/UserConfigAppriseDto"
-          },
-          "smtp": {
-            "$ref": "#/components/schemas/UserConfigSmtpDto"
-          }
-        },
-        "required": [
-          "apprise",
-          "smtp"
-        ],
-        "type": "object"
-      },
       "UserConfigOAuthDto": {
         "properties": {
-          "accountManagementUrl": {
-            "default": "",
-            "description": "Account management URL",
-            "type": "string"
-          },
           "autoLaunch": {
             "description": "Auto launch",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           },
           "buttonText": {
@@ -36655,6 +31025,9 @@
           },
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           }
         },
@@ -36681,6 +31054,9 @@
         "properties": {
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           }
         },
@@ -36693,6 +31069,9 @@
         "properties": {
           "enabled": {
             "description": "Enabled",
+            "enum": [
+              true
+            ],
             "type": "boolean"
           }
         },
@@ -36735,18 +31114,6 @@
         ],
         "type": "object"
       },
-      "UserConfigSmtpDto": {
-        "properties": {
-          "enabled": {
-            "description": "Whether SMTP email notifications are enabled",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled"
-        ],
-        "type": "object"
-      },
       "UserConfigTrashDto": {
         "properties": {
           "days": {
@@ -36777,32 +31144,6 @@
         },
         "required": [
           "deleteDelay"
-        ],
-        "type": "object"
-      },
-      "UserLicense": {
-        "properties": {
-          "activatedAt": {
-            "description": "Activation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "activationKey": {
-            "description": "Activation key",
-            "type": "string"
-          },
-          "licenseKey": {
-            "description": "License key (format: /^IM(SV|CL)(-[\\dA-Za-z]{4}){8}$/)",
-            "pattern": "^IM(SV|CL)(-[\\dA-Za-z]{4}){8}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "activatedAt",
-          "activationKey",
-          "licenseKey"
         ],
         "type": "object"
       },
@@ -36879,9 +31220,6 @@
           "albums": {
             "$ref": "#/components/schemas/AlbumsUpdate"
           },
-          "appriseNotifications": {
-            "$ref": "#/components/schemas/AppriseNotificationsUpdate"
-          },
           "avatar": {
             "$ref": "#/components/schemas/AvatarUpdate"
           },
@@ -36891,9 +31229,6 @@
           "download": {
             "$ref": "#/components/schemas/DownloadUpdate"
           },
-          "emailNotifications": {
-            "$ref": "#/components/schemas/EmailNotificationsUpdate"
-          },
           "folders": {
             "$ref": "#/components/schemas/FoldersUpdate"
           },
@@ -36902,9 +31237,6 @@
           },
           "people": {
             "$ref": "#/components/schemas/PeopleUpdate"
-          },
-          "purchase": {
-            "$ref": "#/components/schemas/PurchaseUpdate"
           },
           "ratings": {
             "$ref": "#/components/schemas/RatingsUpdate"
@@ -37036,60 +31368,6 @@
         ],
         "type": "object"
       },
-      "ValidateLibraryDto": {
-        "properties": {
-          "exclusionPatterns": {
-            "description": "Exclusion patterns (max 128)",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 128,
-            "type": "array"
-          },
-          "importPaths": {
-            "description": "Import paths to validate (max 128)",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 128,
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "ValidateLibraryImportPathResponseDto": {
-        "properties": {
-          "importPath": {
-            "description": "Import path",
-            "type": "string"
-          },
-          "isValid": {
-            "description": "Is valid",
-            "type": "boolean"
-          },
-          "message": {
-            "description": "Validation message",
-            "type": "string"
-          }
-        },
-        "required": [
-          "importPath",
-          "isValid"
-        ],
-        "type": "object"
-      },
-      "ValidateLibraryResponseDto": {
-        "properties": {
-          "importPaths": {
-            "description": "Validation results for import paths",
-            "items": {
-              "$ref": "#/components/schemas/ValidateLibraryImportPathResponseDto"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
       "ValidationErrorResponseDto": {
         "properties": {
           "errors": {
@@ -37184,29 +31462,6 @@
         ],
         "type": "object"
       },
-      "VersionCheckStateResponseDto": {
-        "properties": {
-          "checkedAt": {
-            "description": "Last check timestamp",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "releaseVersion": {
-            "description": "Release version",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "checkedAt",
-          "releaseVersion"
-        ],
-        "type": "object"
-      },
       "VideoCodec": {
         "description": "Target video codec",
         "enum": [
@@ -37226,344 +31481,6 @@
           "webm"
         ],
         "type": "string"
-      },
-      "WorkflowCreateDto": {
-        "properties": {
-          "description": {
-            "description": "Workflow description",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "enabled": {
-            "description": "Workflow enabled",
-            "type": "boolean"
-          },
-          "logging": {
-            "description": "Workflow logs run results",
-            "type": "boolean"
-          },
-          "name": {
-            "description": "Workflow name",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/WorkflowStepDto"
-            },
-            "type": "array"
-          },
-          "trigger": {
-            "$ref": "#/components/schemas/WorkflowTrigger",
-            "description": "Workflow trigger type"
-          }
-        },
-        "required": [
-          "trigger"
-        ],
-        "type": "object"
-      },
-      "WorkflowLogEntryDto": {
-        "properties": {
-          "at": {
-            "description": "Workflow run date/time",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "id": {
-            "description": "Workflow log entry ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "lastStep": {
-            "description": "Last step ran, if the workflow ended early",
-            "properties": {
-              "index": {
-                "description": "Index of the step in the workflow",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991,
-                "type": "integer"
-              },
-              "method": {
-                "description": "Method of the step",
-                "type": "string"
-              }
-            },
-            "required": [
-              "index",
-              "method"
-            ],
-            "type": "object"
-          },
-          "result": {
-            "$ref": "#/components/schemas/WorkflowResult"
-          },
-          "triggerDataId": {
-            "description": "Workflow trigger data ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "at",
-          "id",
-          "result"
-        ],
-        "type": "object"
-      },
-      "WorkflowResponseDto": {
-        "properties": {
-          "createdAt": {
-            "description": "Creation date",
-            "type": "string"
-          },
-          "description": {
-            "description": "Workflow description",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "enabled": {
-            "description": "Workflow enabled",
-            "type": "boolean"
-          },
-          "id": {
-            "description": "Workflow ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "logging": {
-            "description": "Workflow logs run results",
-            "type": "boolean"
-          },
-          "name": {
-            "description": "Workflow name",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "steps": {
-            "description": "Workflow steps",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowStepDto"
-            },
-            "type": "array"
-          },
-          "trigger": {
-            "$ref": "#/components/schemas/WorkflowTrigger",
-            "description": "Workflow trigger type"
-          },
-          "updatedAt": {
-            "description": "Update date",
-            "type": "string"
-          }
-        },
-        "required": [
-          "createdAt",
-          "description",
-          "enabled",
-          "id",
-          "logging",
-          "name",
-          "steps",
-          "trigger",
-          "updatedAt"
-        ],
-        "type": "object"
-      },
-      "WorkflowResult": {
-        "description": "Workflow run result",
-        "enum": [
-          "completed",
-          "halted",
-          "error"
-        ],
-        "type": "string"
-      },
-      "WorkflowShareResponseDto": {
-        "properties": {
-          "description": {
-            "description": "Workflow description",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "name": {
-            "description": "Workflow name",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "steps": {
-            "description": "Workflow steps",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowShareStepDto"
-            },
-            "type": "array"
-          },
-          "trigger": {
-            "$ref": "#/components/schemas/WorkflowTrigger",
-            "description": "Workflow trigger type"
-          }
-        },
-        "required": [
-          "description",
-          "name",
-          "steps",
-          "trigger"
-        ],
-        "type": "object"
-      },
-      "WorkflowShareStepDto": {
-        "properties": {
-          "config": {
-            "anyOf": [
-              {
-                "additionalProperties": {},
-                "propertyNames": {
-                  "type": "string"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Step configuration"
-          },
-          "enabled": {
-            "description": "Step is enabled",
-            "type": "boolean"
-          },
-          "method": {
-            "description": "Step plugin method",
-            "type": "string"
-          }
-        },
-        "required": [
-          "config",
-          "method"
-        ],
-        "type": "object"
-      },
-      "WorkflowStepDto": {
-        "properties": {
-          "config": {
-            "anyOf": [
-              {
-                "additionalProperties": {},
-                "propertyNames": {
-                  "type": "string"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Step configuration"
-          },
-          "enabled": {
-            "description": "Step is enabled",
-            "type": "boolean"
-          },
-          "method": {
-            "description": "Step plugin method",
-            "type": "string"
-          }
-        },
-        "required": [
-          "config",
-          "method"
-        ],
-        "type": "object"
-      },
-      "WorkflowTrigger": {
-        "description": "Plugin trigger type",
-        "enum": [
-          "AssetCreate",
-          "AssetMetadataExtraction",
-          "AssetOcrExtraction",
-          "AssetTagged"
-        ],
-        "type": "string"
-      },
-      "WorkflowTriggerResponseDto": {
-        "properties": {
-          "trigger": {
-            "$ref": "#/components/schemas/WorkflowTrigger",
-            "description": "Trigger type"
-          },
-          "types": {
-            "description": "Workflow types",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowType"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "trigger",
-          "types"
-        ],
-        "type": "object"
-      },
-      "WorkflowType": {
-        "description": "Workflow type",
-        "enum": [
-          "AssetV1"
-        ],
-        "type": "string"
-      },
-      "WorkflowUpdateDto": {
-        "properties": {
-          "description": {
-            "description": "Workflow description",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "enabled": {
-            "description": "Workflow enabled",
-            "type": "boolean"
-          },
-          "logging": {
-            "description": "Workflow logs run results",
-            "type": "boolean"
-          },
-          "name": {
-            "description": "Workflow name",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/WorkflowStepDto"
-            },
-            "type": "array"
-          },
-          "trigger": {
-            "$ref": "#/components/schemas/WorkflowTrigger",
-            "description": "Workflow trigger type"
-          }
-        },
-        "type": "object"
       }
     },
     "securitySchemes": {

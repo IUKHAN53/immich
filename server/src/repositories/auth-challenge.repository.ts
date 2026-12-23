@@ -14,7 +14,7 @@ export class AuthChallengeRepository {
     return this.db.insertInto('auth_challenge').values(dto).executeTakeFirstOrThrow();
   }
 
-  @GenerateSql({ params: [{ type: AuthChallengeType.PasskeyRegistration, challenge: DummyValue.STRING }] })
+  @GenerateSql({ params: [{ type: AuthChallengeType.AppLogin, challenge: DummyValue.STRING }] })
   consume({ type, challenge, codeChallenge }: { type: AuthChallengeType; challenge: string; codeChallenge?: string }) {
     return this.db
       .deleteFrom('auth_challenge')

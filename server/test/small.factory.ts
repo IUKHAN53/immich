@@ -1,6 +1,6 @@
 import { v4, v7 } from 'uuid';
 import { expect } from 'vitest';
-import { AuthApiKey, AuthSharedLink, AuthUser, Library, UserAdmin } from 'src/database.js';
+import { AuthApiKey, AuthUser, UserAdmin } from 'src/database.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import { QueueStatisticsDto } from 'src/dtos/queue.dto.js';
 import { Permission, UserStatus } from 'src/enum.js';
@@ -18,22 +18,18 @@ export const newEmbedding = () => {
 const authFactory = ({
   apiKey,
   session,
-  sharedLink,
   user,
 }: {
   apiKey?: Partial<AuthApiKey>;
-  session?: { id?: string; hasElevatedPermission?: boolean; explicit?: boolean; oauthBearerToken?: string | null };
+  session?: { id?: string; hasElevatedPermission?: boolean; explicit?: boolean };
   user?: Omit<
     Partial<UserAdmin>,
     'createdAt' | 'updatedAt' | 'deletedAt' | 'fileCreatedAt' | 'fileModifiedAt' | 'localDateTime' | 'profileChangedAt'
   >;
-  sharedLink?: Partial<AuthSharedLink>;
 } = {}) => {
   const auth: AuthDto = {
     user: authUserFactory(userAdminFactory(user ?? {})),
   };
-
-  const userId = auth.user.id;
 
   if (apiKey) {
     auth.apiKey = authApiKeyFactory(apiKey);
@@ -47,35 +43,7 @@ const authFactory = ({
     };
   }
 
-  if (sharedLink) {
-    auth.sharedLink = authSharedLinkFactory({ ...sharedLink, userId });
-  }
-
   return auth;
-};
-
-const authSharedLinkFactory = (sharedLink: Partial<AuthSharedLink> = {}) => {
-  const {
-    id = newUuid(),
-    expiresAt = null,
-    userId = newUuid(),
-    showExif = true,
-    albumId = null,
-    allowUpload = false,
-    allowDownload = true,
-    password = null,
-  } = sharedLink;
-
-  return {
-    id,
-    albumId,
-    expiresAt,
-    userId,
-    showExif,
-    allowUpload,
-    allowDownload,
-    password,
-  };
 };
 
 const authApiKeyFactory = (apiKey: Partial<AuthApiKey> = {}) => ({
@@ -148,21 +116,6 @@ const userAdminFactory = (user: Partial<UserAdmin> = {}) => {
   };
 };
 
-const libraryFactory = (library: Partial<Library> = {}) => ({
-  id: newUuid(),
-  createdAt: newDate(),
-  updatedAt: newDate(),
-  updateId: newUuidV7(),
-  deletedAt: null,
-  refreshedAt: null,
-  name: 'Library',
-  assets: [],
-  ownerId: newUuid(),
-  importPaths: [],
-  exclusionPatterns: [],
-  ...library,
-});
-
 const versionHistoryFactory = () => ({
   id: newUuid(),
   createdAt: newDate(),
@@ -211,7 +164,6 @@ const assetOcrFactory = (
 export const factory = {
   assetOcr: assetOcrFactory,
   auth: authFactory,
-  library: libraryFactory,
   queueStatistics: queueStatisticsFactory,
   versionHistory: versionHistoryFactory,
   uuid: newUuid,

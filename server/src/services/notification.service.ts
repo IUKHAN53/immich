@@ -3,9 +3,7 @@ import { OnEvent, OnJob } from 'src/decorators.js';
 import { MapAlbumDto } from 'src/dtos/album.dto.js';
 import { mapAsset } from 'src/dtos/asset-response.dto.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
-import { SystemConfigSmtpDto } from 'src/dtos/config.dto.js';
 import {
-  AppriseTagsResponseDto,
   NotificationDeleteAllDto,
   NotificationDto,
   NotificationSearchDto,
@@ -13,28 +11,15 @@ import {
   NotificationUpdateDto,
   mapNotification,
 } from 'src/dtos/notification.dto.js';
-import {
-  AssetFileType,
-  JobName,
-  JobStatus,
-  NotificationLevel,
-  NotificationType,
-  Permission,
-  QueueName,
-} from 'src/enum.js';
-import { EmailTemplate } from 'src/repositories/email.repository.js';
+import { JobName, JobStatus, NotificationLevel, NotificationType, Permission, QueueName } from 'src/enum.js';
 import type { ArgOf } from 'src/repositories/event.repository.js';
 import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
-import type { EmailImageAttachment, JobOf, UserMetadataItem } from 'src/types.js';
-import { getFilenameExtension } from 'src/utils/file.js';
-import { getExternalDomain } from 'src/utils/misc.js';
-import { isEqualObject } from 'src/utils/object.js';
-import { getPreferences } from 'src/utils/preferences.js';
+import type { JobOf } from 'src/types.js';
 
 @Injectable()
 export class NotificationService extends BaseService {
-  private static albumUpdateEmailDelayMs = 300_000;
+  private static albumUpdateDelayMs = 300_000;
 
   async search(auth: AuthDto, dto: NotificationSearchDto): Promise<NotificationDto[]> {
     const items = await this.notificationRepository.search(auth.user.id, dto);
@@ -80,22 +65,6 @@ export class NotificationService extends BaseService {
     await this.requireAccess({ auth, ids: [id], permission: Permission.NotificationDelete });
     await this.notificationRepository.delete(id);
     this.resourceRepository.send({ userIds: [auth.user.id], deleted: [Resource.notification({ id })] });
-  }
-
-  async getAppriseTags(): Promise<AppriseTagsResponseDto> {
-    const {
-      notifications: { apprise },
-    } = await this.getConfig({ withCache: false });
-    if (!apprise.enabled || !apprise.configId) {
-      return { enabled: false, tags: [] };
-    }
-
-    try {
-      return { enabled: true, tags: await this.appriseRepository.getTags(apprise) };
-    } catch (error) {
-      this.logger.warn(`Unable to load Apprise tags: ${error}`);
-      return { enabled: true, tags: [] };
-    }
   }
 
   @OnJob({ name: JobName.NotificationsCleanup, queue: QueueName.BackgroundTask })
@@ -146,46 +115,6 @@ export class NotificationService extends BaseService {
     });
 
     this.websocketRepository.serverSend('AppRestart', state);
-  }
-
-  @OnEvent({ name: 'LibraryCreate' })
-  onLibraryCreate() {
-    this.websocketRepository.serverSend('LibraryCreate');
-  }
-
-  @OnEvent({ name: 'LibraryUpdate' })
-  onLibraryUpdate() {
-    this.websocketRepository.serverSend('LibraryUpdate');
-  }
-
-  @OnEvent({ name: 'LibraryDelete' })
-  onLibraryDelete() {
-    this.websocketRepository.serverSend('LibraryDelete');
-  }
-
-  @OnEvent({ name: 'ConfigValidate', priority: -100 })
-  async onConfigValidate({ oldConfig, newConfig }: ArgOf<'ConfigValidate'>) {
-    try {
-      if (
-        newConfig.notifications.smtp.enabled &&
-        !isEqualObject(oldConfig.notifications.smtp, newConfig.notifications.smtp)
-      ) {
-        await this.emailRepository.verifySmtp(newConfig.notifications.smtp.transport);
-      }
-    } catch (error: Error | any) {
-      this.logger.error(`Failed to validate SMTP configuration: ${error}`, error?.stack);
-      throw new Error(`Invalid SMTP configuration: ${error?.message ?? error}`, { cause: error });
-    }
-
-    try {
-      const { apprise } = newConfig.notifications;
-      if (apprise.enabled && !isEqualObject(oldConfig.notifications.apprise, apprise)) {
-        await this.appriseRepository.verify(apprise);
-      }
-    } catch (error: Error | any) {
-      this.logger.error(`Failed to validate Apprise configuration: ${error}`);
-      throw new Error(`Apprise check failed: ${error?.message ?? error}`, { cause: error });
-    }
   }
 
   @OnEvent({ name: 'AssetHide' })
@@ -254,13 +183,6 @@ export class NotificationService extends BaseService {
     this.websocketRepository.clientSend('on_asset_stack_update', userId);
   }
 
-  @OnEvent({ name: 'UserSignup' })
-  async onUserSignup({ notify, id, password: password }: ArgOf<'UserSignup'>) {
-    if (notify) {
-      await this.jobRepository.queue({ name: JobName.NotifyUserSignup, data: { id, password } });
-    }
-  }
-
   @OnEvent({ name: 'UserDelete' })
   onUserDelete({ id }: ArgOf<'UserDelete'>) {
     this.websocketRepository.clientBroadcast('on_user_delete', id);
@@ -276,7 +198,7 @@ export class NotificationService extends BaseService {
       await this.jobRepository.removeJob(JobName.NotifyAlbumUpdate, `${id}/${recipientId}`);
       await this.jobRepository.queue({
         name: JobName.NotifyAlbumUpdate,
-        data: { id, recipientId, delay: NotificationService.albumUpdateEmailDelayMs },
+        data: { id, recipientId, delay: NotificationService.albumUpdateDelayMs },
       });
     }
   }
@@ -306,72 +228,6 @@ export class NotificationService extends BaseService {
     setTimeout(() => this.websocketRepository.clientSend('on_session_delete', sessionId, sessionId), 500);
   }
 
-  async sendTestEmail(id: string, dto: SystemConfigSmtpDto, tempTemplate?: string) {
-    const user = await this.userRepository.get(id, { withDeleted: false });
-    if (!user) {
-      throw new Error('User not found');
-    }
-
-    try {
-      await this.emailRepository.verifySmtp(dto.transport);
-    } catch (error) {
-      throw new BadRequestException('Failed to verify SMTP configuration', { cause: error });
-    }
-
-    const { server } = await this.getConfig({ withCache: false });
-    const { html, text } = await this.emailRepository.renderEmail({
-      template: EmailTemplate.TEST_EMAIL,
-      data: {
-        baseUrl: getExternalDomain(server),
-        displayName: user.name,
-      },
-      customTemplate: tempTemplate!,
-    });
-    const { messageId } = await this.emailRepository.sendEmail({
-      to: user.email,
-      subject: 'Test email from Immich',
-      html,
-      text,
-      from: dto.from,
-      replyTo: dto.replyTo || dto.from,
-      smtp: dto.transport,
-    });
-
-    return { messageId };
-  }
-
-  @OnJob({ name: JobName.NotifyUserSignup, queue: QueueName.Notification })
-  async handleUserSignup({ id, password }: JobOf<JobName.NotifyUserSignup>) {
-    const user = await this.userRepository.get(id, { withDeleted: false });
-    if (!user) {
-      return JobStatus.Skipped;
-    }
-
-    const { server, templates } = await this.getConfig({ withCache: true });
-    const { html, text } = await this.emailRepository.renderEmail({
-      template: EmailTemplate.WELCOME,
-      data: {
-        baseUrl: getExternalDomain(server),
-        displayName: user.name,
-        username: user.email,
-        password,
-      },
-      customTemplate: templates.email.welcomeTemplate,
-    });
-
-    await this.jobRepository.queue({
-      name: JobName.SendMail,
-      data: {
-        to: user.email,
-        subject: 'Welcome to Immich',
-        html,
-        text,
-      },
-    });
-
-    return JobStatus.Success;
-  }
-
   @OnJob({ name: JobName.NotifyAlbumInvite, queue: QueueName.Notification })
   async handleAlbumInvite({ id, recipientId, senderName }: JobOf<JobName.NotifyAlbumInvite>) {
     const album = await this.albumRepository.getById(id);
@@ -385,40 +241,6 @@ export class NotificationService extends BaseService {
     }
 
     await this.sendAlbumLocalNotification(album, recipientId, NotificationType.AlbumInvite, senderName);
-    await this.queueAlbumApprise(album, recipient, NotificationType.AlbumInvite, senderName);
-
-    const { emailNotifications } = getPreferences(recipient.metadata);
-
-    if (!emailNotifications.enabled || !emailNotifications.albumInvite) {
-      return JobStatus.Skipped;
-    }
-
-    const attachment = await this.getAlbumThumbnailAttachment(album);
-
-    const { server, templates } = await this.getConfig({ withCache: false });
-    const { html, text } = await this.emailRepository.renderEmail({
-      template: EmailTemplate.ALBUM_INVITE,
-      data: {
-        baseUrl: getExternalDomain(server),
-        albumId: album.id,
-        albumName: album.albumName,
-        senderName,
-        recipientName: recipient.name,
-        cid: attachment ? attachment.cid : undefined,
-      },
-      customTemplate: templates.email.albumInviteTemplate,
-    });
-
-    await this.jobRepository.queue({
-      name: JobName.SendMail,
-      data: {
-        to: recipient.email,
-        subject: `You have been added to a shared album - ${album.albumName}`,
-        html,
-        text,
-        imageAttachments: attachment ? [attachment] : undefined,
-      },
-    });
 
     return JobStatus.Success;
   }
@@ -437,125 +259,8 @@ export class NotificationService extends BaseService {
     }
 
     await this.sendAlbumLocalNotification(album, recipientId, NotificationType.AlbumUpdate);
-    await this.queueAlbumApprise(album, recipient, NotificationType.AlbumUpdate);
-
-    const attachment = await this.getAlbumThumbnailAttachment(album);
-
-    const { server, templates } = await this.getConfig({ withCache: false });
-
-    const user = await this.userRepository.get(recipientId, { withDeleted: false });
-    if (!user) {
-      return JobStatus.Skipped;
-    }
-
-    const { emailNotifications } = getPreferences(user.metadata);
-
-    if (!emailNotifications.enabled || !emailNotifications.albumUpdate) {
-      return JobStatus.Skipped;
-    }
-
-    const { html, text } = await this.emailRepository.renderEmail({
-      template: EmailTemplate.ALBUM_UPDATE,
-      data: {
-        baseUrl: getExternalDomain(server),
-        albumId: album.id,
-        albumName: album.albumName,
-        recipientName: user.name,
-        cid: attachment ? attachment.cid : undefined,
-      },
-      customTemplate: templates.email.albumUpdateTemplate,
-    });
-
-    await this.jobRepository.queue({
-      name: JobName.SendMail,
-      data: {
-        to: user.email,
-        subject: `New media has been added to an album - ${album.albumName}`,
-        html,
-        text,
-        imageAttachments: attachment ? [attachment] : undefined,
-      },
-    });
 
     return JobStatus.Success;
-  }
-
-  @OnJob({ name: JobName.SendMail, queue: QueueName.Notification })
-  async handleSendEmail(data: JobOf<JobName.SendMail>): Promise<JobStatus> {
-    const { notifications } = await this.getConfig({ withCache: false });
-    if (!notifications.smtp.enabled) {
-      return JobStatus.Skipped;
-    }
-
-    const { to, subject, html, text: plain } = data;
-    const response = await this.emailRepository.sendEmail({
-      to,
-      subject,
-      html,
-      text: plain,
-      from: notifications.smtp.from,
-      replyTo: notifications.smtp.replyTo || notifications.smtp.from,
-      smtp: notifications.smtp.transport,
-      imageAttachments: data.imageAttachments,
-    });
-
-    this.logger.log(`Sent mail with id: ${response.messageId} status: ${response.response}`);
-
-    return JobStatus.Success;
-  }
-
-  @OnJob({ name: JobName.SendApprise, queue: QueueName.Notification })
-  async handleSendApprise({ recipientId, ...notification }: JobOf<JobName.SendApprise>): Promise<JobStatus> {
-    const {
-      notifications: { apprise },
-    } = await this.getConfig({ withCache: false });
-    if (!apprise.enabled || !apprise.url) {
-      return JobStatus.Skipped;
-    }
-
-    const recipient = await this.userRepository.get(recipientId, { withDeleted: false });
-    if (!recipient) {
-      return JobStatus.Skipped;
-    }
-
-    const { appriseNotifications: preferences } = getPreferences(recipient.metadata);
-    const useServerConfig = preferences.useServerConfig && !!apprise.configId;
-    if (!preferences.enabled || (useServerConfig ? !preferences.tag : preferences.urls.length === 0)) {
-      return JobStatus.Skipped;
-    }
-
-    if (useServerConfig) {
-      await this.appriseRepository.notifyTag(apprise, { ...notification, tag: preferences.tag });
-    } else {
-      await this.appriseRepository.notify(apprise, { ...notification, urls: preferences.urls });
-    }
-
-    this.logger.log('Sent Apprise notification');
-
-    return JobStatus.Success;
-  }
-
-  private async getAlbumThumbnailAttachment(album: {
-    albumThumbnailAssetId: string | null;
-  }): Promise<EmailImageAttachment | undefined> {
-    if (!album.albumThumbnailAssetId) {
-      return;
-    }
-
-    const albumThumbnailFiles = await this.assetJobRepository.getAlbumThumbnailFiles(
-      album.albumThumbnailAssetId,
-      AssetFileType.Thumbnail,
-    );
-
-    if (albumThumbnailFiles.length !== 1) {
-      return;
-    }
-
-    return {
-      filename: `album-thumbnail${getFilenameExtension(albumThumbnailFiles[0].path)}`,
-      path: albumThumbnailFiles[0].path,
-      cid: 'album-thumbnail',
-    };
   }
 
   private async sendAlbumLocalNotification(
@@ -577,38 +282,5 @@ export class NotificationService extends BaseService {
     });
 
     this.websocketRepository.clientSend('on_notification', userId, mapNotification(item));
-  }
-
-  private async queueAlbumApprise(
-    album: MapAlbumDto,
-    recipient: { id: string; metadata: UserMetadataItem[] },
-    type: NotificationType.AlbumInvite | NotificationType.AlbumUpdate,
-    senderName?: string,
-  ) {
-    const { notifications, server } = await this.getConfig({ withCache: false });
-    const { appriseNotifications: preferences } = getPreferences(recipient.metadata);
-    const isInvite = type === NotificationType.AlbumInvite;
-    const useServerConfig = preferences.useServerConfig && !!notifications.apprise.configId;
-    if (
-      !notifications.apprise.enabled ||
-      !preferences.enabled ||
-      (useServerConfig ? !preferences.tag : preferences.urls.length === 0) ||
-      !(isInvite ? preferences.albumInvite : preferences.albumUpdate)
-    ) {
-      return;
-    }
-
-    const description = isInvite
-      ? `${senderName} shared an album (${album.albumName}) with you`
-      : `New media has been added to the album (${album.albumName})`;
-
-    await this.jobRepository.queue({
-      name: JobName.SendApprise,
-      data: {
-        recipientId: recipient.id,
-        title: isInvite ? 'Shared Album Invitation' : 'Shared Album Update',
-        body: `${description}\n${getExternalDomain(server)}/albums/${album.id}`,
-      },
-    });
   }
 }

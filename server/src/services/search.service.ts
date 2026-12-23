@@ -96,8 +96,6 @@ export class SearchService extends BaseService {
 
     if (dto.albumIds && dto.albumIds.length > 0) {
       await this.requireAccess({ auth, ids: dto.albumIds, permission: Permission.AlbumRead });
-    } else if (auth.sharedLink) {
-      throw new BadRequestException('Shared link access is only allowed in combination with an albumIds filter');
     } else {
       userIds = await this.getUserIdsToSearch(auth, dto.visibility);
     }
@@ -315,11 +313,6 @@ export class SearchService extends BaseService {
     const effectiveFilter = applyLockedVisibilityPolicy(auth, filter);
 
     const fullyConfined = isFullyAlbumConfined(filter);
-    // a shared link visitor does not have a universe, so there every branch must be confined
-    if (auth.sharedLink && !fullyConfined) {
-      throw new BadRequestException('Shared link access is only allowed in combination with an albumIds filter');
-    }
-
     const albumIds = collectFilterIds(filter, 'albumIds');
     const [userIds] = await Promise.all([
       // a fully confined filter searches albums only, so the unused universe can skip the partner lookup

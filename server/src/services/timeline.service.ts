@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { AuthDto, isMetadataHidden } from 'src/dtos/auth.dto.js';
+import { AuthDto } from 'src/dtos/auth.dto.js';
 import { TimeBucketAssetDto, TimeBucketDto, TimeBucketsResponseDto } from 'src/dtos/time-bucket.dto.js';
 import { AssetVisibility, Permission } from 'src/enum.js';
 import { TimeBucketOptions } from 'src/repositories/asset.repository.js';
@@ -72,12 +72,5 @@ export class TimelineService extends BaseService {
     if (dto.tagId) {
       await this.requireAccess({ auth, permission: Permission.TagRead, ids: [dto.tagId] });
     }
-
-    if (!isMetadataHidden(auth)) {
-      return;
-    }
-
-    dto.withCoordinates = false;
-    dto.hasCoordinates = undefined;
   }
 }

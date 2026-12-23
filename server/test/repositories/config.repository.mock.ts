@@ -40,23 +40,8 @@ export const envData: EnvData = {
     config: {},
   },
 
-  licensePublicKey: {
-    client: 'client-public-key',
-    server: 'server-public-key',
-  },
-
-  versionCheck: {
-    url: 'https://version.immich.cloud/version',
-  },
-
   network: {
     trustedProxies: [],
-  },
-
-  otel: {
-    metrics: {
-      hostMetrics: false,
-    },
   },
 
   redis: {
@@ -79,7 +64,6 @@ export const envData: EnvData = {
       root: '/build/www',
       indexHtml: '/build/www/index.html',
     },
-    corePlugin: '/build/plugins/immich-plugin-core',
   },
 
   setup: {
@@ -90,20 +74,7 @@ export const envData: EnvData = {
     ignoreMountCheckErrors: false,
   },
 
-  telemetry: {
-    apiPort: 8081,
-    microservicesPort: 8082,
-    metrics: new Set(),
-  },
-
   workers: [ImmichWorker.Api, ImmichWorker.Microservices],
-
-  plugins: {
-    external: {
-      allow: true,
-      installFolder: '/app/data/plugins',
-    },
-  },
 
   noColor: false,
 };
@@ -114,6 +85,5 @@ export const newConfigRepositoryMock = (): Mocked<RepositoryInterface<ConfigRepo
     getEnv: vitest.fn().mockReturnValue(mockEnvData({})),
     getWorker: vitest.fn().mockReturnValue(ImmichWorker.Api),
     isDev: vitest.fn().mockReturnValue(false),
-    isProduction: vitest.fn().mockReturnValue(true),
   };
 };

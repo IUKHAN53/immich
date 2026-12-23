@@ -17,7 +17,6 @@
   const queueNames = [
     QueueName.ThumbnailGeneration,
     QueueName.MetadataExtraction,
-    QueueName.Library,
     QueueName.Sidecar,
     QueueName.SmartSearch,
     QueueName.FaceDetection,
@@ -45,11 +44,9 @@
     [QueueName.Migration]: $t('admin.migration_job'),
     [QueueName.BackgroundTask]: $t('admin.background_task_job'),
     [QueueName.Search]: $t('search'),
-    [QueueName.Library]: $t('external_libraries'),
     [QueueName.Notifications]: $t('notifications'),
     [QueueName.BackupDatabase]: $t('admin.backup_database'),
     [QueueName.Ocr]: $t('admin.machine_learning_ocr'),
-    [QueueName.Workflow]: $t('workflows'),
     [QueueName.Editor]: $t('editor'),
     [QueueName.IntegrityCheck]: $t('integrity_checks'),
   });

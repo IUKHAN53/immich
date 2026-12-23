@@ -7,7 +7,6 @@ import { uploadAssetsStore } from '#lib/stores/upload.ts';
 import { UploadState } from '#lib/types.ts';
 import { uploadRequest } from '#lib/utils.ts';
 import { ExecutorQueue } from '#lib/utils/executor-queue.ts';
-import { asQueryString } from '#lib/utils/shared-links.ts';
 import {
   AssetMediaStatus,
   AssetUploadAction,
@@ -176,34 +175,30 @@ async function fileUploader({
     }
 
     let responseData: { id: string; status: AssetMediaStatus; isTrashed?: boolean } | undefined;
-    if (!authManager.isSharedLink) {
-      uploadAssetsStore.updateItem(deviceAssetId, { message: $t('asset_hashing') });
-      await tick();
-      const onError = (error: unknown) => console.error(`Error calculating sha1 file=${assetFile.name})`, error);
-      const checksum = await hashFile(assetFile).catch(onError);
-      const response = checksum
-        ? await executeMutation(
-            checkBulkUploadMutation,
-            [{ assetBulkUploadCheckDto: { assets: [{ id: assetFile.name, checksum }] } }],
-            { onError },
-          )
-        : undefined;
-      const checkUploadResult = response?.results[0];
-      if (checkUploadResult?.action === AssetUploadAction.Reject && checkUploadResult.assetId) {
-        responseData = {
-          status: AssetMediaStatus.Duplicate,
-          id: checkUploadResult.assetId,
-          isTrashed: checkUploadResult.isTrashed,
-        };
-      }
+    uploadAssetsStore.updateItem(deviceAssetId, { message: $t('asset_hashing') });
+    await tick();
+    const onError = (error: unknown) => console.error(`Error calculating sha1 file=${assetFile.name})`, error);
+    const checksum = await hashFile(assetFile).catch(onError);
+    const response = checksum
+      ? await executeMutation(
+          checkBulkUploadMutation,
+          [{ assetBulkUploadCheckDto: { assets: [{ id: assetFile.name, checksum }] } }],
+          { onError },
+        )
+      : undefined;
+    const checkUploadResult = response?.results[0];
+    if (checkUploadResult?.action === AssetUploadAction.Reject && checkUploadResult.assetId) {
+      responseData = {
+        status: AssetMediaStatus.Duplicate,
+        id: checkUploadResult.assetId,
+        isTrashed: checkUploadResult.isTrashed,
+      };
     }
 
     if (!responseData) {
-      const queryParams = asQueryString(authManager.params);
-
       uploadAssetsStore.updateItem(deviceAssetId, { message: $t('asset_uploading') });
       const response = await uploadRequest<AssetMediaResponseDto>({
-        url: getBaseUrl() + '/assets' + (queryParams ? `?${queryParams}` : ''),
+        url: getBaseUrl() + '/assets',
         data: formData,
         onUploadProgress: (event) => uploadAssetsStore.updateProgress(deviceAssetId, event.loaded, event.total),
       });
@@ -221,7 +216,7 @@ async function fileUploader({
       uploadAssetsStore.track('success');
     }
 
-    if (albumId && !authManager.isSharedLink) {
+    if (albumId) {
       uploadAssetsStore.updateItem(deviceAssetId, { message: $t('asset_adding_to_album') });
       await executeMutation(() => addAssetsToAlbumsMutation({ notify: false }), {
         albumIds: [albumId],

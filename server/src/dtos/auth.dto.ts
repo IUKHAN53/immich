@@ -1,11 +1,9 @@
 import { createZodDto } from '@immich/nestjs-standard-schema/zod';
-import sanitize from 'sanitize-filename';
 import z from 'zod';
-import { AuthApiKey, AuthSession, AuthSharedLink, AuthUser, UserAdmin } from 'src/database.js';
+import { AuthApiKey, AuthSession, AuthUser, UserAdmin } from 'src/database.js';
 import { HistoryBuilder } from 'src/decorators.js';
 import { ImmichCookie, UserMetadataKey } from 'src/enum.js';
 import type { UserMetadataItem } from 'src/types.js';
-import { HumanReadableSize } from 'src/utils/bytes.js';
 import { nullAsEmptyString, toEmail } from 'src/validation.js';
 
 export type CookieResponse = {
@@ -18,72 +16,8 @@ export const pinCodeRegex = /^\d{6}$/;
 export type AuthDto = {
   user: AuthUser;
   apiKey?: AuthApiKey;
-  sharedLink?: AuthSharedLink;
   session?: AuthSession;
 };
-
-export const isMetadataHidden = (auth?: AuthDto) => !!auth?.sharedLink && !auth.sharedLink.showExif;
-
-export const isEditedOnly = (auth: AuthDto, edited = false) => !!auth.sharedLink || edited;
-
-const storageLabelClaimSchema = z
-  .string()
-  .optional()
-  .transform((label) => {
-    if (label === undefined) {
-      return;
-    }
-
-    return label ? sanitize(label) : null;
-  })
-  .catch(undefined);
-const quotaSizeInBytesSchema = z.coerce
-  .number()
-  .int()
-  .min(-1)
-  .nullable()
-  .optional()
-  .transform((quota) => {
-    if (quota === undefined) {
-      return;
-    }
-
-    return quota === null || quota === -1 ? null : quota * HumanReadableSize.GiB;
-  })
-  .catch(undefined);
-
-export const OAuthProfileSchema = z.object({
-  defaults: z.object({
-    immich_quota_bytes: quotaSizeInBytesSchema,
-  }),
-  sub: z.string(),
-  email: z.string().trim().toLowerCase().optional().catch(undefined),
-  email_verified: z.coerce.boolean().optional().catch(undefined),
-  name: z.string().trim().optional().catch(undefined),
-  given_name: z.string().trim().optional().catch(undefined),
-  family_name: z.string().trim().optional().catch(undefined),
-  preferred_username: z.string().trim().optional().catch(undefined),
-  picture: z.string().optional().catch(undefined),
-  immich_storage_label: storageLabelClaimSchema,
-  immich_quota_bytes: quotaSizeInBytesSchema,
-  immich_role: z
-    .union([z.string(), z.array(z.string())])
-    .optional()
-    .transform((value) => {
-      if (!value) {
-        return;
-      }
-
-      const roles = Array.isArray(value) ? value : [value];
-      if (roles.includes('admin')) {
-        return 'admin';
-      }
-
-      return 'user';
-    })
-    .catch(undefined),
-});
-export type OAuthProfile = z.infer<typeof OAuthProfileSchema>;
 
 const LoginCredentialSchema = z
   .object({
@@ -174,26 +108,6 @@ export class PinCodeChangeDto extends createZodDto(PinCodeChangeSchema) {}
 
 export class ValidateAccessTokenResponseDto extends createZodDto({
   authStatus: z.boolean().describe('Authentication status'),
-}) {}
-
-export class OAuthCallbackDto extends createZodDto({
-  url: z.string().min(1).describe('OAuth callback URL'),
-  state: z.string().optional().describe('OAuth state parameter'),
-  codeVerifier: z.string().optional().describe('OAuth code verifier (PKCE)'),
-}) {}
-
-export class OAuthConfigDto extends createZodDto({
-  redirectUri: z.string().describe('OAuth redirect URI'),
-  state: z.string().optional().describe('OAuth state parameter'),
-  codeChallenge: z.string().optional().describe('OAuth code challenge (PKCE)'),
-}) {}
-
-export class OAuthAuthorizeResponseDto extends createZodDto({
-  url: z.string().describe('OAuth authorization URL'),
-}) {}
-
-export class OAuthBackchannelLogoutDto extends createZodDto({
-  logout_token: z.string().describe('OAuth logout token'),
 }) {}
 
 export class AuthCodeCreateDto extends createZodDto({

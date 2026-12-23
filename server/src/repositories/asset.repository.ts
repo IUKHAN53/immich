@@ -13,10 +13,9 @@ import {
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
 import { isEmpty, isUndefined, omitBy } from 'lodash-es';
 import { InjectKysely } from 'nestjs-kysely';
-import { JOBS_LIBRARY_PAGINATION_SIZE } from 'src/constants.js';
 import { LockableProperty, Stack } from 'src/database.js';
 import { Chunked, ChunkedArray, DummyValue, GenerateSql } from 'src/decorators.js';
-import { isMetadataHidden, type AuthDto } from 'src/dtos/auth.dto.js';
+import { type AuthDto } from 'src/dtos/auth.dto.js';
 import {
   AssetFileType,
   AssetOrder,
@@ -48,7 +47,6 @@ import {
   withFacesAndPeople,
   withFilePath,
   withFiles,
-  withLibrary,
   withOwner,
   withSmartSearch,
   withTagId,
@@ -127,7 +125,6 @@ interface GetByIdsRelations {
   exifInfo?: boolean;
   faces?: { person?: boolean; withDeleted?: boolean; viewingUserId?: string };
   files?: boolean;
-  library?: boolean;
   owner?: boolean;
   smartSearch?: boolean;
   stack?: { assets?: boolean };
@@ -173,8 +170,6 @@ const withBoundingBox = <T>(qb: SelectQueryBuilder<DB, 'asset' | 'asset_exif', T
     eb.or([eb('asset_exif.longitude', '>=', west), eb('asset_exif.longitude', '<=', east)]),
   );
 };
-
-export type LibraryScanAsset = Awaited<ReturnType<AssetRepository['getLibraryScanPage']>>[number];
 
 @Injectable()
 export class AssetRepository {
@@ -561,17 +556,6 @@ export class AssetRepository {
     await this.db.deleteFrom('asset').where('ownerId', '=', ownerId).execute();
   }
 
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.STRING] })
-  getByLibraryIdAndOriginalPath(libraryId: string, originalPath: string) {
-    return this.db
-      .selectFrom('asset')
-      .selectAll('asset')
-      .where('libraryId', '=', asUuid(libraryId))
-      .where('originalPath', '=', originalPath)
-      .limit(1)
-      .executeTakeFirst();
-  }
-
   @GenerateSql({ params: [DummyValue.UUID] })
   async getLivePhotoCount(motionId: string): Promise<number> {
     const [{ count }] = await this.db
@@ -599,10 +583,7 @@ export class AssetRepository {
   }
 
   @GenerateSql({ params: [DummyValue.UUID] })
-  getById(
-    id: string,
-    { exifInfo, faces, files, library, owner, smartSearch, stack, tags, edits }: GetByIdsRelations = {},
-  ) {
+  getById(id: string, { exifInfo, faces, files, owner, smartSearch, stack, tags, edits }: GetByIdsRelations = {}) {
     return this.db
       .selectFrom('asset')
       .selectAll('asset')
@@ -613,7 +594,6 @@ export class AssetRepository {
           .select(faces?.person ? withFacesAndPeople({ viewingUserId: faces.viewingUserId! }) : withFaces)
           .$narrowType<{ faces: NotNull }>(),
       )
-      .$if(!!library, (qb) => qb.select(withLibrary))
       .$if(!!owner, (qb) => qb.select(withOwner))
       .$if(!!smartSearch, withSmartSearch)
       .$if(!!stack, (qb) =>
@@ -659,10 +639,6 @@ export class AssetRepository {
       return;
     }
     await this.db.updateTable('asset').set(options).where('id', '=', anyUuid(ids)).execute();
-  }
-
-  async updateByLibraryId(libraryId: string, options: Updateable<AssetTable>): Promise<void> {
-    await this.db.updateTable('asset').set(options).where('libraryId', '=', asUuid(libraryId)).execute();
   }
 
   async update(asset: Updateable<AssetTable> & { id: string }) {
@@ -880,7 +856,7 @@ export class AssetRepository {
               )
               .as('ratio'),
           ])
-          .$if(!isMetadataHidden(auth), (qb) => qb.select(['asset_exif.city', 'asset_exif.country']))
+          .select(['asset_exif.city', 'asset_exif.country'])
           .$if(!!options.withCoordinates, (qb) => qb.select(['asset_exif.latitude', 'asset_exif.longitude']))
           .where('asset.deletedAt', options.isTrashed ? 'is not' : 'is', null)
           .$if(options.visibility === undefined, withDefaultVisibility)
@@ -986,12 +962,10 @@ export class AssetRepository {
             eb.fn.coalesce(eb.fn('array_agg', ['status']), sql.lit('{}')).as('status'),
             eb.fn.coalesce(eb.fn('array_agg', ['thumbhash']), sql.lit('{}')).as('thumbhash'),
           ])
-          .$if(!isMetadataHidden(auth), (qb) =>
-            qb.select((eb) => [
-              eb.fn.coalesce(eb.fn('array_agg', ['city']), sql.lit('{}')).as('city'),
-              eb.fn.coalesce(eb.fn('array_agg', ['country']), sql.lit('{}')).as('country'),
-            ]),
-          )
+          .select((eb) => [
+            eb.fn.coalesce(eb.fn('array_agg', ['city']), sql.lit('{}')).as('city'),
+            eb.fn.coalesce(eb.fn('array_agg', ['country']), sql.lit('{}')).as('country'),
+          ])
           .$if(!!options.withCoordinates, (qb) =>
             qb.select((eb) => [
               eb.fn.coalesce(eb.fn('array_agg', ['latitude']), sql.lit('{}')).as('latitude'),
@@ -1116,55 +1090,6 @@ export class AssetRepository {
     await this.db
       .deleteFrom('asset_file')
       .where('id', '=', anyUuid(files.map((file) => file.id)))
-      .execute();
-  }
-
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.STRING] })
-  getLibraryScanPage(libraryId: string, after: string) {
-    return this.db
-      .selectFrom('asset')
-      .select(['id', 'originalPath', 'isOffline', 'status', 'fileModifiedAt'])
-      .where('libraryId', '=', libraryId)
-      .where('isExternal', '=', true)
-      .where('originalPath', '>', after)
-      .orderBy('originalPath')
-      .limit(JOBS_LIBRARY_PAGINATION_SIZE)
-      .execute();
-  }
-
-  async *streamLibraryScan(libraryId: string) {
-    let after = '';
-    while (true) {
-      const page = await this.getLibraryScanPage(libraryId, after);
-      const last = page.at(-1);
-      if (!last) {
-        return;
-      }
-
-      yield page;
-      after = last.originalPath;
-    }
-  }
-
-  @GenerateSql({ params: [[DummyValue.UUID], DummyValue.DATE] })
-  setOffline(ids: string[], createdBefore: Date): Promise<unknown> {
-    return this.db
-      .updateTable('asset')
-      .set((eb) => ({ isOffline: true, deletedAt: eb.fn.coalesce('deletedAt', eb.val(createdBefore)) }))
-      .where('id', '=', anyUuid(ids))
-      .where('createdAt', '<', createdBefore)
-      .execute();
-  }
-
-  @GenerateSql({ params: [[DummyValue.UUID]] })
-  setOnline(ids: string[]): Promise<unknown> {
-    return this.db
-      .updateTable('asset')
-      .set((eb) => ({
-        isOffline: false,
-        deletedAt: eb.case().when('status', '=', sql.lit(AssetStatus.Trashed)).then(eb.ref('deletedAt')).end(),
-      }))
-      .where('id', '=', anyUuid(ids))
       .execute();
   }
 

@@ -114,13 +114,10 @@ const upstream = {
 const proxy: Record<string, string | ProxyOptions> = {
   '/api': upstream,
   '/.well-known/immich': upstream,
-  '/.well-known/webauthn': upstream,
   '/custom.css': upstream,
 };
 
 dotenv.config({ quiet: true });
-process.env.PUBLIC_IMMICH_BUY_HOST = process.env.PUBLIC_IMMICH_BUY_HOST || 'https://buy.immich.app';
-process.env.PUBLIC_IMMICH_PAY_HOST = process.env.PUBLIC_IMMICH_PAY_HOST || 'https://pay.futo.org';
 
 export default defineConfig({
   build: {
@@ -186,11 +183,6 @@ export default defineConfig({
     },
     env: {
       TZ: 'UTC',
-    },
-    server: {
-      deps: {
-        inline: ['@futo-org/backups-orchestrator-ui', '@material-symbols/svg-400'],
-      },
     },
     name: 'web:unit',
     include: ['src/**/*.{test,spec}.{js,ts}'],

@@ -3,7 +3,6 @@ import type { TimelineAsset } from '#lib/managers/timeline-manager/types.ts';
 import AddUsersModal from '#lib/modals/AddUsersModal.svelte';
 import AlbumEditModal from '#lib/modals/AlbumEditModal.svelte';
 import AlbumOptionsModal from '#lib/modals/AlbumOptionsModal.svelte';
-import SharedLinkCreateModal from '#lib/modals/SharedLinkCreateModal.svelte';
 import {
   addAssetsToAlbumsMutation,
   addUsersToAlbumMutation,
@@ -25,7 +24,6 @@ import {
   mdiDownload,
   mdiExitToApp,
   mdiImageOutline,
-  mdiLink,
   mdiPin,
   mdiPinOutline,
   mdiPlus,
@@ -68,13 +66,6 @@ export const getAlbumActions = ($t: MessageFormatter, album: AlbumResponseDto) =
         // TODO that explicit UserResponseDto[] shouldn't be necessary, but svelte's types seem to be messed up right now and AlbumAddUsersModal has a bad type
         onAddUsers: (users: UserResponseDto[]) => handleAddUsersToAlbum(album, users),
       }),
-  };
-
-  const CreateSharedLink: ActionItem = {
-    title: $t('create_link'),
-    icon: mdiLink,
-    color: 'primary',
-    onAction: () => modalManager.show(SharedLinkCreateModal, { albumId: album.id }),
   };
 
   const Delete: ActionItem = {
@@ -126,7 +117,7 @@ export const getAlbumActions = ($t: MessageFormatter, album: AlbumResponseDto) =
     onAction: () => handleToggleAlbumPin(album),
   };
 
-  return { AddUsers, CreateSharedLink, Delete, Download, Edit, Leave, Options, Share, Pin };
+  return { AddUsers, Delete, Download, Edit, Leave, Options, Share, Pin };
 };
 
 export const getAlbumAssetActions = ($t: MessageFormatter, album: AlbumResponseDto, asset: { id: string }) => {

@@ -3,8 +3,8 @@ import z from 'zod';
 import { User, UserAdmin } from 'src/database.js';
 import { HistoryBuilder } from 'src/decorators.js';
 import { pinCodeRegex } from 'src/dtos/auth.dto.js';
-import { UserAvatarColor, UserAvatarColorSchema, UserMetadataKey, UserStatusSchema } from 'src/enum.js';
-import type { MaybeDehydrated, UserMetadataItem } from 'src/types.js';
+import { UserAvatarColor, UserAvatarColorSchema, UserStatusSchema } from 'src/enum.js';
+import type { MaybeDehydrated } from 'src/types.js';
 import { asDateTimeString } from 'src/utils/date.js';
 import {
   isoDatetimeToDate,
@@ -46,16 +46,6 @@ export const UserResponseSchema = z
 
 export class UserResponseDto extends createZodDto(UserResponseSchema) {}
 
-const licenseKeyRegex = /^IM(SV|CL)(-[\dA-Za-z]{4}){8}$/;
-
-export const UserLicenseSchema = z
-  .object({
-    licenseKey: z.string().regex(licenseKeyRegex).describe(`License key (format: ${licenseKeyRegex.toString()})`),
-    activationKey: z.string().describe('Activation key'),
-    activatedAt: isoDatetimeToDate.describe('Activation date'),
-  })
-  .meta({ id: 'UserLicense' });
-
 const emailToAvatarColor = (email: string): UserAvatarColor => {
   const values = Object.values(UserAvatarColor);
   const randomIndex = Math.floor(
@@ -83,14 +73,13 @@ export class UserAdminSearchDto extends createZodDto({
 export const UserAdminCreateSchema = z
   .object({
     email: toEmail.describe('User email'),
-    password: z.string().min(1).optional().describe('User password (required unless OAuth is enabled)'),
+    password: z.string().min(1).optional().describe('User password'),
     name: nullAsEmptyString.describe('User name').meta(new HistoryBuilder().noMoreMrEmptyString().getExtensions()),
     avatarColor: UserAvatarColorSchema.nullish(),
     pinCode: z.string().regex(pinCodeRegex).nullable().optional().describe('PIN code').meta({ example: '123456' }),
     storageLabel: z.string().pipe(sanitizeFilename).nullish().describe('Storage label'),
     quotaSizeInBytes: z.int().min(0).nullish().describe('Storage quota in bytes'),
     shouldChangePassword: z.boolean().optional().describe('Require password change on next login'),
-    notify: z.boolean().optional().describe('Send notification email'),
     isAdmin: z.boolean().optional().describe('Grant admin privileges'),
   })
   .meta({ id: 'UserAdminCreateDto' });
@@ -131,17 +120,12 @@ const UserAdminResponseSchema = UserResponseSchema.extend({
   quotaSizeInBytes: z.int().min(0).nullable().describe('Storage quota in bytes'),
   quotaUsageInBytes: z.int().min(0).nullable().describe('Storage usage in bytes'),
   status: UserStatusSchema,
-  license: UserLicenseSchema.nullable(),
+  license: z.null().describe('Always null: licences are removed, the field stays for the phone app'),
 }).meta({ id: 'UserAdminResponseDto' });
 
 export class UserAdminResponseDto extends createZodDto(UserAdminResponseSchema) {}
 
 export function mapUserAdmin(entity: UserAdmin): UserAdminResponseDto {
-  const metadata = entity.metadata || [];
-  const license = metadata.find(
-    (item): item is UserMetadataItem<UserMetadataKey.License> => item.key === UserMetadataKey.License,
-  )?.value;
-
   return {
     ...mapUser(entity),
     clusterGroupId: entity.clusterGroupId,
@@ -155,6 +139,6 @@ export function mapUserAdmin(entity: UserAdmin): UserAdminResponseDto {
     quotaSizeInBytes: entity.quotaSizeInBytes,
     quotaUsageInBytes: entity.quotaUsageInBytes,
     status: entity.status,
-    license: license ? { ...license, activatedAt: new Date(license.activatedAt) } : null,
+    license: null,
   };
 }

@@ -2,8 +2,8 @@ import { BadRequestException, ForbiddenException, Injectable, UnauthorizedExcept
 import { parseCookie } from 'cookie';
 import { DateTime } from 'luxon';
 import { IncomingHttpHeaders } from 'node:http';
-import { AUTH_CODE_TTL, LOGIN_DUMMY_HASH, LOGIN_URL, MOBILE_REDIRECT, SALT_ROUNDS } from 'src/constants.js';
-import { AuthSharedLink, AuthUser, UserAdmin } from 'src/database.js';
+import { AUTH_CODE_TTL, LOGIN_DUMMY_HASH, LOGIN_URL, SALT_ROUNDS } from 'src/constants.js';
+import { OnJob } from 'src/decorators.js';
 import {
   AuthCodeCreateDto,
   AuthCodeExchangeDto,
@@ -14,25 +14,26 @@ import {
   LoginCredentialDto,
   LoginResponseDto,
   LogoutResponseDto,
-  OAuthBackchannelLogoutDto,
-  OAuthCallbackDto,
-  OAuthConfigDto,
-  OAuthProfile,
-  OAuthProfileSchema,
   PinCodeChangeDto,
   PinCodeResetDto,
   PinCodeSetupDto,
   SessionUnlockDto,
   SignUpDto,
 } from 'src/dtos/auth.dto.js';
-import { SystemConfig, defaults } from 'src/dtos/config.dto.js';
 import { UserAdminResponseDto, mapUserAdmin } from 'src/dtos/user.dto.js';
-import { AuthChallengeType, AuthType, ImmichCookie, ImmichHeader, ImmichQuery, JobName, Permission } from 'src/enum.js';
-import { OAuthConfig, OAuthRawProfile } from 'src/repositories/oauth.repository.js';
+import {
+  AuthChallengeType,
+  ImmichCookie,
+  ImmichHeader,
+  ImmichQuery,
+  JobName,
+  JobStatus,
+  Permission,
+  QueueName,
+} from 'src/enum.js';
 import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
 import { isGranted } from 'src/utils/access.js';
-import { generateProfileImage } from 'src/utils/profile-image.js';
 import { getUserAgentDetails, isCrossOriginRequest } from 'src/utils/request.js';
 
 export interface LoginDetails {
@@ -43,16 +44,10 @@ export interface LoginDetails {
   appVersion: string | null;
 }
 
-type OAuthClaimsConfig = Pick<
-  SystemConfig['oauth'],
-  'defaultStorageQuota' | 'storageLabelClaim' | 'storageQuotaClaim' | 'roleClaim'
->;
-
 export type ValidateRequest = {
   headers: IncomingHttpHeaders;
   queryParams: Record<string, string>;
   metadata: {
-    sharedLinkRoute: boolean;
     adminRoute: boolean;
     /** `false` explicitly means no permission is required, which otherwise defaults to `all` */
     permission?: Permission | false;
@@ -117,53 +112,22 @@ export class AuthService extends BaseService {
     return this.cryptoRepository.hashSha256(value).toString('base64url');
   }
 
-  async logout(auth: AuthDto, authType: AuthType): Promise<LogoutResponseDto> {
-    let oauthBearerToken: string | undefined;
+  @OnJob({ name: JobName.AuthChallengeCleanup, queue: QueueName.BackgroundTask })
+  async handleCleanup(): Promise<JobStatus> {
+    const count = await this.authChallengeRepository.deleteExpired();
+    if (count > 0) {
+      this.logger.log(`Deleted ${count} expired auth challenges`);
+    }
+    return JobStatus.Success;
+  }
+
+  async logout(auth: AuthDto): Promise<LogoutResponseDto> {
     if (auth.session) {
-      const session = await this.sessionRepository.get(auth.session.id);
-      oauthBearerToken = session?.oauthBearerToken ?? undefined;
       await this.sessionRepository.delete(auth.session.id);
       await this.eventRepository.emit('SessionDelete', { sessionId: auth.session.id });
     }
 
-    return {
-      successful: true,
-      redirectUri: await this.getLogoutEndpoint(authType, oauthBearerToken),
-    };
-  }
-
-  async backchannelLogout(dto: OAuthBackchannelLogoutDto): Promise<void> {
-    const { oauth } = await this.getConfig({ withCache: false });
-    if (!oauth.enabled) {
-      throw new BadRequestException('Received backchannel logout request but OAuth is not enabled');
-    }
-
-    let claims;
-    try {
-      claims = await this.oauthRepository.validateLogoutToken(oauth, dto.logout_token);
-    } catch (error: Error | any) {
-      this.logger.error(`Error backchannel logout: ${error.message}`);
-      this.logger.error(error);
-
-      throw new BadRequestException('Error backchannel logout: token validation failed');
-    }
-
-    if (!claims) {
-      throw new BadRequestException('Invalid logout token: no claims found');
-    }
-
-    if (!claims.sub && !claims.sid) {
-      throw new BadRequestException('Invalid logout token: it must contain either a sub or a sid claim');
-    }
-
-    const deletedSessionIds = await this.sessionRepository.invalidateOAuth({
-      oauthSid: claims.sid,
-      oauthId: claims.sub,
-    });
-
-    for (const sessionId of deletedSessionIds) {
-      await this.eventRepository.emit('SessionDelete', { sessionId });
-    }
+    return { successful: true, redirectUri: LOGIN_URL };
   }
 
   async changePassword(auth: AuthDto, dto: ChangePasswordDto): Promise<UserAdminResponseDto> {
@@ -257,17 +221,12 @@ export class AuthService extends BaseService {
   }
 
   async authenticate({ headers, queryParams, metadata }: ValidateRequest): Promise<AuthDto> {
-    const { adminRoute, sharedLinkRoute, uri, method } = metadata;
+    const { adminRoute, uri, method } = metadata;
     const authDto = await this.validate({ headers, queryParams, method });
     const requestedPermission = metadata.permission ?? Permission.All;
 
     if (!authDto.user.isAdmin && adminRoute) {
       this.logger.warn(`Denied access to admin only route: ${uri}`);
-      throw new ForbiddenException('Forbidden');
-    }
-
-    if (authDto.sharedLink && !sharedLinkRoute) {
-      this.logger.warn(`Denied access to non-shared route: ${uri}`);
       throw new ForbiddenException('Forbidden');
     }
 
@@ -287,22 +246,12 @@ export class AuthService extends BaseService {
     queryParams,
     method,
   }: Omit<ValidateRequest, 'metadata'> & { method?: string }): Promise<AuthDto> {
-    const shareKey = (headers[ImmichHeader.SharedLinkKey] || queryParams[ImmichQuery.SharedLinkKey]) as string;
-    const shareSlug = (headers[ImmichHeader.SharedLinkSlug] || queryParams[ImmichQuery.SharedLinkSlug]) as string;
     const explicitSession = (headers[ImmichHeader.UserToken] ||
       headers[ImmichHeader.SessionToken] ||
       queryParams[ImmichQuery.SessionKey] ||
       this.getBearerToken(headers)) as string;
     const session = explicitSession || this.getCookieToken(headers);
     const apiKey = (headers[ImmichHeader.ApiKey] || queryParams[ImmichQuery.ApiKey]) as string;
-
-    if (shareKey) {
-      return this.validateSharedLinkKey(shareKey);
-    }
-
-    if (shareSlug) {
-      return this.validateSharedLinkSlug(shareSlug);
-    }
 
     if (session) {
       if (!explicitSession && isCrossOriginRequest(headers, method)) {
@@ -322,217 +271,6 @@ export class AuthService extends BaseService {
     throw new UnauthorizedException('Authentication required');
   }
 
-  getMobileRedirect(url: string) {
-    return `${MOBILE_REDIRECT}?${url.split('?', 2)[1] || ''}`;
-  }
-
-  async authorize(dto: OAuthConfigDto) {
-    const { oauth } = await this.getConfig({ withCache: false });
-
-    if (!oauth.enabled) {
-      throw new BadRequestException('OAuth is not enabled');
-    }
-
-    return await this.oauthRepository.authorize(
-      oauth,
-      this.resolveRedirectUri(oauth, dto.redirectUri),
-      dto.state,
-      dto.codeChallenge,
-    );
-  }
-
-  private parseOAuthClaims(profile: OAuthRawProfile, oauth: OAuthConfig) {
-    const { defaultStorageQuota, storageLabelClaim, storageQuotaClaim, roleClaim } = oauth;
-
-    return OAuthProfileSchema.parse({
-      ...profile,
-      defaults: { immich_quota_bytes: defaultStorageQuota },
-      immich_storage_label: profile[storageLabelClaim],
-      immich_quota_bytes: profile[storageQuotaClaim],
-      immich_role: profile[roleClaim],
-    });
-  }
-
-  async callback(dto: OAuthCallbackDto, headers: IncomingHttpHeaders, loginDetails: LoginDetails) {
-    const { oauth } = await this.getConfig({ withCache: false });
-    if (!oauth.enabled) {
-      throw new BadRequestException('OAuth is not enabled');
-    }
-
-    const expectedState = dto.state ?? this.getCookieOauthState(headers);
-    if (!expectedState?.length) {
-      throw new BadRequestException('OAuth state is missing');
-    }
-
-    const codeVerifier = dto.codeVerifier ?? this.getCookieCodeVerifier(headers);
-    if (!codeVerifier?.length) {
-      throw new BadRequestException('OAuth code verifier is missing');
-    }
-
-    const url = this.resolveRedirectUri(oauth, dto.url);
-    const {
-      rawProfile,
-      sid: oauthSid,
-      idToken: oauthBearerToken,
-    } = await this.oauthRepository.getProfileAndOAuthSid(oauth, url, expectedState, codeVerifier);
-    const profile = this.parseOAuthClaims(rawProfile, oauth);
-    const { autoRegister } = oauth;
-    this.logger.debug(`Logging in with OAuth: ${JSON.stringify(profile)}`);
-    let user: UserAdmin | undefined = await this.userRepository.getByOAuthId(profile.sub);
-
-    // link by email
-    if (!user && profile.email) {
-      const emailUser = await this.userRepository.getByEmail(profile.email);
-      if (emailUser) {
-        if (emailUser.oauthId) {
-          this.logger.debug('OAuth login conflict: email already linked to different account');
-          throw new BadRequestException('OAuth authentication failed');
-        }
-        user = await this.userRepository.update(emailUser.id, { oauthId: profile.sub });
-      }
-    }
-
-    const isAdmin = profile.immich_role === 'admin';
-
-    if (user && profile.immich_role && isAdmin !== user.isAdmin) {
-      user = await this.userRepository.update(user.id, { isAdmin });
-    }
-
-    // register new user
-    if (user) {
-      user = await this.syncOAuthClaims(user, profile, oauth);
-    } else {
-      if (!autoRegister) {
-        this.logger.warn(
-          `Unable to register ${profile.sub}/${profile.email || '(no email)'}. User does not exist and auto registering is disabled. To enable set OAuth Auto Register to true in admin settings.`,
-        );
-        throw new BadRequestException('OAuth authentication failed');
-      }
-
-      if (!profile.email) {
-        throw new BadRequestException('OAuth profile does not have an email address');
-      }
-
-      this.logger.log(`Registering new user: ${profile.sub}/${profile.email}`);
-
-      user = await this.createUser({
-        name:
-          profile.name ||
-          `${profile.given_name || ''} ${profile.family_name || ''}`.trim() ||
-          profile.preferred_username ||
-          profile.email,
-        email: profile.email,
-        oauthId: profile.sub,
-        quotaSizeInBytes:
-          profile.immich_quota_bytes === undefined ? profile.defaults.immich_quota_bytes : profile.immich_quota_bytes,
-        storageLabel: profile.immich_storage_label ?? null,
-        isAdmin,
-      });
-    }
-
-    if (!user.profileImagePath && profile.picture) {
-      await this.syncProfilePicture(user, profile.picture);
-    }
-
-    return this.createLoginResponse(user, loginDetails, oauthSid, oauthBearerToken);
-  }
-
-  private async syncProfilePicture(user: UserAdmin, url: string) {
-    try {
-      const oldPath = user.profileImagePath;
-      const data = await this.oauthRepository.getProfilePicture(url);
-
-      const config = await this.getConfig({ withCache: true });
-      const profileImagePath = await generateProfileImage(
-        { media: this.mediaRepository, crypto: this.cryptoRepository, storageCore: this.storageCore },
-        config,
-        user.id,
-        Buffer.from(data),
-      );
-
-      await this.userRepository.update(user.id, { profileImagePath, profileChangedAt: new Date() });
-
-      if (oldPath) {
-        await this.jobRepository.queue({ name: JobName.FileDelete, data: { files: [oldPath] } });
-      }
-    } catch (error: Error | any) {
-      this.logger.warn(`Unable to sync oauth profile picture: ${error}\n${error?.stack}`);
-    }
-  }
-
-  async link(auth: AuthDto, dto: OAuthCallbackDto, headers: IncomingHttpHeaders): Promise<UserAdminResponseDto> {
-    const expectedState = dto.state ?? this.getCookieOauthState(headers);
-    if (!expectedState?.length) {
-      throw new BadRequestException('OAuth state is missing');
-    }
-
-    const codeVerifier = dto.codeVerifier ?? this.getCookieCodeVerifier(headers);
-    if (!codeVerifier?.length) {
-      throw new BadRequestException('OAuth code verifier is missing');
-    }
-
-    const { oauth } = await this.getConfig({ withCache: false });
-    const { rawProfile, sid, idToken } = await this.oauthRepository.getProfileAndOAuthSid(
-      oauth,
-      dto.url,
-      expectedState,
-      codeVerifier,
-    );
-    const { sub: oauthId } = this.parseOAuthClaims(rawProfile, oauth);
-    const duplicate = await this.userRepository.getByOAuthId(oauthId);
-    if (duplicate && duplicate.id !== auth.user.id) {
-      this.logger.warn(`OAuth link account failed: sub is already linked to another user (${duplicate.email}).`);
-      throw new BadRequestException('This OAuth account has already been linked to another user.');
-    }
-
-    if (auth.session && (sid || idToken)) {
-      await this.sessionRepository.update(auth.session.id, {
-        oauthSid: sid,
-        oauthBearerToken: idToken,
-      });
-    }
-
-    const user = await this.userRepository.update(auth.user.id, { oauthId });
-    this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.myUser()] });
-    return mapUserAdmin(user);
-  }
-
-  async unlink(auth: AuthDto): Promise<UserAdminResponseDto> {
-    if (auth.session) {
-      await this.sessionRepository.update(auth.session.id, { oauthSid: null, oauthBearerToken: null });
-    }
-
-    const user = await this.userRepository.update(auth.user.id, { oauthId: null });
-    this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.myUser()] });
-    return mapUserAdmin(user);
-  }
-
-  private async getLogoutEndpoint(authType: AuthType, oauthBearerToken?: string | null): Promise<string> {
-    if (authType !== AuthType.OAuth) {
-      return LOGIN_URL;
-    }
-
-    const config = await this.getConfig({ withCache: false });
-    if (!config.oauth.enabled) {
-      return LOGIN_URL;
-    }
-
-    const endSessionEndpoint =
-      config.oauth.endSessionEndpoint || (await this.oauthRepository.getLogoutEndpoint(config.oauth));
-
-    if (!endSessionEndpoint) {
-      return LOGIN_URL;
-    }
-
-    const url = new URL(endSessionEndpoint);
-
-    if (oauthBearerToken) {
-      url.searchParams.set('id_token_hint', oauthBearerToken);
-    }
-
-    return url.href;
-  }
-
   private getBearerToken(headers: IncomingHttpHeaders): string | null {
     const [type, token] = (headers.authorization || '').split(' ', 2);
     if (type.toLowerCase() === 'bearer') {
@@ -545,45 +283,6 @@ export class AuthService extends BaseService {
   private getCookieToken(headers: IncomingHttpHeaders): string | null {
     const cookies = parseCookie(headers.cookie || '');
     return cookies[ImmichCookie.AccessToken] || null;
-  }
-
-  private getCookieOauthState(headers: IncomingHttpHeaders): string | null {
-    const cookies = parseCookie(headers.cookie || '');
-    return cookies[ImmichCookie.OAuthState] || null;
-  }
-
-  private getCookieCodeVerifier(headers: IncomingHttpHeaders): string | null {
-    const cookies = parseCookie(headers.cookie || '');
-    return cookies[ImmichCookie.OAuthCodeVerifier] || null;
-  }
-
-  async validateSharedLinkKey(key: string | string[]): Promise<AuthDto> {
-    key = Array.isArray(key) ? key[0] : key;
-
-    const bytes = Buffer.from(key, key.length === 100 ? 'hex' : 'base64url');
-    const sharedLink = await this.sharedLinkRepository.getByKey(bytes);
-    if (!this.isValidSharedLink(sharedLink)) {
-      throw new UnauthorizedException('Invalid share key');
-    }
-
-    return { user: sharedLink.user, sharedLink };
-  }
-
-  async validateSharedLinkSlug(slug: string | string[]): Promise<AuthDto> {
-    slug = Array.isArray(slug) ? slug[0] : slug;
-
-    const sharedLink = await this.sharedLinkRepository.getBySlug(slug);
-    if (!this.isValidSharedLink(sharedLink)) {
-      throw new UnauthorizedException('Invalid share slug');
-    }
-
-    return { user: sharedLink.user, sharedLink };
-  }
-
-  private isValidSharedLink(
-    sharedLink?: AuthSharedLink & { user: AuthUser | null },
-  ): sharedLink is AuthSharedLink & { user: AuthUser } {
-    return !!sharedLink?.user && (!sharedLink.expiresAt || new Date(sharedLink.expiresAt) > new Date());
   }
 
   private async validateApiKey(key: string): Promise<AuthDto> {
@@ -673,53 +372,6 @@ export class AuthService extends BaseService {
 
     await this.sessionRepository.update(auth.session.id, { pinExpiresAt: null });
     this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.authStatus()] });
-  }
-
-  private async syncOAuthClaims(user: UserAdmin, profile: OAuthProfile, oauth: OAuthClaimsConfig): Promise<UserAdmin> {
-    const updates: {
-      storageLabel?: string | null;
-      quotaSizeInBytes?: number | null;
-    } = {};
-
-    if (
-      oauth.storageLabelClaim !== defaults.oauth.storageLabelClaim &&
-      profile.immich_storage_label !== undefined &&
-      profile.immich_storage_label !== user.storageLabel
-    ) {
-      const duplicate = profile.immich_storage_label
-        ? await this.userRepository.getByStorageLabel(profile.immich_storage_label)
-        : undefined;
-
-      if (duplicate && duplicate.id !== user.id) {
-        this.logger.warn(`Unable to sync OAuth storage label for user ${user.id}: label already in use`);
-      } else {
-        updates.storageLabel = profile.immich_storage_label;
-      }
-    }
-
-    if (profile.immich_quota_bytes !== undefined && profile.immich_quota_bytes !== user.quotaSizeInBytes) {
-      updates.quotaSizeInBytes = profile.immich_quota_bytes;
-    }
-
-    if (Object.keys(updates).length === 0) {
-      return user;
-    }
-
-    if (updates.quotaSizeInBytes) {
-      await this.userRepository.syncUsage(user.id);
-    }
-
-    return this.userRepository.update(user.id, { ...updates, updatedAt: new Date() });
-  }
-
-  private resolveRedirectUri(
-    { mobileRedirectUri, mobileOverrideEnabled }: { mobileRedirectUri: string; mobileOverrideEnabled: boolean },
-    url: string,
-  ) {
-    if (mobileOverrideEnabled && mobileRedirectUri) {
-      return url.replace(/app\.immich:\/+oauth-callback/, () => mobileRedirectUri);
-    }
-    return url;
   }
 
   async getAuthStatus(auth: AuthDto): Promise<AuthStatusResponseDto> {

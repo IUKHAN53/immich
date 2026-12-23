@@ -11,7 +11,6 @@
   import Skeleton from '#lib/elements/Skeleton.svelte';
   import type { AssetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { isIntersecting } from '#lib/managers/timeline-manager/internal/intersection-support.svelte.ts';
   import type { TimelineDay } from '#lib/managers/timeline-manager/timeline-day.svelte.ts';
   import { TimelineManager } from '#lib/managers/timeline-manager/timeline-manager.svelte.ts';
@@ -52,7 +51,6 @@
     assetInteraction: AssetMultiSelectManager;
     withStacked?: boolean;
     showArchiveIcon?: boolean;
-    isShared?: boolean;
     album?: AlbumResponseDto;
     albumUsers?: UserResponseDto[];
     person?: PersonResponseDto;
@@ -83,7 +81,6 @@
     assetInteraction,
     withStacked = false,
     showArchiveIcon = false,
-    isShared = false,
     album,
     albumUsers = [],
     person,
@@ -102,7 +99,7 @@
 
   const onAssetReturn = async (asset: AssetResponseDto) => {
     timelineManager.upsertAssets([toTimelineAsset(asset)]);
-    assetViewerManager.setAsset(await queryClient.query(getAssetInfoQuery({ ...authManager.params, id: asset.id })));
+    assetViewerManager.setAsset(await queryClient.query(getAssetInfoQuery({ id: asset.id })));
     await navigate({ targetRoute: 'current', assetId: asset.id });
   };
 
@@ -736,7 +733,7 @@
 
 <Portal target="body">
   {#if assetViewerManager.isViewing}
-    <TimelineAssetViewer bind:invisible {timelineManager} {withStacked} {isShared} {album} {person} />
+    <TimelineAssetViewer bind:invisible {timelineManager} {withStacked} {album} {person} />
   {/if}
 </Portal>
 

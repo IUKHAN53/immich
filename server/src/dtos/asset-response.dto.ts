@@ -3,7 +3,7 @@ import { Selectable, ShallowDehydrateObject } from 'kysely';
 import z from 'zod';
 import { AssetFace, AssetFile, Exif, Stack, Tag, User } from 'src/database.js';
 import { HistoryBuilder } from 'src/decorators.js';
-import { AuthDto, isMetadataHidden } from 'src/dtos/auth.dto.js';
+import { AuthDto } from 'src/dtos/auth.dto.js';
 import { AssetEditActionItem } from 'src/dtos/editing.dto.js';
 import { ExifResponseSchema, mapExif } from 'src/dtos/exif.dto.js';
 import { PersonResponseDto, PersonResponseSchema, mapPerson } from 'src/dtos/person.dto.js';
@@ -185,29 +185,13 @@ const mapStack = (entity: { stack?: Stack | null }) => {
 };
 
 export function mapAsset(entity: MaybeDehydrated<MapAsset>, options: AssetMapOptions = {}): AssetResponseDto {
-  const { withStack = false, auth } = options;
-
-  if (isMetadataHidden(auth)) {
-    const sanitizedAssetResponse: SanitizedAssetResponseDto = {
-      id: entity.id,
-      type: entity.type,
-      originalMimeType: mimeTypes.lookup(entity.originalFileName),
-      thumbhash: entity.thumbhash ? hexOrBufferToBase64(entity.thumbhash) : null,
-      localDateTime: asDateTimeString(entity.localDateTime),
-      duration: entity.duration,
-      livePhotoVideoId: entity.livePhotoVideoId,
-      hasMetadata: false,
-      width: entity.width,
-      height: entity.height,
-    };
-    return sanitizedAssetResponse as AssetResponseDto;
-  }
+  const { withStack = false } = options;
 
   return {
     id: entity.id,
     createdAt: asDateTimeString(entity.createdAt),
     ownerId: entity.ownerId,
-    owner: entity.owner && !auth?.sharedLink ? mapUser(entity.owner) : undefined,
+    owner: entity.owner ? mapUser(entity.owner) : undefined,
     libraryId: entity.libraryId,
     type: entity.type,
     originalPath: entity.originalPath,
@@ -226,7 +210,7 @@ export function mapAsset(entity: MaybeDehydrated<MapAsset>, options: AssetMapOpt
     exifInfo: entity.exifInfo ? mapExif(entity.exifInfo) : undefined,
     livePhotoVideoId: entity.livePhotoVideoId,
     tags: entity.tags?.map((tag) => mapTag(tag)),
-    people: auth?.sharedLink ? [] : peopleFromFaces(entity.faces),
+    people: peopleFromFaces(entity.faces),
     checksum: hexOrBufferToBase64(entity.checksum)!,
     stack: withStack ? mapStack(entity) : undefined,
     isOffline: entity.isOffline,

@@ -1,5 +1,4 @@
 import type { Encode, Fit, Bitmap as NativeBitmap } from '@immich/native-core';
-import { WorkflowTrigger } from '@immich/plugin-sdk';
 import { ShallowDehydrateObject } from 'kysely';
 import { Mocked } from 'vitest';
 import { VECTOR_EXTENSIONS } from 'src/constants.js';
@@ -42,6 +41,8 @@ export type DeepPartial<T> = T extends Date
       : T;
 
 export type RepositoryInterface<T extends object> = Pick<T, keyof T>;
+
+export type MaybeDuplicate<T> = { duplicate: boolean; value: T };
 
 export type Bitmap = NativeBitmap & Disposable;
 
@@ -210,11 +211,6 @@ export interface IAssetDeleteJob extends IEntityJob {
   deleteOnDisk: boolean;
 }
 
-export interface ILibraryFileJob {
-  libraryId: string;
-  paths: string[];
-}
-
 export interface IDeleteFilesJob extends IBaseJob {
   files: Array<string | null | undefined>;
 }
@@ -225,31 +221,6 @@ export interface IDeferrableJob extends IEntityJob {
 
 export interface INightlyJob extends IBaseJob {
   nightly?: boolean;
-}
-
-export type EmailImageAttachment = {
-  filename: string;
-  path: string;
-  cid: string;
-};
-
-export interface IEmailJob {
-  to: string;
-  subject: string;
-  html: string;
-  text: string;
-  imageAttachments?: EmailImageAttachment[];
-}
-
-export type IAppriseJob = {
-  recipientId: string;
-  title: string;
-  body: string;
-  type?: 'info' | 'success' | 'warning' | 'failure';
-};
-
-export interface INotifySignupJob extends IEntityJob {
-  password?: string;
 }
 
 export interface INotifyAlbumInviteJob extends IEntityJob {
@@ -388,30 +359,15 @@ export type JobItem =
   | { name: JobName.AssetUploadCleanup; data: IEntityJob }
   | { name: JobName.AssetUploadCleanupQueueAll; data?: IBaseJob }
 
-  // Library Management
-  | { name: JobName.LibrarySyncFiles; data: ILibraryFileJob }
-  | { name: JobName.LibrarySyncFilesQueueAll; data: IEntityJob }
-  | { name: JobName.LibraryRemoveAsset; data: ILibraryFileJob }
-  | { name: JobName.LibraryDelete; data: IEntityJob }
-  | { name: JobName.LibraryScanQueueAll; data?: IBaseJob }
-  | { name: JobName.LibraryDeleteCheck; data: IBaseJob }
-
   // Notification
-  | { name: JobName.SendMail; data: IEmailJob }
-  | { name: JobName.SendApprise; data: IAppriseJob }
   | { name: JobName.NotifyAlbumInvite; data: INotifyAlbumInviteJob }
   | { name: JobName.NotifyAlbumUpdate; data: INotifyAlbumUpdateJob }
-  | { name: JobName.NotifyUserSignup; data: INotifySignupJob }
 
   // Version check
-  | { name: JobName.VersionCheck; data: IBaseJob }
 
   // OCR
   | { name: JobName.OcrQueueAll; data: IBaseJob }
   | { name: JobName.Ocr; data: IEntityJob }
-
-  // Workflow
-  | { name: JobName.WorkflowAssetTrigger; data: { workflowId: string; assetId: string; trigger: WorkflowTrigger } }
 
   // Integrity
   | { name: JobName.IntegrityUntrackedFilesQueueAll; data?: IIntegrityJob }
@@ -505,7 +461,6 @@ export interface MemoryData {
   [MemoryType.Birthday]: BirthdayData;
 }
 
-export type VersionCheckMetadata = { checkedAt: string; releaseVersion: string };
 export type SystemFlags = { mountChecks: Record<StorageFolder, boolean> };
 export type MaintenanceModeState =
   { isMaintenanceMode: true; secret: string; action?: SetMaintenanceModeDto } | { isMaintenanceMode: false };
@@ -518,14 +473,12 @@ export type MediaLocation = { location: string };
 export interface SystemMetadata extends Record<SystemMetadataKey, Record<string, any>> {
   [SystemMetadataKey.AdminOnboarding]: { isOnboarded: boolean };
   [SystemMetadataKey.FacialRecognitionState]: { lastRun?: string };
-  [SystemMetadataKey.License]: { licenseKey: string; activationKey: string; activatedAt: Date };
   [SystemMetadataKey.MaintenanceMode]: MaintenanceModeState;
   [SystemMetadataKey.MediaLocation]: MediaLocation;
   [SystemMetadataKey.Setup]: { isComplete: true };
   [SystemMetadataKey.ReverseGeocodingState]: { lastUpdate?: string; lastImportFileName?: string };
   [SystemMetadataKey.SystemConfig]: DeepPartial<SystemConfig>;
   [SystemMetadataKey.SystemFlags]: DeepPartial<SystemFlags>;
-  [SystemMetadataKey.VersionCheckState]: VersionCheckMetadata;
   [SystemMetadataKey.MemoriesState]: MemoriesState;
   [SystemMetadataKey.IntegrityChecksumCheckpoint]: { date?: string };
 }

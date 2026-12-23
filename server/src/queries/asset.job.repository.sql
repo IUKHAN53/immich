@@ -450,18 +450,6 @@ from
 where
   "asset_exif"."assetId" = $1
 
--- AssetJobRepository.getAlbumThumbnailFiles
-select
-  "asset_file"."id",
-  "asset_file"."path",
-  "asset_file"."type",
-  "asset_file"."isEdited"
-from
-  "asset_file"
-where
-  "asset_file"."assetId" = $1
-  and "asset_file"."type" = $2
-
 -- AssetJobRepository.streamForSearchDuplicates
 select
   "asset"."id"

@@ -83,20 +83,6 @@ describe(CliService.name, () => {
     });
   });
 
-  describe('disablePasswordLogin', () => {
-    it('should disable password login', async () => {
-      await sut.disablePasswordLogin();
-      expect(mocks.systemMetadata.set).toHaveBeenCalledWith('system-config', { passwordLogin: { enabled: false } });
-    });
-  });
-
-  describe('enablePasswordLogin', () => {
-    it('should enable password login', async () => {
-      await sut.enablePasswordLogin();
-      expect(mocks.systemMetadata.set).toHaveBeenCalledWith('system-config', {});
-    });
-  });
-
   describe('enableSetup', () => {
     it('should make setup available again once it is complete', async () => {
       mocks.systemMetadata.get.mockResolvedValue({ isComplete: true });
@@ -233,20 +219,6 @@ describe(CliService.name, () => {
           }),
         }),
       );
-    });
-  });
-
-  describe('disableOAuthLogin', () => {
-    it('should disable oauth login', async () => {
-      await sut.disableOAuthLogin();
-      expect(mocks.systemMetadata.set).toHaveBeenCalledWith('system-config', {});
-    });
-  });
-
-  describe('enableOAuthLogin', () => {
-    it('should enable oauth login', async () => {
-      await sut.enableOAuthLogin();
-      expect(mocks.systemMetadata.set).toHaveBeenCalledWith('system-config', { oauth: { enabled: true } });
     });
   });
 });

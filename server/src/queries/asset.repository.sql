@@ -232,17 +232,6 @@ delete from "asset"
 where
   "ownerId" = $1
 
--- AssetRepository.getByLibraryIdAndOriginalPath
-select
-  "asset".*
-from
-  "asset"
-where
-  "libraryId" = $1::uuid
-  and "originalPath" = $2
-limit
-  $3
-
 -- AssetRepository.getLivePhotoCount
 select
   count(*) as "count"
@@ -520,43 +509,6 @@ order by
   "value" desc
 limit
   $4
-
--- AssetRepository.getLibraryScanPage
-select
-  "id",
-  "originalPath",
-  "isOffline",
-  "status",
-  "fileModifiedAt"
-from
-  "asset"
-where
-  "libraryId" = $1
-  and "isExternal" = $2
-  and "originalPath" > $3
-order by
-  "originalPath"
-limit
-  $4
-
--- AssetRepository.setOffline
-update "asset"
-set
-  "isOffline" = $1,
-  "deletedAt" = coalesce("deletedAt", $2)
-where
-  "id" = any ($3::uuid[])
-  and "createdAt" < $4
-
--- AssetRepository.setOnline
-update "asset"
-set
-  "isOffline" = $1,
-  "deletedAt" = case
-    when "status" = 'trashed' then "deletedAt"
-  end
-where
-  "id" = any ($2::uuid[])
 
 -- AssetRepository.getForOriginal
 select

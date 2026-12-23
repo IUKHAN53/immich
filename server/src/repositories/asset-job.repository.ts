@@ -166,16 +166,6 @@ export class AssetJobRepository {
       .then((row) => row?.lockedProperties ?? []);
   }
 
-  @GenerateSql({ params: [DummyValue.UUID, AssetFileType.Thumbnail] })
-  getAlbumThumbnailFiles(id: string, fileType?: AssetFileType) {
-    return this.db
-      .selectFrom('asset_file')
-      .select(columns.assetFiles)
-      .where('asset_file.assetId', '=', id)
-      .$if(!!fileType, (qb) => qb.where('asset_file.type', '=', fileType!))
-      .execute();
-  }
-
   private assetsWithPreviews() {
     return this.db
       .selectFrom('asset')

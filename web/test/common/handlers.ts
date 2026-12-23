@@ -2,11 +2,9 @@ import type { MockData } from '#test/common/data.ts';
 import { factory } from '#test/common/factories.ts';
 import { fromBase64, minimalMp4, opaquePng, placeholderImage } from '#test/common/helpers.ts';
 import type { Handlers } from '#test/common/types.ts';
-import { AssetUploadAction, WorkflowTrigger, WorkflowType } from '@immich/sdk';
+import { AssetUploadAction } from '@immich/sdk';
 
 const notFound = { status: 404, json: { message: 'Not found', statusCode: 404 } };
-const passwordRequired = { status: 401, json: { message: 'Password required', statusCode: 401 } };
-const invalidPassword = { status: 401, json: { message: 'Invalid password', statusCode: 401 } };
 const emptyZip = fromBase64('UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==');
 
 const calendarHeatmap = ({ params = {} }: { params?: { $from?: string; to?: string } }) => ({
@@ -31,8 +29,6 @@ export const createHandlers = (data: MockData): Handlers => {
     updateAdminConfig: ({ body }) => ({ json: data.updateAdminConfig(body) }),
     getAdminStorageTemplateOptions: () => ({ json: data.storageTemplateOptions }),
     previewStorageTemplate: ({ body }) => ({ json: { preview: data.previewStorageTemplate(body.template) } }),
-    sendTestEmailAdmin: () => ({ json: { messageId: 'test-message-id' } }),
-    sendTestAppriseAdmin: () => ({ status: 204 }),
     getServerFeatures: () => ({ json: data.serverFeatures }),
     getAboutInfo: () => ({ json: data.aboutInfo }),
     getStorage: () => ({ json: data.storage }),
@@ -40,20 +36,6 @@ export const createHandlers = (data: MockData): Handlers => {
     getSupportedMediaTypes: () => ({ json: data.mediaTypes }),
     getMyUser: () => ({ json: data.user }),
     updateMyUser: ({ body }) => ({ json: data.updateMyUser(body) }),
-    getServerLicense: () => {
-      const license = data.getServerLicense();
-      return license ? { json: license } : notFound;
-    },
-    setServerLicense: ({ body }) => ({ json: data.setServerLicense(body) }),
-    deleteServerLicense: () => {
-      data.deleteServerLicense();
-      return { status: 204 };
-    },
-    setUserLicense: ({ body }) => ({ json: data.setUserLicense(body) }),
-    deleteUserLicense: () => {
-      data.deleteUserLicense();
-      return { status: 204 };
-    },
     getAssetStatistics: ({ params = {} }) => ({ json: data.assetStatistics(params) }),
     getAlbumStatistics: () => ({ json: data.albumStatistics() }),
     getMyCalendarHeatmap: calendarHeatmap,
@@ -81,10 +63,6 @@ export const createHandlers = (data: MockData): Handlers => {
       data.setAuthStatus({ isElevated: false });
       return { status: 204 };
     },
-    finishOAuth: () => ({ status: 201, json: data.loginResponse() }),
-    linkOAuthAccount: () => ({ json: data.setOAuthId('oauth-user') }),
-    unlinkOAuthAccount: () => ({ json: data.setOAuthId('') }),
-    unlinkAllOAuthAccountsAdmin: () => ({ status: 204 }),
     searchUsers: () => ({ json: data.searchUsers() }),
     getPartners: ({ params }) => ({ json: data.partnerList(params.direction) }),
     createPartner: ({ body }) => {
@@ -120,22 +98,6 @@ export const createHandlers = (data: MockData): Handlers => {
     },
     getUserStatisticsAdmin: () => ({ json: { images: 0, videos: 0, total: 0 } }),
     getUserSessionsAdmin: () => ({ json: [] }),
-    getAllLibraries: () => ({ json: data.libraryList() }),
-    getLibrary: ({ params }) => {
-      const library = data.getLibrary(params.id);
-      return library ? { json: library } : notFound;
-    },
-    getLibraryStatistics: ({ params }) => {
-      const library = data.getLibrary(params.id);
-      return library
-        ? { json: { photos: library.assetCount, videos: 0, total: library.assetCount, usage: 0 } }
-        : notFound;
-    },
-    updateLibrary: ({ params, body }) => {
-      const library = data.updateLibrary(params.id, body);
-      return library ? { json: library } : notFound;
-    },
-    deleteLibrary: ({ params }) => (data.deleteLibrary(params.id) ? { status: 204 } : notFound),
     getApiKeys: () => ({ json: data.apiKeyList() }),
     rotateApiKey: ({ params }) => {
       const rotated = data.rotateApiKey(params.id);
@@ -148,8 +110,6 @@ export const createHandlers = (data: MockData): Handlers => {
       data.deleteOtherSessions();
       return { status: 204 };
     },
-    searchPasskeys: () => ({ json: data.passkeyList() }),
-    deletePasskey: ({ params }) => (data.deletePasskey(params.id) ? { status: 204 } : notFound),
     getUserCalendarHeatmapAdmin: calendarHeatmap,
     getUserPreferencesAdmin: () => ({ json: factory.preferences() }),
     getServerVersion: () => ({ json: data.serverVersion }),
@@ -212,7 +172,7 @@ export const createHandlers = (data: MockData): Handlers => {
 
     getAssetInfo: ({ params }) => {
       const asset = data.getAsset(params.id);
-      return asset ? { json: data.assetForSharedLink(asset, params.key) } : notFound;
+      return asset ? { json: asset } : notFound;
     },
     updateAsset: ({ params, body }) => {
       const asset = data.updateAsset(params.id, body);
@@ -246,11 +206,6 @@ export const createHandlers = (data: MockData): Handlers => {
       data.deleteDuplicates(body.ids);
       return { status: 204 };
     },
-
-    getActivities: ({ params }) => ({ json: data.activityList(params) }),
-    getActivityStatistics: ({ params }) => ({ json: data.activityStatistics(params) }),
-    createActivity: ({ body }) => ({ status: 201, json: data.createActivity(body) }),
-    deleteActivity: ({ params }) => (data.deleteActivity(params.id) ? { status: 204 } : notFound),
 
     getAllTags: () => ({ json: data.tagList() }),
     getTagById: ({ params }) => {
@@ -418,46 +373,12 @@ export const createHandlers = (data: MockData): Handlers => {
     getUniqueOriginalPaths: () => ({ json: data.uniqueOriginalPaths() }),
     getAssetsByOriginalPath: ({ params }) => ({ json: data.assetsByOriginalPath(params.path) }),
 
-    getAllSharedLinks: () => ({ json: data.sharedLinkList() }),
-    removeSharedLink: ({ params }) => (data.removeSharedLink(params.id) ? { status: 204 } : notFound),
-    getMySharedLink: ({ params = {} }) => {
-      const link = data.getSharedLink(params);
-      if (!link) {
-        return notFound;
-      }
-      return link.password ? passwordRequired : { json: link };
-    },
-    sharedLinkLogin: ({ params = {}, body }) => {
-      const link = data.getSharedLink(params);
-      if (!link) {
-        return notFound;
-      }
-      return link.password === body.password ? { json: link } : invalidPassword;
-    },
-    removeSharedLinkAssets: ({ params, body }) => {
-      data.removeSharedLinkAssets(params.id, body.assetIds);
-      return { json: body.assetIds.map((assetId) => ({ assetId, success: true })) };
-    },
     getDownloadInfo: ({ body }) => ({ json: data.downloadInfo(body) }),
     downloadArchive: () => ({
       body: emptyZip,
       contentType: 'application/zip',
       headers: { 'Content-Disposition': 'attachment; filename="immich.zip"' },
     }),
-
-    searchWorkflows: () => ({ json: data.workflowList() }),
-    getWorkflowLogs: ({ params }) => ({ json: data.workflowLogPage(params) }),
-    deleteWorkflow: ({ params }) => (data.deleteWorkflow(params.id) ? { status: 204 } : notFound),
-    getWorkflowTriggers: () => ({
-      json: Object.values(WorkflowTrigger).map((trigger) => ({ trigger, types: [WorkflowType.AssetV1] })),
-    }),
-    createWorkflow: ({ body }) => ({ status: 201, json: data.createWorkflow(body) }),
-    updateWorkflow: ({ params, body }) => {
-      const workflow = data.updateWorkflow(params.id, body);
-      return workflow ? { json: workflow } : notFound;
-    },
-    searchPluginMethods: () => ({ json: data.pluginMethodList() }),
-    searchPluginTemplates: () => ({ json: [] }),
 
     playAssetVideo: () => ({ body: minimalMp4, contentType: 'video/mp4' }),
     viewAsset: ({ params }) => media(params.id),

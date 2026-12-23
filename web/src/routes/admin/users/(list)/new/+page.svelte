@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { createPreloadedQuery, createQuery, executeMutation } from '#lib/queries/client.ts';
-  import { getUserConfigQuery } from '#lib/queries/config-user.query.ts';
+  import { createQuery, executeMutation } from '#lib/queries/client.ts';
   import { getStorageQuery } from '#lib/queries/server-info.query.ts';
   import { createUserAdminMutation } from '#lib/queries/user-admin.query.ts';
   import { Route } from '#lib/route.ts';
@@ -10,11 +9,9 @@
   import { goto } from '$app/navigation';
 
   const queries = {
-    config: createPreloadedQuery(getUserConfigQuery),
     storage: createQuery(getStorageQuery),
   };
 
-  const config = $derived(queries.config.data);
   const serverInfo = $derived(queries.storage.data);
 
   let success = $state(false);
@@ -24,7 +21,6 @@
   let passwordConfirm = $state('');
   let name = $state('');
   let shouldChangePassword = $state(true);
-  let notify = $state(true);
   let isAdmin = $state(false);
 
   let quotaSize: string | undefined = $state();
@@ -60,7 +56,6 @@
             shouldChangePassword,
             name,
             quotaSizeInBytes,
-            notify,
             isAdmin,
           },
         },
@@ -82,17 +77,11 @@
       <Input bind:value={email} type="email" />
     </Field>
 
-    {#if config.notifications.smtp.enabled}
-      <Field label={$t('admin.send_welcome_email')}>
-        <Switch id="send-welcome-email" bind:checked={notify} class="text-sm" />
-      </Field>
-    {/if}
-
-    <Field label={$t('password')} required={!config.oauth.enabled}>
+    <Field label={$t('password')} required>
       <PasswordInput id="password" bind:value={password} autocomplete="new-password" />
     </Field>
 
-    <Field label={$t('confirm_password')} required={!config.oauth.enabled}>
+    <Field label={$t('confirm_password')} required>
       <PasswordInput id="confirmPassword" bind:value={passwordConfirm} autocomplete="new-password" />
       <HelperText color="danger">{passwordMismatchMessage}</HelperText>
     </Field>

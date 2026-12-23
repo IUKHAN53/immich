@@ -76,7 +76,7 @@ export const getAlbumStatisticsQuery = () =>
 export const getAlbumInfoQuery = (id: string) =>
   queryOptions({
     queryKey: QueryKeys.album({ id }),
-    queryFn: ({ signal }) => getAlbumInfo({ ...authManager.params, id }, { signal }),
+    queryFn: ({ signal }) => getAlbumInfo({ id }, { signal }),
   });
 
 export const getAlbumContributionsQuery = (id: string) =>
@@ -88,7 +88,7 @@ export const getAlbumContributionsQuery = (id: string) =>
 export const getAlbumMapMarkersQuery = (id: string) =>
   queryOptions({
     queryKey: QueryKeys.albumMapMarkers({ id }),
-    queryFn: ({ signal }) => getAlbumMapMarkers({ ...authManager.params, id }, { signal }),
+    queryFn: ({ signal }) => getAlbumMapMarkers({ id }, { signal }),
   });
 
 export const invalidateAlbums = () =>
@@ -126,10 +126,7 @@ export const deleteAlbumMutation = (meta?: MutationMeta) =>
   asMutation(deleteAlbum, {
     onSuccess: (_, [{ id }]) => {
       queryClient.removeQueries({ queryKey: QueryKeys.album({ id }) });
-      return Promise.all([
-        invalidateAlbums(),
-        queryClient.invalidateQueries({ queryKey: QueryKeys.sharedLinks(), exact: true }),
-      ]);
+      return invalidateAlbums();
     },
     meta: meta ?? { error: { toast: 'errors.unable_to_delete_album' } },
   });
@@ -188,8 +185,8 @@ export const addAssetsToAlbumsMutation = ({ notify = true }: { notify?: boolean 
       assetIds: string[];
     }): Promise<BulkIdResponseDto[] | AlbumsAddAssetsResponseDto> =>
       albumIds.length === 1
-        ? addAssetsToAlbum({ ...authManager.params, id: albumIds[0], bulkIdsDto: { ids: assetIds } })
-        : addAssetsToAlbums({ ...authManager.params, albumsAddAssetsDto: { albumIds, assetIds } }),
+        ? addAssetsToAlbum({ id: albumIds[0], bulkIdsDto: { ids: assetIds } })
+        : addAssetsToAlbums({ albumsAddAssetsDto: { albumIds, assetIds } }),
     onSuccess: async (results, { albumIds, assetIds }) => {
       eventManager.emit('AlbumAddAssets', { assetIds, albumIds });
       if (notify) {

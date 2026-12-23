@@ -7,17 +7,10 @@
   import PreviousAssetAction from '#lib/components/asset-viewer/actions/PreviousAssetAction.svelte';
   import { ProjectionType } from '#lib/constants.ts';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { EditToolType, editManager } from '#lib/managers/edit/edit-manager.svelte.ts';
   import type { TimelineAsset } from '#lib/managers/timeline-manager/types.ts';
-  import {
-    createActivityMutation,
-    deleteActivityMutation,
-    getActivityStatisticsQuery,
-    getMyLikeQuery,
-  } from '#lib/queries/activity.query.ts';
   import { getAssetInfoQuery, getAssetOcrQuery } from '#lib/queries/asset.query.ts';
-  import { createQuery, executeMutation, queryClient } from '#lib/queries/client.ts';
+  import { createQuery, queryClient } from '#lib/queries/client.ts';
   import { getFacesQuery } from '#lib/queries/face.query.ts';
   import { QueryKeys } from '#lib/queries/query-keys.ts';
   import { getStackQuery } from '#lib/queries/stack.query.ts';
@@ -25,7 +18,7 @@
   import { ocrManager } from '#lib/stores/ocr.svelte.ts';
   import { alwaysLoadOriginalVideo } from '#lib/stores/preferences.store.ts';
   import { SlideshowNavigation, SlideshowState, slideshowStore } from '#lib/stores/slideshow.store.ts';
-  import { getSharedLink, handlePromiseError } from '#lib/utils.ts';
+  import { handlePromiseError } from '#lib/utils.ts';
   import { navigateToAsset } from '#lib/utils/asset-utils.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
   import { InvocationTracker } from '#lib/utils/invocationTracker.ts';
@@ -34,22 +27,18 @@
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
   import {
     AssetTypeEnum,
-    ReactionType,
     type AlbumResponseDto,
     type AssetResponseDto,
     type PersonResponseDto,
     type StackResponseDto,
   } from '@immich/sdk';
   import { CommandPaletteDefaultProvider, shortcuts } from '@immich/ui';
-  import { type MutationMeta } from '@tanstack/svelte-query';
   import { onDestroy, onMount } from 'svelte';
   import type { SwipeCustomEvent } from 'svelte-gestures';
   import { t } from 'svelte-i18n';
   import { fly } from 'svelte/transition';
   import { browser } from '$app/env';
   import Thumbnail from '../assets/thumbnail/Thumbnail.svelte';
-  import ActivityStatus from './ActivityStatus.svelte';
-  import ActivityViewer from './ActivityViewer.svelte';
   import DetailPanel from './DetailPanel.svelte';
   import ImagePanoramaViewer from './ImagePanoramaViewer.svelte';
   import OcrButton from './OcrButton.svelte';
@@ -70,7 +59,6 @@
     cursor: AssetCursor;
     showNavigation?: boolean;
     withStacked?: boolean;
-    isShared?: boolean;
     album?: AlbumResponseDto;
     person?: PersonResponseDto;
     onAssetChange?: (asset: AssetResponseDto) => void;
@@ -82,7 +70,6 @@
     cursor,
     showNavigation = true,
     withStacked = false,
-    isShared = false,
     album,
     person,
     onAssetChange,
@@ -105,27 +92,16 @@
 
   const asset = $derived(previewStackedAsset ?? cursor.current);
   let deletedStackId = $state<string>();
-  const currentStackId = $derived(withStacked && !authManager.isSharedLink ? cursor.current.stack?.id : undefined);
+  const currentStackId = $derived(withStacked ? cursor.current.stack?.id : undefined);
   const stackId = $derived(currentStackId === deletedStackId ? undefined : currentStackId);
-  const activityParams = $derived({ albumId: album?.id ?? '', assetId: asset.id });
-  const isActivityEnabled = $derived(!!album && isShared && authManager.authenticated);
-  let sharedLink = getSharedLink();
   const queries = {
     stack: createQuery(() => ({ ...getStackQuery(stackId ?? ''), enabled: !!stackId })),
-    activityStatistics: createQuery(() => ({
-      ...getActivityStatisticsQuery(activityParams),
-      enabled: isActivityEnabled,
-    })),
-    myLike: createQuery(() => ({ ...getMyLikeQuery(activityParams), enabled: isActivityEnabled })),
-    ocr: createQuery(() => ({ ...getAssetOcrQuery(asset.id), enabled: !sharedLink })),
-    faces: createQuery(() => ({ ...getFacesQuery(asset.id), enabled: !sharedLink })),
+    ocr: createQuery(() => getAssetOcrQuery(asset.id)),
+    faces: createQuery(() => getFacesQuery(asset.id)),
   };
   const stack = $derived(
     queries.stack.data?.assets.some(({ id }) => id === cursor.current.id) ? queries.stack.data : undefined,
   );
-  const commentCount = $derived(queries.activityStatistics.data?.comments ?? 0);
-  const likeCount = $derived(queries.activityStatistics.data?.likes ?? 0);
-  const myLike = $derived(queries.myLike.data ?? null);
   const ocrData = $derived(queries.ocr.data ?? []);
   const assetFaces = $derived(queries.faces.data ?? []);
   const nextAsset = $derived(cursor.nextAsset);
@@ -137,20 +113,6 @@
 
   const setPlayOriginalVideo = (value: boolean) => {
     isPlayingOriginalVideo = value;
-  };
-
-  const handleFavorite = async () => {
-    if (!album || !album.isActivityEnabled) {
-      return;
-    }
-
-    const meta: MutationMeta = { error: { toast: 'errors.unable_to_change_favorite' } };
-    await (myLike
-      ? executeMutation(() => deleteActivityMutation(meta), [{ id: myLike.id }])
-      : executeMutation(
-          () => createActivityMutation(meta),
-          [{ activityCreateDto: { ...activityParams, type: ReactionType.Like } }],
-        ));
   };
 
   const onAssetUpdate = (updatedAsset: AssetResponseDto) => {
@@ -364,12 +326,6 @@
 
   let isFullScreen = $derived(!!fullscreenElement);
 
-  $effect(() => {
-    if (album && !album.isActivityEnabled && commentCount === 0) {
-      assetViewerManager.closeActivityPanel();
-    }
-  });
-
   const syncAssetViewerOpenClass = (isOpen: boolean) => {
     if (browser) {
       document.body.classList.toggle('asset-viewer-open', isOpen);
@@ -388,10 +344,10 @@
       return;
     }
     if (lastCursor) {
-      preloadManager.updateAfterNavigation(lastCursor, cursor, sharedLink);
+      preloadManager.updateAfterNavigation(lastCursor, cursor);
     }
     if (!lastCursor) {
-      preloadManager.initializePreloads(cursor, sharedLink);
+      preloadManager.initializePreloads(cursor);
     }
     lastCursor = cursor;
   });
@@ -419,12 +375,6 @@
     return 'PhotoViewer';
   });
 
-  const showActivityStatus = $derived(
-    $slideshowState === SlideshowState.None &&
-      isShared &&
-      ((album && album.isActivityEnabled) || commentCount > 0) &&
-      !queries.activityStatistics.isLoading,
-  );
   const showOcrButton = $derived(
     $slideshowState === SlideshowState.None &&
       asset.type === AssetTypeEnum.Image &&
@@ -546,7 +496,7 @@
     {:else if viewerKind === 'CropArea'}
       <CropArea {asset} />
     {:else if viewerKind === 'PhotoViewer'}
-      <PhotoViewer cursor={{ ...cursor, current: asset }} {sharedLink} {ocrData} {assetFaces} {onSwipe} />
+      <PhotoViewer cursor={{ ...cursor, current: asset }} {ocrData} {assetFaces} {onSwipe} />
     {:else if viewerKind === 'VideoViewer'}
       <VideoWrapperViewer
         {asset}
@@ -561,18 +511,6 @@
         onVideoStarted={handleVideoStarted}
         playOriginalVideo={isPlayingOriginalVideo}
       />
-    {/if}
-
-    {#if showActivityStatus}
-      <div class="absolute inset-e-0 bottom-0 me-8 mb-20">
-        <ActivityStatus
-          disabled={!album?.isActivityEnabled}
-          isLiked={myLike}
-          numberOfComments={commentCount}
-          numberOfLikes={likeCount}
-          onFavorite={handleFavorite}
-        />
-      </div>
     {/if}
 
     {#if showOcrButton}
@@ -641,23 +579,6 @@
           </div>
         {/each}
       </div>
-    </div>
-  {/if}
-
-  {#if isShared && album && assetViewerManager.isShowActivityPanel && authManager.authenticated}
-    <div
-      transition:fly={{ duration: 150 }}
-      id="activity-panel"
-      class="row-span-5 row-start-1 w-90 overflow-y-auto transition-all md:w-115 dark:border-l dark:border-s-immich-dark-gray"
-      translate="yes"
-    >
-      <ActivityViewer
-        disabled={!album.isActivityEnabled}
-        assetType={asset.type}
-        albumUsers={album.albumUsers}
-        albumId={album.id}
-        assetId={asset.id}
-      />
     </div>
   {/if}
 </section>

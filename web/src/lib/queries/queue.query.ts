@@ -3,7 +3,6 @@ import { QueryKeys } from '#lib/queries/query-keys.ts';
 import type { QueueSnapshot } from '#lib/types.ts';
 import {
   ManualJobName,
-  QueueCommand,
   QueueName,
   createJob,
   emptyQueue,
@@ -13,13 +12,7 @@ import {
   updateQueue,
   type QueueResponseDto,
 } from '@immich/sdk';
-import {
-  mutationOptions,
-  queryOptions,
-  skipToken,
-  type MutationFilters,
-  type MutationMeta,
-} from '@tanstack/svelte-query';
+import { queryOptions, skipToken, type MutationFilters, type MutationMeta } from '@tanstack/svelte-query';
 
 const findOrFail = (queues: QueueResponseDto[], name: QueueName) => {
   const queue = queues.find((queue) => queue.name === name);
@@ -78,16 +71,6 @@ export const emptyQueueMutation = (meta?: MutationMeta) =>
   asMutation(emptyQueue, { onSuccess: invalidateQueues, meta });
 
 export const runQueueCommandLegacyMutation = () => asMutation(runQueueCommandLegacy, { onSuccess: invalidateQueues });
-
-export const scanAllLibrariesMutation = () =>
-  mutationOptions({
-    mutationFn: () =>
-      runQueueCommandLegacy({ name: QueueName.Library, queueCommandDto: { command: QueueCommand.Start } }),
-    meta: {
-      success: { toast: { color: 'info', description: 'admin.refreshing_all_libraries' } },
-      error: { toast: 'errors.unable_to_scan_libraries' },
-    },
-  });
 
 const createJobMutationKey = ['jobs', 'create'];
 

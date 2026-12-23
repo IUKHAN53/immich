@@ -1,46 +1,29 @@
 <script lang="ts">
   import SettingAccordion from '#lib/components/shared-components/settings/SettingAccordion.svelte';
-  import { OpenQueryParam, QueryParameter } from '#lib/constants.ts';
-  import { createPreloadedQuery } from '#lib/queries/client.ts';
-  import { getUserConfigQuery } from '#lib/queries/config-user.query.ts';
-  import { oauth } from '#lib/utils.ts';
+  import { OpenQueryParam } from '#lib/constants.ts';
   import {
     mdiAccountGroupOutline,
     mdiAccountOutline,
     mdiApi,
-    mdiBellOutline,
     mdiCogOutline,
     mdiDevices,
     mdiDownload,
     mdiFeatureSearchOutline,
     mdiFormTextboxPassword,
-    mdiKeyOutline,
     mdiLockSmart,
     mdiServerOutline,
-    mdiShieldKeyOutline,
-    mdiTwoFactorAuthentication,
   } from '@mdi/js';
   import { t } from 'svelte-i18n';
-  import { page } from '$app/state';
   import AppSettings from './AppSettings.svelte';
   import ChangePasswordSettings from './ChangePasswordSettings.svelte';
   import DeviceList from './DeviceList.svelte';
   import DownloadSettings from './DownloadSettings.svelte';
   import FeatureSettings from './FeatureSettings.svelte';
-  import NotificationsSettings from './NotificationsSettings.svelte';
-  import OAuthSettings from './OAuthSettings.svelte';
   import PinCodeSettings from './PinCodeSettings.svelte';
   import SharingSettings from './SharingSettings.svelte';
   import UserApiKeyList from './UserApiKeyList.svelte';
-  import UserPasskeyList from './UserPasskeyList.svelte';
   import UserProfileSettings from './UserProfileSettings.svelte';
-  import UserPurchaseSettings from './UserPurchaseSettings.svelte';
   import UserUsageStatistic from './UserUsageStatistic.svelte';
-
-  const query = createPreloadedQuery(getUserConfigQuery);
-  const config = $derived(query.data);
-  let oauthOpen =
-    oauth.isCallback(location) || page.url.searchParams.get(QueryParameter.OPEN_SETTING) === OpenQueryParam.OAUTH;
 </script>
 
 <SettingAccordion
@@ -97,38 +80,6 @@
 </SettingAccordion>
 
 <SettingAccordion
-  icon={mdiBellOutline}
-  key={OpenQueryParam.NOTIFICATIONS}
-  title={$t('notifications')}
-  subtitle={$t('notifications_setting_description')}
->
-  <NotificationsSettings />
-</SettingAccordion>
-
-{#if config.oauth.enabled}
-  <SettingAccordion
-    icon={mdiTwoFactorAuthentication}
-    key={OpenQueryParam.OAUTH}
-    title={$t('oauth')}
-    subtitle={$t('manage_your_oauth_connection')}
-    isOpen={oauthOpen || undefined}
-  >
-    <OAuthSettings />
-  </SettingAccordion>
-{/if}
-
-{#if config.passkey.enabled}
-  <SettingAccordion
-    icon={mdiShieldKeyOutline}
-    key="passkeys"
-    title={$t('passkeys', { values: { count: 5 } })}
-    subtitle={$t('manage_your_passkeys')}
-  >
-    <UserPasskeyList />
-  </SettingAccordion>
-{/if}
-
-<SettingAccordion
   icon={mdiFormTextboxPassword}
   key="password"
   title={$t('password')}
@@ -145,16 +96,6 @@
   autoScrollTo={true}
 >
   <PinCodeSettings />
-</SettingAccordion>
-
-<SettingAccordion
-  icon={mdiKeyOutline}
-  key={OpenQueryParam.PURCHASE_SETTINGS}
-  title={$t('user_purchase_settings')}
-  subtitle={$t('user_purchase_settings_description')}
-  autoScrollTo={true}
->
-  <UserPurchaseSettings />
 </SettingAccordion>
 
 <SettingAccordion

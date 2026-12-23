@@ -4,7 +4,6 @@
   import type { AssetCursor } from '#lib/components/asset-viewer/AssetViewer.svelte';
   import { assetCacheManager } from '#lib/managers/AssetCacheManager.svelte.ts';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { TimelineManager } from '#lib/managers/timeline-manager/timeline-manager.svelte.ts';
   import { websocketEvents } from '#lib/stores/websocket.ts';
   import { handlePromiseError } from '#lib/utils.ts';
@@ -20,7 +19,6 @@
     timelineManager: TimelineManager;
     invisible: boolean;
     withStacked?: boolean;
-    isShared?: boolean;
     album?: AlbumResponseDto;
     person?: PersonResponseDto;
   }
@@ -30,16 +28,12 @@
 
     invisible = $bindable(false),
     withStacked = false,
-    isShared = false,
     album,
     person,
   }: Props = $props();
 
   const getAsset = (id: string) => {
-    return handleErrorAsync(
-      () => assetCacheManager.getAsset({ ...authManager.params, id }),
-      $t('error_retrieving_asset_information'),
-    );
+    return handleErrorAsync(() => assetCacheManager.getAsset({ id }), $t('error_retrieving_asset_information'));
   };
 
   const getNextAsset = async (currentAsset: AssetResponseDto) => {
@@ -158,7 +152,6 @@
   <AssetViewer
     {withStacked}
     cursor={assetCursor}
-    {isShared}
     {album}
     {person}
     onAssetChange={(asset) => {

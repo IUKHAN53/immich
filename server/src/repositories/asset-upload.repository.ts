@@ -32,19 +32,18 @@ export class AssetUploadRepository {
     await this.db.updateTable('asset_upload').set(upload).where('id', '=', id).execute();
   }
 
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.BUFFER, DummyValue.UUID] })
-  getByChecksum(ownerId: string, checksum: Buffer, sharedLinkId?: string) {
+  @GenerateSql({ params: [DummyValue.UUID, DummyValue.BUFFER] })
+  getByChecksum(ownerId: string, checksum: Buffer) {
     return this.db
       .selectFrom('asset_upload')
       .select(['id', 'path', 'createdAt'])
       .where('ownerId', '=', ownerId)
       .where('checksum', '=', checksum)
-      .$if(!!sharedLinkId, (qb) => qb.where('sharedLinkId', '=', sharedLinkId!))
       .executeTakeFirst();
   }
 
-  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID, DummyValue.UUID] })
-  get(id: string, ownerId: string, sharedLinkId?: string) {
+  @GenerateSql({ params: [DummyValue.UUID, DummyValue.UUID] })
+  get(id: string, ownerId: string) {
     return this.db
       .selectFrom('asset')
       .select(['originalPath as path', sql<number | null>`null`.as('size'), 'checksum', 'fileModifiedAt', 'createdAt'])
@@ -55,17 +54,14 @@ export class AssetUploadRepository {
           .selectFrom('asset_upload')
           .select(['path', 'size', 'checksum', 'fileModifiedAt', 'createdAt'])
           .where('id', '=', id)
-          .where('ownerId', '=', ownerId)
-          .$if(!!sharedLinkId, (qb) => qb.where('sharedLinkId', '=', sharedLinkId!)),
+          .where('ownerId', '=', ownerId),
       )
       .executeTakeFirst();
   }
 
-  @GenerateSql({
-    params: [DummyValue.UUID, AssetType.Image, { albumId: DummyValue.UUID, id: DummyValue.UUID }],
-  })
-  complete(id: string, type: AssetType, sharedLink?: { albumId?: string | null; id: string }) {
-    let query = this.db
+  @GenerateSql({ params: [DummyValue.UUID, AssetType.Image] })
+  complete(id: string, type: AssetType) {
+    return this.db
       .with('pending', (qb) =>
         qb
           .selectFrom('asset_upload')
@@ -170,40 +166,10 @@ export class AssetUploadRepository {
           .where('asset.id', '=', (eb) => eb.selectFrom('new_asset').select('new_asset.livePhotoVideoId'))
           .where('asset.visibility', '=', sql.lit(AssetVisibility.Timeline))
           .returning('asset.id'),
-      );
-
-    if (sharedLink?.albumId) {
-      query = query.with('album', (qb) =>
-        qb
-          .insertInto('album_asset')
-          .columns(['albumId', 'assetId'])
-          .expression((eb) => eb.selectFrom('new_asset').select([eb.val(sharedLink.albumId).as('albumId'), 'id'])),
-      );
-    } else if (sharedLink) {
-      query = query.with('shared_link', (qb) =>
-        qb
-          .insertInto('shared_link_asset')
-          .columns(['sharedLinkId', 'assetId'])
-          .expression((eb) => eb.selectFrom('new_asset').select([eb.val(sharedLink.id).as('sharedLinkId'), 'id'])),
-      );
-    }
-
-    return query
+      )
       .selectFrom('pending')
       .selectAll('pending')
       .select((eb) => eb.selectFrom('motion_asset').select('motion_asset.id').as('motionId'))
-      .$if(!!sharedLink?.albumId, (qb) =>
-        qb.select((eb) =>
-          eb
-            .fn<string[]>('array', [
-              eb
-                .selectFrom('album_user')
-                .select('album_user.userId')
-                .where('album_user.albumId', '=', sharedLink!.albumId!),
-            ])
-            .as('albumUserIds'),
-        ),
-      )
       .executeTakeFirstOrThrow();
   }
 

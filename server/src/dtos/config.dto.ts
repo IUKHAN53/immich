@@ -19,10 +19,6 @@ import {
   ImageFormatSchema,
   LogLevel,
   LogLevelSchema,
-  OAuthTokenEndpointAuthMethod,
-  OAuthTokenEndpointAuthMethodSchema,
-  ReleaseChannel,
-  ReleaseChannelSchema,
   ToneMapping,
   ToneMappingSchema,
   TranscodeHardwareAcceleration,
@@ -60,18 +56,6 @@ const cronExpressionSchema = z
     }
   })
   .describe('Cron expression');
-
-const httpsDomain = (label: string) =>
-  z
-    .url({ protocol: /^https$/, hostname: z.regexes.domain })
-    .normalize()
-    .refine((url) => {
-      try {
-        return new URL(url).href === `${new URL(url).origin}/`;
-      } catch {
-        return true;
-      }
-    }, `${label} must not include a path, query, or fragment`);
 
 const emptyOrUrl = (error: string) => z.string().refine((url) => url.length === 0 || z.url().validate(url), { error });
 
@@ -144,35 +128,6 @@ const AdminConfigFFmpegSchema = z
   })
   .meta({ id: 'AdminConfigFFmpegDto' });
 
-const AdminConfigSmtpSchema = z
-  .object({
-    enabled: configBool.describe('Whether SMTP email notifications are enabled').meta({ visibility: User }),
-    from: z.string().describe('Email address to send from'),
-    replyTo: z.string().describe('Email address for replies'),
-    transport: z
-      .object({
-        ignoreCert: configBool.describe('Whether to ignore SSL certificate errors'),
-        host: z.string().describe('SMTP server hostname'),
-        port: z.int().min(0).max(65_535).describe('SMTP server port'),
-        secure: configBool.describe('Whether to use secure connection (TLS/SSL)'),
-        username: z.string().describe('SMTP username'),
-        password: z.string().describe('SMTP password'),
-      })
-      .meta({ id: 'AdminConfigSmtpTransportDto' }),
-  })
-  .meta({ id: 'AdminConfigSmtpDto' });
-
-const AdminConfigAppriseSchema = z
-  .object({
-    enabled: configBool.describe('Whether Apprise notifications are enabled').meta({ visibility: User }),
-    url: emptyOrUrl('Apprise URL must be an empty string or a valid URL').describe('Apprise API server URL'),
-    configId: z.string().describe('Apprise configuration ID the username and password belong to'),
-    username: z.string().describe('Apprise API username'),
-    password: z.string().describe('Apprise API password'),
-    timeout: z.int().min(1).max(300).describe('Request timeout in seconds'),
-  })
-  .meta({ id: 'AdminConfigAppriseDto' });
-
 const AdminConfigSchemaWithVisibility = z
   .object({
     backup: z
@@ -231,10 +186,8 @@ const AdminConfigSchemaWithVisibility = z
         migration: AdminConfigJobSettingsSchema,
         search: AdminConfigJobSettingsSchema,
         sidecar: AdminConfigJobSettingsSchema,
-        library: AdminConfigJobSettingsSchema,
         notifications: AdminConfigJobSettingsSchema,
         ocr: AdminConfigJobSettingsSchema,
-        workflow: AdminConfigJobSettingsSchema,
         editor: AdminConfigJobSettingsSchema,
         integrityCheck: AdminConfigJobSettingsSchema,
       })
@@ -318,77 +271,16 @@ const AdminConfigSchemaWithVisibility = z
       .meta({ id: 'AdminConfigMetadataDto' }),
     oauth: z
       .object({
-        autoLaunch: configBool.describe('Auto launch').meta({ visibility: Public }),
-        autoRegister: configBool.describe('Auto register'),
+        autoLaunch: z.literal(false).describe('Auto launch').meta({ visibility: Public }),
         buttonText: z.string().describe('Button text').meta({ visibility: Public }),
-        clientId: z.string().describe('Client ID'),
-        clientSecret: z.string().describe('Client secret'),
-        tokenEndpointAuthMethod: OAuthTokenEndpointAuthMethodSchema,
-        timeout: z.int().min(1).describe('Timeout'),
-        allowInsecureRequests: configBool.describe('Allow insecure requests'),
-        defaultStorageQuota: z.int().min(0).nullable().describe('Default storage quota'),
-        enabled: configBool.describe('Enabled').meta({ visibility: Public }),
-        issuerUrl: emptyOrUrl('Issuer URL must be an empty string or a valid URL').describe('Issuer URL'),
-        accountManagementUrl: emptyOrUrl('Account management URL must be an empty string or a valid URL')
-          .describe('Account management URL')
-          .optional()
-          .default('')
-          .meta({ visibility: User }),
-        scope: z.string().describe('Scope'),
-        prompt: z.string().describe('OAuth prompt parameter (e.g. select_account, login, consent)'),
-        endSessionEndpoint: emptyOrUrl('endSessionEndpoint must be an empty string or a valid URL').describe(
-          'End session endpoint',
-        ),
-        signingAlgorithm: z.string().describe('Signing algorithm'),
-        profileSigningAlgorithm: z.string().describe('Profile signing algorithm'),
-        storageLabelClaim: z.string().describe('Storage label claim'),
-        storageQuotaClaim: z.string().describe('Storage quota claim'),
-        roleClaim: z.string().describe('Role claim'),
-        mobileOverrideEnabled: configBool.describe('Mobile override enabled'),
-        mobileRedirectUri: z.string().describe('Mobile redirect URI (set to empty string to disable)'),
-      })
-      .transform((value, ctx) => {
-        if (!value.mobileOverrideEnabled || value.mobileRedirectUri === '') {
-          return value;
-        }
-
-        if (!z.url().validate(value.mobileRedirectUri)) {
-          ctx.issues.push({
-            code: 'custom',
-            message: 'Mobile redirect URI must be an empty string or a valid URL',
-            input: value.mobileRedirectUri,
-          });
-          return z.NEVER;
-        }
-
-        return value;
+        enabled: z.literal(false).describe('Enabled').meta({ visibility: Public }),
       })
       .meta({ id: 'AdminConfigOAuthDto' }),
     passkey: z
-      .object({
-        enabled: configBool.describe('Enabled').meta({ visibility: Public }),
-        domain: httpsDomain('Passkey domain').nullable().describe('Passkey domain'),
-        additionalDomains: z
-          .array(httpsDomain('Additional domain'))
-          .refine(
-            (domains) => domains.length === new Set(domains.map((domain) => new URL(domain).origin)).size,
-            'Duplicate domain',
-          )
-          .describe('Additional domains'),
-      })
-      .superRefine((value, ctx) => {
-        const origin = value.domain && new URL(value.domain).origin;
-        if (origin && value.additionalDomains.some((domain) => new URL(domain).origin === origin)) {
-          ctx.addIssue({
-            code: 'custom',
-            message: 'The passkey domain is always allowed and must not be listed as an additional domain',
-            input: value.additionalDomains,
-          });
-        }
-      })
+      .object({ enabled: z.literal(false).describe('Enabled').meta({ visibility: Public }) })
       .meta({ id: 'AdminConfigPasskeyDto' }),
     passwordLogin: z
-      .object({ enabled: configBool.describe('Enabled').meta({ visibility: Public }) })
+      .object({ enabled: z.literal(true).describe('Enabled').meta({ visibility: Public }) })
       .meta({ id: 'AdminConfigPasswordLoginDto' }),
     storageTemplate: z
       .object({
@@ -414,9 +306,6 @@ const AdminConfigSchemaWithVisibility = z
         extractEmbedded: configBool.describe('Extract embedded'),
       })
       .meta({ id: 'AdminConfigImageDto' }),
-    newVersionCheck: z
-      .object({ enabled: configBool.describe('Enabled'), channel: ReleaseChannelSchema })
-      .meta({ id: 'AdminConfigNewVersionCheckDto' }),
     nightlyTasks: z
       .object({
         startTime: z.iso
@@ -440,31 +329,6 @@ const AdminConfigSchemaWithVisibility = z
       })
       .meta({ id: 'AdminConfigTrashDto' }),
     theme: z.object({ customCss: z.string().describe('Custom CSS for theming') }).meta({ id: 'AdminConfigThemeDto' }),
-    library: z
-      .object({
-        scan: z
-          .object({
-            enabled: configBool.describe('Enabled'),
-            cronExpression: cronExpressionSchema,
-          })
-          .meta({ id: 'AdminConfigLibraryScanDto' }),
-        watch: z.object({ enabled: configBool.describe('Enabled') }).meta({ id: 'AdminConfigLibraryWatchDto' }),
-      })
-      .meta({ id: 'AdminConfigLibraryDto' }),
-    notifications: z
-      .object({ smtp: AdminConfigSmtpSchema, apprise: AdminConfigAppriseSchema })
-      .meta({ id: 'AdminConfigNotificationsDto' }),
-    templates: z
-      .object({
-        email: z
-          .object({
-            welcomeTemplate: z.string().describe('Welcome template'),
-            albumInviteTemplate: z.string().describe('Album invite template'),
-            albumUpdateTemplate: z.string().describe('Album update template'),
-          })
-          .meta({ id: 'AdminConfigTemplateEmailsDto' }),
-      })
-      .meta({ id: 'AdminConfigTemplatesDto' }),
     server: z
       .object({
         externalDomain: emptyOrUrl('External domain must be an empty string or a valid URL')
@@ -653,10 +517,6 @@ export class PublicConfigDto extends createZodDto(PublicConfigSchema) {}
 
 export class ConfigFFmpegDto extends createZodDto(AdminConfigFFmpegSchema) {}
 
-export class ConfigSmtpDto extends createZodDto(AdminConfigSmtpSchema) {}
-
-export class ConfigAppriseDto extends createZodDto(AdminConfigAppriseSchema) {}
-
 export class ConfigTemplateStorageOptionDto extends createZodDto(ConfigTemplateStorageOptionSchema) {}
 
 export class StorageTemplateOptionsResponseDto extends createZodDto(StorageTemplateOptionsResponseSchema) {}
@@ -670,11 +530,7 @@ export class StorageTemplatePreviewResponseDto extends createZodDto({
 }) {}
 
 /** @deprecated the `/system-config` endpoints these are named after are on their way out */
-export {
-  AdminConfigDto as SystemConfigDto,
-  ConfigAppriseDto as SystemConfigAppriseDto,
-  ConfigSmtpDto as SystemConfigSmtpDto,
-};
+export { AdminConfigDto as SystemConfigDto };
 
 export function mapAdminConfig(config: SystemConfig): AdminConfigDto {
   return config;
@@ -757,10 +613,8 @@ export const defaults = Object.freeze<SystemConfig>({
     migration: { concurrency: 5 },
     search: { concurrency: 5 },
     sidecar: { concurrency: 5 },
-    library: { concurrency: 5 },
     notifications: { concurrency: 5 },
     ocr: { concurrency: 1 },
-    workflow: { concurrency: 5 },
     editor: { concurrency: 2 },
     integrityCheck: { concurrency: 1 },
   },
@@ -814,32 +668,11 @@ export const defaults = Object.freeze<SystemConfig>({
   },
   oauth: {
     autoLaunch: false,
-    autoRegister: true,
     buttonText: 'Login with OAuth',
-    clientId: '',
-    clientSecret: '',
-    defaultStorageQuota: null,
     enabled: false,
-    issuerUrl: '',
-    accountManagementUrl: '',
-    endSessionEndpoint: '',
-    mobileOverrideEnabled: false,
-    mobileRedirectUri: '',
-    prompt: '',
-    scope: 'openid email profile',
-    signingAlgorithm: 'RS256',
-    profileSigningAlgorithm: 'none',
-    storageLabelClaim: 'preferred_username',
-    storageQuotaClaim: 'immich_quota',
-    roleClaim: 'immich_role',
-    tokenEndpointAuthMethod: OAuthTokenEndpointAuthMethod.ClientSecretPost,
-    timeout: 30_000,
-    allowInsecureRequests: false,
   },
   passkey: {
-    enabled: true,
-    domain: null,
-    additionalDomains: [],
+    enabled: false,
   },
   passwordLogin: {
     enabled: true,
@@ -874,10 +707,6 @@ export const defaults = Object.freeze<SystemConfig>({
       effort: ImageEffort.Medium,
     },
   },
-  newVersionCheck: {
-    enabled: true,
-    channel: ReleaseChannel.Stable,
-  },
   nightlyTasks: {
     startTime: '00:00',
     databaseCleanup: true,
@@ -894,49 +723,10 @@ export const defaults = Object.freeze<SystemConfig>({
   theme: {
     customCss: '',
   },
-  library: {
-    scan: {
-      enabled: true,
-      cronExpression: CronExpression.EVERY_DAY_AT_MIDNIGHT,
-    },
-    watch: {
-      enabled: false,
-    },
-  },
   server: {
     externalDomain: '',
     loginPageMessage: '',
     publicUsers: true,
-  },
-  notifications: {
-    smtp: {
-      enabled: false,
-      from: '',
-      replyTo: '',
-      transport: {
-        ignoreCert: false,
-        host: '',
-        port: 587,
-        secure: false,
-        username: '',
-        password: '',
-      },
-    },
-    apprise: {
-      enabled: false,
-      url: '',
-      configId: '',
-      username: '',
-      password: '',
-      timeout: 20,
-    },
-  },
-  templates: {
-    email: {
-      welcomeTemplate: '',
-      albumInviteTemplate: '',
-      albumUpdateTemplate: '',
-    },
   },
   user: {
     deleteDelay: 7,

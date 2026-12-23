@@ -33,8 +33,6 @@ const TimeBucketQueryBaseSchema = z
     hasCoordinates: stringToBool
       .optional()
       .describe('Filter by GPS coordinates (true for assets with coordinates only, false for assets without)'),
-    key: z.string().optional(),
-    slug: z.string().optional(),
     bbox: z
       .string()
       .transform((value, ctx) => {

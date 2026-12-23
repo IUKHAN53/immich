@@ -1,7 +1,4 @@
 import { defaultLang, locales } from '#lib/constants.ts';
-import { authManager } from '#lib/managers/auth-manager.svelte.ts';
-import { executeMutation } from '#lib/queries/client.ts';
-import { startOAuthMutation } from '#lib/queries/oauth.query.ts';
 import { alwaysLoadOriginalFile, lang, locale } from '#lib/stores/preferences.store.ts';
 import { isWebCompatibleImage } from '#lib/utils/asset-utils.ts';
 import { handleError } from '#lib/utils/handle-error.ts';
@@ -20,7 +17,6 @@ import {
   type MemoryResponseDto,
   type PersonResponseDto,
   type ServerVersionResponseDto,
-  type SharedLinkResponseDto,
   type UserResponseDto,
 } from '@immich/sdk';
 import { toastManager, type ActionItem, type IfLike } from '@immich/ui';
@@ -109,11 +105,6 @@ export const uploadRequest = async <T>(options: UploadRequestOptions): Promise<{
   });
 };
 
-let _sharedLink: SharedLinkResponseDto | undefined;
-
-export const setSharedLink = (sharedLink: typeof _sharedLink) => (_sharedLink = sharedLink);
-export const getSharedLink = (): typeof _sharedLink => _sharedLink;
-
 const createUrl = (path: string, parameters?: Record<string, unknown>) => {
   const searchParameters = new URLSearchParams();
   for (const key in parameters) {
@@ -133,11 +124,9 @@ type AssetUrlOptions = { id: string; cacheKey?: string | null; edited?: boolean;
 
 export const getAssetUrl = ({
   asset,
-  sharedLink,
   forceOriginal = false,
 }: {
   asset: AssetResponseDto | undefined;
-  sharedLink?: SharedLinkResponseDto;
   forceOriginal?: boolean;
 }) => {
   if (!asset) {
@@ -145,18 +134,15 @@ export const getAssetUrl = ({
   }
   const id = asset.id;
   const cacheKey = asset.thumbhash;
-  if (sharedLink && (!sharedLink.allowDownload || !sharedLink.showMetadata)) {
-    return getAssetMediaUrl({ id, size: AssetMediaSize.Preview, cacheKey });
-  }
   const size = targetImageSize(asset, forceOriginal);
   return getAssetMediaUrl({ id, size, cacheKey });
 };
 
-export function getAssetUrls(asset: AssetResponseDto, sharedLink?: SharedLinkResponseDto) {
+export function getAssetUrls(asset: AssetResponseDto) {
   return {
     thumbnail: getAssetMediaUrl({ id: asset.id, cacheKey: asset.thumbhash, size: AssetMediaSize.Thumbnail }),
-    preview: getAssetUrl({ asset, sharedLink })!,
-    original: getAssetUrl({ asset, sharedLink, forceOriginal: true })!,
+    preview: getAssetUrl({ asset })!,
+    original: getAssetUrl({ asset, forceOriginal: true })!,
   };
 }
 
@@ -175,20 +161,20 @@ export const getAssetMediaUrl = (options: AssetUrlOptions) => {
   const { id, size, cacheKey: c, edited = true } = options;
   const isOriginal = size === 'original';
   const path = isOriginal ? getAssetOriginalPath(id) : getAssetThumbnailPath(id);
-  return createUrl(path, { ...authManager.params, size: isOriginal ? undefined : size, c, edited });
+  return createUrl(path, { size: isOriginal ? undefined : size, c, edited });
 };
 
 export const getAssetPlaybackUrl = (options: AssetUrlOptions) => {
   const { id, cacheKey: c } = options;
-  return createUrl(getAssetPlaybackPath(id), { ...authManager.params, c });
+  return createUrl(getAssetPlaybackPath(id), { c });
 };
 
 export const getAssetHlsUrl = (id: string) => {
-  return createUrl(`/assets/${id}/video/stream/main.m3u8`, authManager.params);
+  return createUrl(`/assets/${id}/video/stream/main.m3u8`);
 };
 
 export const getAssetHlsSessionUrl = (id: string, sessionId: string) => {
-  return createUrl(`/assets/${id}/video/stream/${sessionId}`, authManager.params);
+  return createUrl(`/assets/${id}/video/stream/${sessionId}`);
 };
 
 export const getProfileImageUrl = (user: UserResponseDto) =>
@@ -265,28 +251,6 @@ export const downloadJson = (data: unknown, filename: string) => {
 
   const $t = get(t);
   toastManager.info($t('downloading_filename', { values: { filename } }));
-};
-
-export const oauth = {
-  isCallback: (location: Location) => {
-    const search = location.search;
-    return search.includes('code=') || search.includes('error=');
-  },
-  isAutoLaunchDisabled: (location: Location) => {
-    const values = ['autoLaunch=0', 'password=1', 'password=true'];
-    for (const value of values) {
-      if (location.search.includes(value)) {
-        return true;
-      }
-    }
-    return false;
-  },
-  isAutoLaunchEnabled: (location: Location) => {
-    const value = 'autoLaunch=1';
-    return location.search.includes(value);
-  },
-  authorize: (location: Location) =>
-    executeMutation(startOAuthMutation, [{ oAuthConfigDto: { redirectUri: location.href.split('?', 1)[0] } }]),
 };
 
 export const findLocale = (code: string | undefined) => {

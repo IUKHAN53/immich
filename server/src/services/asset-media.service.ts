@@ -17,7 +17,7 @@ import {
   UploadFieldName,
 } from 'src/dtos/asset-media.dto.js';
 import { AssetDownloadOriginalDto } from 'src/dtos/asset.dto.js';
-import { AuthDto, isEditedOnly, isMetadataHidden } from 'src/dtos/auth.dto.js';
+import { AuthDto } from 'src/dtos/auth.dto.js';
 import {
   AssetFileType,
   AssetVisibility,
@@ -194,10 +194,6 @@ export class AssetMediaService extends BaseService {
 
       await this.jobRepository.queue({ name: JobName.AssetExtractMetadata, data: { id: asset.id, source: 'upload' } });
 
-      if (auth.sharedLink) {
-        await this.addToSharedLink(auth.sharedLink, asset.id);
-      }
-
       await this.eventRepository.emit('AssetCreate', { asset, file });
 
       return { id: asset.id, status: AssetMediaStatus.CREATED };
@@ -214,10 +210,6 @@ export class AssetMediaService extends BaseService {
         if (!duplicateId) {
           this.logger.error(`Error locating duplicate for checksum constraint`);
           throw new InternalServerErrorException();
-        }
-
-        if (auth.sharedLink) {
-          await this.addToSharedLink(auth.sharedLink, duplicateId);
         }
 
         this.logger.debug(`Duplicate asset upload rejected: existing asset ${duplicateId}`);
@@ -239,7 +231,7 @@ export class AssetMediaService extends BaseService {
 
     const config = await this.getConfig({ withCache: true });
 
-    const asset = await this.assetRepository.getForOriginal(id, isEditedOnly(auth, dto.edited));
+    const asset = await this.assetRepository.getForOriginal(id, dto.edited ?? false);
     const { path, name, extension } = getDownloadFile(asset, config);
 
     return new ImmichFileResponse({
@@ -257,7 +249,7 @@ export class AssetMediaService extends BaseService {
   ): Promise<ImmichFileResponse | AssetMediaRedirectResponse> {
     await this.requireAccess({ auth, permission: Permission.AssetView, ids: [id] });
 
-    const edited = isEditedOnly(auth, dto.edited);
+    const edited = dto.edited ?? false;
     const size = (dto.size ?? AssetMediaSize.THUMBNAIL) as unknown as AssetFileType;
     const { originalPath, originalFileName, path } = await this.assetRepository.getForThumbnail(id, size, edited);
 
@@ -276,7 +268,7 @@ export class AssetMediaService extends BaseService {
       throw new NotFoundException('Asset media not found');
     }
 
-    const fileNameBase = isMetadataHidden(auth) ? id : getFileNameWithoutExtension(originalFileName);
+    const fileNameBase = getFileNameWithoutExtension(originalFileName);
     const fileName = `${fileNameBase}_${size}${getFilenameExtension(path)}`;
 
     return new ImmichFileResponse({

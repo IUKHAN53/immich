@@ -1,11 +1,10 @@
 import { createZodDto } from '@immich/nestjs-standard-schema/zod';
 import { ShallowDehydrateObject } from 'kysely';
 import z from 'zod';
-import { AlbumUser, AuthSharedLink } from 'src/database.js';
+import { AlbumUser } from 'src/database.js';
 import { HistoryBuilder } from 'src/decorators.js';
 import { BulkIdErrorReasonSchema } from 'src/dtos/asset-ids.response.dto.js';
 import { MapAsset } from 'src/dtos/asset-response.dto.js';
-import { AuthDto } from 'src/dtos/auth.dto.js';
 import { UserResponseSchema, mapUser } from 'src/dtos/user.dto.js';
 import { AlbumUserRole, AlbumUserRoleSchema, AssetOrder, AssetOrderSchema } from 'src/enum.js';
 import type { MaybeDehydrated } from 'src/types.js';
@@ -94,7 +93,7 @@ export const AlbumResponseSchema = z
       .meta({ format: 'date-time' })
       .optional()
       .describe('UTC representation of (local) end date (latest asset)'),
-    isActivityEnabled: z.boolean().describe('Activity feed enabled'),
+    isActivityEnabled: z.boolean().describe('Always false, the activity feed was removed'),
     isPinned: z.boolean().describe('Is album pinned'),
     order: AssetOrderSchema.optional(),
     contributorCounts: z
@@ -163,7 +162,7 @@ export class UpdateAlbumDto extends createZodDto({
         .getExtensions(),
     ),
   albumThumbnailAssetId: z.uuidv4().optional().describe('Album thumbnail asset ID'),
-  isActivityEnabled: z.boolean().optional().describe('Enable activity feed'),
+  isActivityEnabled: z.boolean().optional().describe('Ignored, the activity feed was removed'),
   isPinned: z.boolean().optional().describe('Is album pinned'),
   order: AssetOrderSchema.optional(),
 }) {}
@@ -199,19 +198,17 @@ class AlbumUserResponseDto extends createZodDto(AlbumUserResponseSchema) {}
 export type MapAlbumDto = {
   albumUsers?: AlbumUser[];
   assets?: ShallowDehydrateObject<MapAsset>[];
-  sharedLinks?: ShallowDehydrateObject<AuthSharedLink>[];
   albumName: string;
   description: string | null;
   albumThumbnailAssetId: string | null;
   createdAt: Date;
   updatedAt: Date;
   id: string;
-  isActivityEnabled: boolean;
   isPinned: boolean;
   order: AssetOrder;
 };
 
-export const mapAlbum = (entity: MaybeDehydrated<MapAlbumDto>, { auth }: { auth?: AuthDto } = {}): AlbumResponseDto => {
+export const mapAlbum = (entity: MaybeDehydrated<MapAlbumDto>): AlbumResponseDto => {
   const albumUsers: AlbumUserResponseDto[] = [];
 
   if (entity.albumUsers) {
@@ -226,7 +223,6 @@ export const mapAlbum = (entity: MaybeDehydrated<MapAlbumDto>, { auth }: { auth?
 
   const assets = entity.assets || [];
 
-  const hasSharedLink = !!entity.sharedLinks && entity.sharedLinks.length > 0;
   const hasSharedUser = albumUsers.length > 1;
 
   let startDate = assets.at(0)?.localDateTime;
@@ -243,13 +239,13 @@ export const mapAlbum = (entity: MaybeDehydrated<MapAlbumDto>, { auth }: { auth?
     createdAt: asDateTimeString(entity.createdAt),
     updatedAt: asDateTimeString(entity.updatedAt),
     id: entity.id,
-    albumUsers: auth?.sharedLink ? [] : albumUsers,
-    shared: hasSharedUser || hasSharedLink,
-    hasSharedLink,
+    albumUsers,
+    shared: hasSharedUser,
+    hasSharedLink: false,
     startDate: asDateTimeString(startDate),
     endDate: asDateTimeString(endDate),
     assetCount: entity.assets?.length || 0,
-    isActivityEnabled: entity.isActivityEnabled,
+    isActivityEnabled: false,
     isPinned: entity.isPinned,
     order: entity.order,
   };

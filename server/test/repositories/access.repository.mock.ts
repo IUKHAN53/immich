@@ -10,12 +10,6 @@ export type IAccessRepositoryMock = {
 
 export const newAccessRepositoryMock = (): IAccessRepositoryMock => {
   return {
-    activity: {
-      checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
-      checkAlbumOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
-      checkCreateAccess: vitest.fn().mockResolvedValue(new Set()),
-    },
-
     clusterGroup: {
       checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
       checkInviteAccess: vitest.fn().mockResolvedValue(new Set()),
@@ -30,7 +24,6 @@ export const newAccessRepositoryMock = (): IAccessRepositoryMock => {
       checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
       checkAlbumAccess: vitest.fn().mockResolvedValue(new Set()),
       checkPartnerAccess: vitest.fn().mockResolvedValue(new Set()),
-      checkSharedLinkAccess: vitest.fn().mockResolvedValue(new Set()),
     },
 
     assetFile: {
@@ -40,7 +33,6 @@ export const newAccessRepositoryMock = (): IAccessRepositoryMock => {
     album: {
       checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
       checkSharedAlbumAccess: vitest.fn().mockResolvedValue(new Set()),
-      checkSharedLinkAccess: vitest.fn().mockResolvedValue(new Set()),
     },
 
     authDevice: {
@@ -68,10 +60,6 @@ export const newAccessRepositoryMock = (): IAccessRepositoryMock => {
       checkUpdateAccess: vitest.fn().mockResolvedValue(new Set()),
     },
 
-    passkey: {
-      checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
-    },
-
     session: {
       checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
     },
@@ -85,10 +73,6 @@ export const newAccessRepositoryMock = (): IAccessRepositoryMock => {
     },
 
     tag: {
-      checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
-    },
-
-    workflow: {
       checkOwnerAccess: vitest.fn().mockResolvedValue(new Set()),
     },
   };

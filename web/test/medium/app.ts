@@ -1,4 +1,3 @@
-import { Route } from '#lib/route.ts';
 import type { MockData } from '#test/common/data.ts';
 import type { AssetResponseDto, IntegrityReport } from '@immich/sdk';
 import { expect, type Page } from '@playwright/test';
@@ -14,15 +13,10 @@ export const createApp = (page: Page, data: MockData) => {
   const labelled = (name: string) => page.getByLabel(name, { exact: true });
 
   const viewer = createViewer(page);
-  const card = (link: { key: string }) => page.locator(`a[href="${Route.viewSharedLink(link)}"]`);
   const memoryRoot = page.getByTestId('memory-viewer');
   const memoryGallery = page.getByTestId('memory-gallery');
   const dialog = page.getByRole('dialog');
-  const sidebar = page.getByTestId('sidebar-parent');
   const accountButton = page.getByRole('button').and(page.getByTitle(/\(.+@.+\)$/));
-  const purchasePanel = dialog.filter({
-    has: page.getByRole('heading', { name: 'purchase_panel_title', exact: true }),
-  });
 
   return {
     dialog,
@@ -92,51 +86,7 @@ export const createApp = (page: Page, data: MockData) => {
       createAlbumButton: button('create_album'),
     },
 
-    workflows: {
-      emptyPlaceholder: page.getByText('create_first_workflow', { exact: true }),
-      openLogs: async () => {
-        await button('open').first().click();
-        await page.getByRole('menuitem', { name: 'check_logs', exact: true }).click();
-      },
-      logs: {
-        run: (date: string) => dialog.getByRole('cell', { name: date, exact: true }),
-        loadingRow: dialog.getByText('...', { exact: true }),
-      },
-    },
-
-    settings: {
-      openSection: async (title: string) => {
-        const toggle = page.getByRole('button', { name: new RegExp(`^${title}`) });
-        if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
-          await toggle.click();
-        }
-      },
-      apiKeys: {
-        name: (name: string) => page.getByRole('cell', { name, exact: true }),
-      },
-      purchase: {
-        productKeyInput: page.getByPlaceholder(/^IMCL-/),
-        activateButton: button('purchase_button_activate'),
-        removeKeyButton: button('purchase_button_remove_key'),
-        title: (title: string) => page.getByText(title, { exact: true }),
-      },
-    },
-
-    library: {
-      deleteButton: button('delete').filter({ hasText: 'delete' }),
-      rowDeleteButton: (text: string) =>
-        page.getByRole('row').filter({ hasText: text }).getByRole('button', { name: 'delete', exact: true }),
-    },
-
-    tags: {
-      child: (name: string) => page.getByRole('main').getByRole('link', { name, exact: true }),
-    },
-
     folders: createFolders(page),
-
-    workflow: {
-      nameInput: labelled('name'),
-    },
 
     album: {
       backButton: page.getByTestId('control-bar').getByLabel('Close'),
@@ -152,14 +102,10 @@ export const createApp = (page: Page, data: MockData) => {
       removeUserOption: page.getByRole('option', { name: 'remove_user', exact: true }),
       option: (name: string) => page.getByRole('option', { name, exact: true }),
       orderSelect: dialog.getByRole('button', { name: 'display_order', exact: true }),
-      activitySwitch: dialog.getByRole('switch', { name: 'comments_and_likes', exact: true }),
       removeUserConfirmButton: page
         .getByRole('dialog')
         .filter({ hasText: 'album_remove_user' })
         .getByRole('button', { name: 'remove_user', exact: true }),
-      activity: {
-        commentsButton: page.getByRole('button', { name: 'activity', exact: true }),
-      },
     },
 
     map: {
@@ -233,38 +179,11 @@ export const createApp = (page: Page, data: MockData) => {
       },
     },
 
-    sharedLink: {
-      passwordInput: page.getByPlaceholder('Password'),
-      submitButton: button('submit'),
-      showPasswordButton: labelled('show_password'),
-      hidePasswordButton: labelled('hide_password'),
-      downloadButton: labelled('download'),
-      removeFromSharedLinkButton: labelled('remove_from_shared_link'),
-      notFoundHeading: page.getByRole('heading', { name: /errors\.page_not_found/ }),
-      homeLink: page.locator('a[href="/"]'),
-      heading: (name: string) => page.getByRole('heading', { name }),
-      confirmRemove: () => button('remove').click(),
-      card,
-      deleteButton: labelled('delete_link'),
-      cover: (link: { key: string }) => card(link).getByTestId('album-image'),
-      brokenCover: (link: { key: string }) => card(link).getByTestId('broken-asset'),
-      form: {
-        showMetadataSwitch: page.getByRole('dialog').getByLabel('show_metadata', { exact: true }),
-        allowDownloadSwitch: page.getByRole('dialog').getByLabel('allow_public_user_to_download', { exact: true }),
-      },
-    },
-
     sidebar: {
       photosLink: link('photos'),
       favoritesLink: link('favorites'),
       archiveLink: link('archive'),
       trashLink: link('trash'),
-      purchaseInfo: {
-        buyButton: sidebar.getByRole('button', { name: 'purchase_button_buy_immich' }),
-        panel: purchasePanel,
-        neverShowAgainButton: purchasePanel.getByRole('button', { name: 'purchase_button_never_show_again' }),
-        remindMeButton: purchasePanel.getByRole('button', { name: 'purchase_button_reminder' }),
-      },
     },
 
     navbar: {
@@ -280,11 +199,6 @@ export const createApp = (page: Page, data: MockData) => {
         await accountButton.click();
         await link('sign_out').click();
       },
-    },
-
-    login: {
-      oauthButton: button(data.publicConfig.oauth.buttonText),
-      passkeyButton: button('login_with_passkey'),
     },
 
     userPicker: {
@@ -531,7 +445,6 @@ const createViewer = (page: Page) => {
     stack,
     nextButton: page.getByLabel('view_next_asset', { exact: true }),
     previousButton: page.getByLabel('view_previous_asset', { exact: true }),
-    shareButton: page.getByLabel('share', { exact: true }),
     deleteButton: page.getByLabel('delete', { exact: true }),
     permanentlyDeleteButton: page.getByLabel('permanently_delete', { exact: true }),
     backButton: page.getByLabel('go_back', { exact: true }),
@@ -616,13 +529,6 @@ const createViewer = (page: Page) => {
     profilePicture: {
       saveButton: page.getByRole('dialog').getByRole('button', { name: 'save', exact: true }),
       cancelButton: page.getByRole('dialog').getByRole('button', { name: 'cancel', exact: true }),
-    },
-
-    activity: {
-      likeButton: root.getByRole('button', { name: 'like', exact: true, pressed: false }),
-      likedButton: root.getByRole('button', { name: 'like', exact: true, pressed: true }),
-      commentsButton: root.getByRole('button', { name: 'activity', exact: true }),
-      commentInput: page.getByPlaceholder('say_something'),
     },
 
     waitForAsset: (asset: Asset) => expect(media(asset)).toBeVisible(),

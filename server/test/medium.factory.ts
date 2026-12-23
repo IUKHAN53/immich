@@ -25,11 +25,9 @@ import {
   SyncRequestType,
 } from 'src/enum.js';
 import { AccessRepository } from 'src/repositories/access.repository.js';
-import { ActivityRepository } from 'src/repositories/activity.repository.js';
 import { AlbumUserRepository } from 'src/repositories/album-user.repository.js';
 import { AlbumRepository } from 'src/repositories/album.repository.js';
 import { ApiKeyRepository } from 'src/repositories/api-key.repository.js';
-import { AppriseRepository } from 'src/repositories/apprise.repository.js';
 import { AssetEditRepository } from 'src/repositories/asset-edit.repository.js';
 import { AssetFileRepository } from 'src/repositories/asset-file.repository.js';
 import { AssetJobRepository } from 'src/repositories/asset-job.repository.js';
@@ -42,11 +40,9 @@ import { CronRepository } from 'src/repositories/cron.repository.js';
 import { CryptoRepository } from 'src/repositories/crypto.repository.js';
 import { DatabaseRepository } from 'src/repositories/database.repository.js';
 import { DuplicateRepository } from 'src/repositories/duplicate.repository.js';
-import { EmailRepository } from 'src/repositories/email.repository.js';
 import { EventRepository } from 'src/repositories/event.repository.js';
 import { IntegrityRepository } from 'src/repositories/integrity.repository.js';
 import { JobRepository } from 'src/repositories/job.repository.js';
-import { LibraryRepository } from 'src/repositories/library.repository.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { MachineLearningRepository } from 'src/repositories/machine-learning.repository.js';
 import { MapRepository } from 'src/repositories/map.repository.js';
@@ -56,28 +52,21 @@ import { ImmichTags, MetadataRepository, exiftoolOptions } from 'src/repositorie
 import { NotificationRepository } from 'src/repositories/notification.repository.js';
 import { OcrRepository } from 'src/repositories/ocr.repository.js';
 import { PartnerRepository } from 'src/repositories/partner.repository.js';
-import { PasskeyRepository } from 'src/repositories/passkey.repository.js';
 import { PersonUserRepository } from 'src/repositories/person-user.repository.js';
 import { PersonRepository } from 'src/repositories/person.repository.js';
-import { PluginRepository } from 'src/repositories/plugin.repository.js';
 import { ResourceRepository } from 'src/repositories/resource.repository.js';
 import { SearchRepository } from 'src/repositories/search.repository.js';
 import { SessionRepository } from 'src/repositories/session.repository.js';
-import { SharedLinkAssetRepository } from 'src/repositories/shared-link-asset.repository.js';
-import { SharedLinkRepository } from 'src/repositories/shared-link.repository.js';
 import { StackRepository } from 'src/repositories/stack.repository.js';
 import { StorageRepository } from 'src/repositories/storage.repository.js';
 import { SyncCheckpointRepository } from 'src/repositories/sync-checkpoint.repository.js';
 import { SyncRepository } from 'src/repositories/sync.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
 import { TagRepository } from 'src/repositories/tag.repository.js';
-import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import { UserRepository } from 'src/repositories/user.repository.js';
 import { VersionHistoryRepository } from 'src/repositories/version-history.repository.js';
 import { ViewRepository } from 'src/repositories/view-repository.js';
-import { WebAuthnRepository } from 'src/repositories/webauthn.repository.js';
 import { WebsocketRepository } from 'src/repositories/websocket.repository.js';
-import { WorkflowRepository } from 'src/repositories/workflow.repository.js';
 import { DB } from 'src/schema/index.js';
 import { AlbumTable } from 'src/schema/tables/album.table.js';
 import { AssetExifTable } from 'src/schema/tables/asset-exif.table.js';
@@ -89,7 +78,6 @@ import { AssetUploadTable } from 'src/schema/tables/asset-upload.table.js';
 import { AssetTable } from 'src/schema/tables/asset.table.js';
 import { FaceSearchTable } from 'src/schema/tables/face-search.table.js';
 import { MemoryTable } from 'src/schema/tables/memory.table.js';
-import { PasskeyTable } from 'src/schema/tables/passkey.table.js';
 import { PersonUserTable } from 'src/schema/tables/person-user.table.js';
 import { PersonTable } from 'src/schema/tables/person.table.js';
 import { SessionTable } from 'src/schema/tables/session.table.js';
@@ -103,7 +91,6 @@ import { SyncService } from 'src/services/sync.service.js';
 import type { ClassConstructor, ClassConstructorsToInstances, UploadFile } from 'src/types.js';
 import { getConfig, updateConfig } from 'src/utils/config.js';
 import { mockEnvData } from 'test/repositories/config.repository.mock.js';
-import { newTelemetryRepositoryMock } from 'test/repositories/telemetry.repository.mock.js';
 import { factory, newDate, newEmbedding, newUuid } from 'test/small.factory.js';
 import { automock, wait } from 'test/utils.js';
 
@@ -189,12 +176,6 @@ export class MediumTestContext<S extends ClassConstructor<typeof BaseService> = 
     const user = mediumFactory.userInsert({ ...dto, clusterGroupId: dto.clusterGroupId ?? clusterGroup!.id });
     const result = await this.get(UserRepository).create(user);
     return { user, result };
-  }
-
-  async newPasskey(dto: Partial<Insertable<PasskeyTable>> & { userId: string }) {
-    const passkey = mediumFactory.passkeyInsert(dto);
-    const result = await this.get(PasskeyRepository).create(passkey);
-    return { passkey, result };
   }
 
   async newPartner(dto: { sharedById: string; sharedWithId: string; inTimeline?: boolean }) {
@@ -693,7 +674,6 @@ const newRealRepository = <T extends BaseServiceDeps[number]>(key: T, db: Kysely
     case AccessRepository:
     case AlbumRepository:
     case AlbumUserRepository:
-    case ActivityRepository:
     case ApiKeyRepository:
     case AssetRepository:
     case AssetEditRepository:
@@ -704,32 +684,26 @@ const newRealRepository = <T extends BaseServiceDeps[number]>(key: T, db: Kysely
     case DuplicateRepository:
     case IntegrityRepository:
     case MemoryRepository:
-    case LibraryRepository:
     case NotificationRepository:
     case OcrRepository:
     case AuthChallengeRepository:
     case PartnerRepository:
-    case PasskeyRepository:
     case PersonRepository:
     case PersonUserRepository:
     case SearchRepository:
     case SessionRepository:
-    case SharedLinkRepository:
-    case SharedLinkAssetRepository:
     case StackRepository:
     case SyncRepository:
     case SyncCheckpointRepository:
     case SystemMetadataRepository:
     case UserRepository:
     case VersionHistoryRepository:
-    case ViewRepository:
-    case WorkflowRepository: {
+    case ViewRepository: {
       return new key(db) as InstanceType<T>;
     }
 
     case ConfigRepository:
-    case CryptoRepository:
-    case WebAuthnRepository: {
+    case CryptoRepository: {
       return new key() as InstanceType<T>;
     }
 
@@ -737,18 +711,9 @@ const newRealRepository = <T extends BaseServiceDeps[number]>(key: T, db: Kysely
       return new key(db, LoggingRepository.create(), new ConfigRepository()) as InstanceType<T>;
     }
 
-    case AppriseRepository:
-    case EmailRepository: {
-      return new key(LoggingRepository.create()) as InstanceType<T>;
-    }
-
     case MediaRepository:
     case MetadataRepository: {
       return new key(LoggingRepository.create()) as InstanceType<T>;
-    }
-
-    case PluginRepository: {
-      return new key(db, LoggingRepository.create()) as InstanceType<T>;
     }
 
     case StorageRepository: {
@@ -771,7 +736,6 @@ const newRealRepository = <T extends BaseServiceDeps[number]>(key: T, db: Kysely
 
 const newMockRepository = <T>(key: ClassConstructor<T>) => {
   switch (key) {
-    case ActivityRepository:
     case AlbumRepository:
     case AssetRepository:
     case AssetJobRepository:
@@ -779,13 +743,11 @@ const newMockRepository = <T>(key: ClassConstructor<T>) => {
     case AuthChallengeRepository:
     case ConfigRepository:
     case CryptoRepository:
-    case LibraryRepository:
     case MemoryRepository:
     case IntegrityRepository:
     case NotificationRepository:
     case OcrRepository:
     case PartnerRepository:
-    case PasskeyRepository:
     case PersonRepository:
     case SessionRepository:
     case SyncRepository:
@@ -793,17 +755,12 @@ const newMockRepository = <T>(key: ClassConstructor<T>) => {
     case SystemMetadataRepository:
     case UserRepository:
     case VersionHistoryRepository:
-    case TagRepository:
-    case WorkflowRepository: {
+    case TagRepository: {
       return automock(key);
     }
 
     case MapRepository: {
       return automock(MapRepository, { args: [undefined, undefined, { setContext: () => {} }] });
-    }
-
-    case TelemetryRepository: {
-      return newTelemetryRepositoryMock();
     }
 
     case DatabaseRepository: {
@@ -814,14 +771,6 @@ const newMockRepository = <T>(key: ClassConstructor<T>) => {
 
     case CronRepository: {
       return automock(CronRepository, { args: [undefined, { setContext: () => {} }], strict: false });
-    }
-
-    case AppriseRepository: {
-      return automock(AppriseRepository, { args: [{ setContext: () => {} }] });
-    }
-
-    case EmailRepository: {
-      return automock(EmailRepository, { args: [{ setContext: () => {} }] });
     }
 
     case EventRepository: {
@@ -1008,30 +957,6 @@ const sessionInsert = ({
   };
 };
 
-const passkeyInsert = ({
-  id = newUuid(),
-  userId,
-  ...passkey
-}: Partial<Insertable<PasskeyTable>> & { userId: string }) => {
-  const defaults: Insertable<PasskeyTable> = {
-    id,
-    userId,
-    name: 'Passkey',
-    credentialId: `credential-${id}`,
-    publicKey: Buffer.from('public-key'),
-    counter: 0,
-    transports: ['internal'],
-    backedUp: false,
-    deviceType: 'singleDevice',
-  };
-
-  return {
-    ...defaults,
-    ...passkey,
-    id,
-  };
-};
-
 const userInsert = (user: Partial<Insertable<UserTable>> & { clusterGroupId: string }) => {
   const id = user.id || newUuid();
 
@@ -1152,7 +1077,6 @@ export const mediumFactory = {
   faceInsert,
   personInsert,
   personUserInsert,
-  passkeyInsert,
   sessionInsert,
   syncStream,
   userInsert,

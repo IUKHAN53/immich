@@ -3,9 +3,6 @@ import { QueueName } from 'src/enum.js';
 type IdParams = { id: string };
 
 export const Resource = {
-  activities: () => '/activities',
-  activityStatistics: () => '/activities/statistics',
-
   adminConfig: () => '/admin/config',
 
   databaseBackups: () => '/admin/database-backups',
@@ -42,9 +39,6 @@ export const Resource = {
 
   jobs: () => '/jobs',
 
-  libraries: () => '/libraries',
-  library: ({ id }: IdParams) => `/libraries/${id}`,
-
   mapMarkers: () => '/map/markers',
 
   memories: () => '/memories',
@@ -55,9 +49,6 @@ export const Resource = {
 
   partners: () => '/partners',
 
-  passkeys: () => '/passkeys',
-  passkey: ({ id }: IdParams) => `/passkeys/${id}`,
-
   people: () => '/people',
   person: ({ id }: IdParams) => `/people/${id}`,
 
@@ -67,12 +58,8 @@ export const Resource = {
   searchPerson: () => '/search/person',
 
   serverAbout: () => '/server/about',
-  serverLicense: () => '/server/license',
 
   sessions: () => '/sessions',
-
-  sharedLinks: () => '/shared-links',
-  sharedLink: ({ id }: IdParams) => `/shared-links/${id}`,
 
   stacks: () => '/stacks',
   stack: ({ id }: IdParams) => `/stacks/${id}`,
@@ -84,12 +71,8 @@ export const Resource = {
 
   myUser: () => '/users/me',
   myPreferences: () => '/users/me/preferences',
-  myLicense: () => '/users/me/license',
   myOnboarding: () => '/users/me/onboarding',
   user: ({ id }: IdParams) => `/users/${id}`,
 
   view: () => '/view',
-
-  workflows: () => '/workflows',
-  workflow: ({ id }: IdParams) => `/workflows/${id}`,
 };

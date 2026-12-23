@@ -12,7 +12,6 @@ import AssetTagModal from '#lib/modals/AssetTagModal.svelte';
 import AssetUpdateDescriptionConfirmModal from '#lib/modals/AssetUpdateDescriptionConfirmModal.svelte';
 import GeolocationPointPickerModal from '#lib/modals/GeolocationPointPickerModal.svelte';
 import ProfileImageCropperModal from '#lib/modals/ProfileImageCropperModal.svelte';
-import SharedLinkCreateModal from '#lib/modals/SharedLinkCreateModal.svelte';
 import { removeAssetFromAlbumMutation } from '#lib/queries/album.query.ts';
 import {
   deleteAssetsMutation,
@@ -28,7 +27,7 @@ import { Route } from '#lib/route.ts';
 import { showDeleteModal } from '#lib/stores/preferences.store.ts';
 import { SlideshowState, slideshowStore } from '#lib/stores/slideshow.store.ts';
 import type { LatLng } from '#lib/types.ts';
-import { downloadUrl, getAssetMediaUrl, getSharedLink } from '#lib/utils.ts';
+import { downloadUrl, getAssetMediaUrl } from '#lib/utils.ts';
 import { delay, getOwnedAssetsWithWarning } from '#lib/utils/asset-utils.ts';
 import { handleError } from '#lib/utils/handle-error.ts';
 import { getFormatter } from '#lib/utils/i18n.ts';
@@ -75,7 +74,6 @@ import {
   mdiMotionPlayOutline,
   mdiPlus,
   mdiPresentationPlay,
-  mdiShareVariantOutline,
   mdiTagMultipleOutline,
   mdiTagPlusOutline,
   mdiText,
@@ -162,12 +160,6 @@ export const getAssetBulkActions = ($t: MessageFormatter, album?: AlbumResponseD
     },
   };
 
-  const CreateSharedLink: ActionItem = {
-    title: $t('share'),
-    icon: mdiShareVariantOutline,
-    onAction: () => modalManager.show(SharedLinkCreateModal, { assetIds }),
-  };
-
   const Favorite: ActionItem = {
     title: $t('to_favorite'),
     icon: mdiHeartOutline,
@@ -241,7 +233,6 @@ export const getAssetBulkActions = ($t: MessageFormatter, album?: AlbumResponseD
     ChangeDate,
     ChangeDescription,
     ChangeLocation,
-    CreateSharedLink,
     Favorite,
     RemoveFromAlbum,
     Tag,
@@ -259,20 +250,12 @@ export const getAssetActions = (
   asset: AssetResponseDto & { stackPrimaryAssetId?: string },
   album?: AlbumResponseDto,
 ) => {
-  const sharedLink = getSharedLink();
   const authUser = authManager.authenticated ? authManager.user : undefined;
   const isOwner = !!(authUser && authUser.id === asset.ownerId);
   const isAlbumOwner = !!(authUser && authUser.id === album?.albumUsers.at(0)?.user.id);
   const smartSearchEnabled = !!authUser && readPreloadedQuery(getUserConfigQuery()).machineLearning.clip.enabled;
   const isLocked = asset.visibility === AssetVisibility.Locked;
   const isDeletePermanent = asset.isTrashed || !featureFlagsManager.value.trash;
-
-  const Share: ActionItem = {
-    title: $t('share'),
-    icon: mdiShareVariantOutline,
-    $if: () => !!(authUser && !asset.isTrashed && asset.visibility !== AssetVisibility.Locked),
-    onAction: () => modalManager.show(SharedLinkCreateModal, { assetIds: [asset.id] }),
-  };
 
   const Download: ActionItem = {
     title: $t('download'),
@@ -289,9 +272,9 @@ export const getAssetActions = (
     onAction: () => handleDownloadAsset(asset, { edited: false }),
   };
 
-  const SharedLinkDownload: ActionItem = {
+  const DownloadOwned: ActionItem = {
     ...Download,
-    $if: () => isOwner || !!sharedLink?.allowDownload,
+    $if: () => isOwner,
   };
 
   const PlayMotionPhoto: ActionItem = {
@@ -416,7 +399,6 @@ export const getAssetActions = (
     title: $t('editor'),
     icon: mdiTune,
     $if: () =>
-      !sharedLink &&
       isOwner &&
       asset.type === AssetTypeEnum.Image &&
       !asset.livePhotoVideoId &&
@@ -447,14 +429,14 @@ export const getAssetActions = (
   const Restore: ActionItem = {
     title: $t('restore'),
     icon: mdiHistory,
-    $if: () => !sharedLink && !isLocked && asset.isTrashed,
+    $if: () => !isLocked && asset.isTrashed,
     onAction: () => handleRestore(asset),
   };
 
   const Archive: ActionItem = {
     title: $t('to_archive'),
     icon: mdiArchiveArrowDownOutline,
-    $if: () => !sharedLink && isOwner && !isLocked && !asset.isArchived,
+    $if: () => isOwner && !isLocked && !asset.isArchived,
     onAction: () => handleArchive(asset),
     shortcuts: [{ key: 'a', shift: true }],
   };
@@ -462,7 +444,7 @@ export const getAssetActions = (
   const Unarchive: ActionItem = {
     title: $t('unarchive'),
     icon: mdiArchiveArrowUpOutline,
-    $if: () => !sharedLink && isOwner && !isLocked && asset.isArchived,
+    $if: () => isOwner && !isLocked && asset.isArchived,
     onAction: () => handleUnarchive(asset),
     shortcuts: [{ key: 'a', shift: true }],
   };
@@ -470,14 +452,14 @@ export const getAssetActions = (
   const Lock: ActionItem = {
     title: $t('move_to_locked_folder'),
     icon: mdiLockOutline,
-    $if: () => !sharedLink && isOwner && !asset.isTrashed && !isLocked,
+    $if: () => isOwner && !asset.isTrashed && !isLocked,
     onAction: () => handleToggleLocked(asset),
   };
 
   const Unlock: ActionItem = {
     title: $t('move_off_locked_folder'),
     icon: mdiLockOpenVariantOutline,
-    $if: () => !sharedLink && isOwner && !asset.isTrashed && isLocked,
+    $if: () => isOwner && !asset.isTrashed && isLocked,
     onAction: () => handleToggleLocked(asset),
   };
 
@@ -529,10 +511,9 @@ export const getAssetActions = (
   };
 
   return {
-    Share,
     Download,
     DownloadOriginal,
-    SharedLinkDownload,
+    DownloadOwned,
     Offline,
     Info,
     Favorite,
@@ -582,9 +563,7 @@ export const handleDownloadAsset = async (asset: AssetResponseDto, { edited }: {
   };
 
   if (asset.livePhotoVideoId) {
-    const motionAsset = await queryClient.query(
-      getAssetInfoQuery({ ...authManager.params, id: asset.livePhotoVideoId }),
-    );
+    const motionAsset = await queryClient.query(getAssetInfoQuery({ id: asset.livePhotoVideoId }));
     if (
       !isAndroidMotionVideo(motionAsset) ||
       (authManager.authenticated && authManager.preferences.download.includeEmbeddedVideos)

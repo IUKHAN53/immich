@@ -1,6 +1,6 @@
 import { BadRequestException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { UserAdmin } from 'src/database.js';
-import { CacheControl, JobName, UserMetadataKey } from 'src/enum.js';
+import { CacheControl, JobName } from 'src/enum.js';
 import { Resource } from 'src/resource-paths.js';
 import { UserService } from 'src/services/user.service.js';
 import { ImmichFileResponse } from 'src/utils/file.js';
@@ -357,77 +357,6 @@ describe(UserService.name, () => {
       const options = { force: true, recursive: true };
 
       expect(mocks.storage.unlinkDir).toHaveBeenCalledWith(expect.stringContaining('data/library/admin'), options);
-    });
-  });
-
-  describe('setLicense', () => {
-    it('should save client license if valid', async () => {
-      const license = { licenseKey: 'IMCL-license-key', activationKey: 'activation-key' };
-
-      mocks.user.upsertMetadata.mockResolvedValue();
-
-      await sut.setLicense(authStub.user1, license);
-
-      expect(mocks.user.upsertMetadata).toHaveBeenCalledWith(authStub.user1.user.id, {
-        key: UserMetadataKey.License,
-        value: expect.any(Object),
-      });
-    });
-
-    it('should save server license as client if valid', async () => {
-      const license = { licenseKey: 'IMSV-license-key', activationKey: 'activation-key' };
-
-      mocks.user.upsertMetadata.mockResolvedValue();
-
-      await sut.setLicense(authStub.user1, license);
-
-      expect(mocks.user.upsertMetadata).toHaveBeenCalledWith(authStub.user1.user.id, {
-        key: UserMetadataKey.License,
-        value: expect.any(Object),
-      });
-    });
-
-    it('should not save license if invalid', async () => {
-      const license = { licenseKey: 'license-key', activationKey: 'activation-key' };
-      const call = sut.setLicense(authStub.admin, license);
-
-      mocks.user.upsertMetadata.mockResolvedValue();
-
-      await expect(call).rejects.toThrowError('Invalid license key');
-
-      expect(mocks.user.upsertMetadata).not.toHaveBeenCalled();
-      expect(mocks.resource.send).not.toHaveBeenCalled();
-    });
-
-    it('should tell the user about the new license', async () => {
-      const user = UserFactory.create();
-      mocks.user.upsertMetadata.mockResolvedValue();
-
-      await sut.setLicense(AuthFactory.create(user), {
-        licenseKey: 'IMCL-license-key',
-        activationKey: 'activation-key',
-      });
-
-      expectResourceEvents(mocks, { userIds: [user.id], changed: [Resource.myLicense()] });
-    });
-  });
-
-  describe('deleteLicense', () => {
-    it('should delete license', async () => {
-      mocks.user.upsertMetadata.mockResolvedValue();
-
-      await sut.deleteLicense(authStub.admin);
-
-      expect(mocks.user.upsertMetadata).not.toHaveBeenCalled();
-    });
-
-    it('should tell the user about the removed license', async () => {
-      const user = UserFactory.create();
-      mocks.user.deleteMetadata.mockResolvedValue();
-
-      await sut.deleteLicense(AuthFactory.create(user));
-
-      expectResourceEvents(mocks, { userIds: [user.id], changed: [Resource.myLicense()] });
     });
   });
 

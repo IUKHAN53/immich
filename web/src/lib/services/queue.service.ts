@@ -17,13 +17,11 @@ import {
   mdiFileXmlBox,
   mdiFolderMove,
   mdiImageSearch,
-  mdiLibraryShelves,
   mdiOcr,
   mdiPause,
   mdiPencil,
   mdiPlay,
   mdiPlus,
-  mdiStateMachine,
   mdiTable,
   mdiTagFaces,
   mdiTrashCanOutline,
@@ -126,11 +124,6 @@ export const asQueueItem = ($t: MessageFormatter, queue: { name: QueueName }): Q
       title: $t('admin.metadata_extraction_job'),
       subtitle: $t('admin.metadata_extraction_job_description'),
     },
-    [QueueName.Library]: {
-      icon: mdiLibraryShelves,
-      title: $t('external_libraries'),
-      subtitle: $t('admin.library_tasks_description'),
-    },
     [QueueName.Sidecar]: {
       title: $t('admin.sidecar_job'),
       icon: mdiFileXmlBox,
@@ -190,10 +183,6 @@ export const asQueueItem = ($t: MessageFormatter, queue: { name: QueueName }): Q
     [QueueName.BackupDatabase]: {
       icon: mdiDatabaseOutline,
       title: $t('admin.backup_database'),
-    },
-    [QueueName.Workflow]: {
-      icon: mdiStateMachine,
-      title: $t('workflows'),
     },
     [QueueName.IntegrityCheck]: {
       icon: mdiFileCheckOutline,

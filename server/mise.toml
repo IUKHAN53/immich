@@ -50,14 +50,9 @@ run = { task = "migrations query 'DROP schema public cascade; CREATE schema publ
 [tasks."schema-reset"]
 run = [{ task = ":schema-drop" }, { task = "migrations run" }]
 
-[tasks."email-dev"]
-env._.path = "./node_modules/.bin"
-run = "email dev -p 3050 --dir src/emails"
-
 [tasks.ci-unit]
 run = [
   { task = ":install" },
-  { task = "//:plugins" },
   { task = "//native:node:build" },
   { task = ":format" },
   { task = ":lint" },
@@ -68,9 +63,7 @@ run = [
 [tasks.ci-medium]
 run = [
   { task = ":install" },
-  { task = "//:plugins" },
   { task = "//native:node:build" },
-  { task = "//packages/plugin-core:build" },
   { task = ":test-medium --run" },
 ]
 

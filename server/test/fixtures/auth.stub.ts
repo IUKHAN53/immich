@@ -35,17 +35,4 @@ export const authStub = {
       hasElevatedPermission: true,
     } as AuthSession,
   }),
-  adminSharedLink: Object.freeze({
-    user: authUser.admin,
-    sharedLink: {
-      id: '123',
-      showExif: true,
-      allowDownload: true,
-      allowUpload: true,
-      albumId: null,
-      expiresAt: null,
-      password: null,
-      userId: '42',
-    },
-  }),
 };

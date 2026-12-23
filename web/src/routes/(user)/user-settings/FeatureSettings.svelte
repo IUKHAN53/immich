@@ -36,10 +36,6 @@
   // Ratings
   let ratingsEnabled = $state(authManager.preferences.ratings?.enabled ?? false);
 
-  // Shared links
-  let sharedLinksEnabled = $state(authManager.preferences.sharedLinks?.enabled ?? true);
-  let sharedLinkSidebar = $state(authManager.preferences.sharedLinks?.sidebarWeb ?? false);
-
   // Tags
   let tagsEnabled = $state(authManager.preferences.tags?.enabled ?? false);
   let tagsSidebar = $state(authManager.preferences.tags?.sidebarWeb ?? false);
@@ -64,7 +60,6 @@
             updateStrategy: peopleUpdateStrategy,
           },
           ratings: { enabled: ratingsEnabled },
-          sharedLinks: { enabled: sharedLinksEnabled, sidebarWeb: sharedLinkSidebar },
           tags: { enabled: tagsEnabled, sidebarWeb: tagsSidebar },
           cast: { gCastEnabled },
           recentlyAdded: { sidebarWeb: recentlyAddedSidebar },
@@ -158,20 +153,6 @@
             <Field label={$t('enable')}>
               <Switch bind:checked={ratingsEnabled} />
             </Field>
-          </div>
-        </SettingAccordion>
-
-        <SettingAccordion key="shared-links" title={$t('shared_links')} subtitle={$t('shared_links_description')}>
-          <div class="mt-4 flex flex-col gap-4 sm:ms-4">
-            <Field label={$t('enable')}>
-              <Switch bind:checked={sharedLinksEnabled} />
-            </Field>
-
-            {#if sharedLinksEnabled}
-              <Field label={$t('sidebar')} description={$t('sidebar_display_description')}>
-                <Switch bind:checked={sharedLinkSidebar} />
-              </Field>
-            {/if}
           </div>
         </SettingAccordion>
 

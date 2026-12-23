@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { MaybeDuplicate } from 'src/dtos/activity.dto.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import {
   ClusterGroupRequestCreateDto,
@@ -10,6 +9,7 @@ import { UserResponseDto, mapUser } from 'src/dtos/user.dto.js';
 import { JobName, Permission } from 'src/enum.js';
 import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
+import { MaybeDuplicate } from 'src/types.js';
 import { findOrFail } from 'src/utils/misc.js';
 
 @Injectable()

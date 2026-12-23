@@ -14,7 +14,7 @@ import {
   mapAlbum,
 } from 'src/dtos/album.dto.js';
 import { BulkIdErrorReason, BulkIdResponseDto, BulkIdsDto } from 'src/dtos/asset-ids.response.dto.js';
-import { AuthDto, isMetadataHidden } from 'src/dtos/auth.dto.js';
+import { AuthDto } from 'src/dtos/auth.dto.js';
 import { MapMarkerResponseDto } from 'src/dtos/map.dto.js';
 import { AlbumUserRole, Permission } from 'src/enum.js';
 import { AlbumAssetCount } from 'src/repositories/album.repository.js';
@@ -72,7 +72,6 @@ export class AlbumService extends BaseService {
 
     return albums.map((album) => ({
       ...mapAlbum(album),
-      sharedLinks: undefined,
       ...mapAlbumMetadata(albumMetadata[album.id]),
     }));
   }
@@ -82,14 +81,11 @@ export class AlbumService extends BaseService {
     await this.albumRepository.updateThumbnails();
     const album = await this.findOrFail(id, auth.user.id);
 
-    const hasSharedUsers = album.albumUsers && album.albumUsers.length > 1;
-    const hasSharedLink = album.sharedLinks && album.sharedLinks.length > 0;
-    const isShared = hasSharedUsers || hasSharedLink;
+    const isShared = album.albumUsers && album.albumUsers.length > 1;
 
     return {
-      ...(await this.mapWithMetadata(album, auth)),
-      contributorCounts:
-        isShared && !auth.sharedLink ? await this.albumRepository.getContributorCounts(album.id) : undefined,
+      ...(await this.mapWithMetadata(album)),
+      contributorCounts: isShared ? await this.albumRepository.getContributorCounts(album.id) : undefined,
     };
   }
 
@@ -101,10 +97,6 @@ export class AlbumService extends BaseService {
 
   async getMapMarkers(auth: AuthDto, id: string): Promise<MapMarkerResponseDto[]> {
     await this.requireAccess({ auth, permission: Permission.AlbumRead, ids: [id] });
-
-    if (isMetadataHidden(auth)) {
-      return [];
-    }
 
     return this.mapRepository.getAlbumMapMarkers(id);
   }
@@ -170,7 +162,6 @@ export class AlbumService extends BaseService {
         albumName: dto.albumName,
         description: dto.description,
         albumThumbnailAssetId: dto.albumThumbnailAssetId,
-        isActivityEnabled: dto.isActivityEnabled,
         isPinned: dto.isPinned,
         order: dto.order,
       },
@@ -191,12 +182,6 @@ export class AlbumService extends BaseService {
       changed: [Resource.albumStatistics()],
       deleted: [Resource.album({ id })],
     });
-    for (const [userId, sharedLinks] of Map.groupBy(album.sharedLinks, ({ userId }) => userId)) {
-      this.resourceRepository.send({
-        userIds: [userId],
-        deleted: sharedLinks.map((link) => Resource.sharedLink(link)),
-      });
-    }
   }
 
   async addAssets(auth: AuthDto, id: string, dto: BulkIdsDto): Promise<BulkIdResponseDto[]> {
@@ -396,8 +381,8 @@ export class AlbumService extends BaseService {
     return findOrFail(() => this.albumRepository.getById(id, authUserId), 'Album');
   }
 
-  private async mapWithMetadata(album: MapAlbumDto, auth?: AuthDto): Promise<AlbumResponseDto> {
+  private async mapWithMetadata(album: MapAlbumDto): Promise<AlbumResponseDto> {
     const [metadata] = await this.albumRepository.getMetadataForIds([album.id]);
-    return { ...mapAlbum(album, { auth }), ...mapAlbumMetadata(metadata) };
+    return { ...mapAlbum(album), ...mapAlbumMetadata(metadata) };
   }
 }

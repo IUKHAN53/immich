@@ -350,12 +350,6 @@ export function withOwner(eb: ExpressionBuilder<DB, 'asset'>) {
   );
 }
 
-export function withLibrary(eb: ExpressionBuilder<DB, 'asset'>) {
-  return jsonObjectFrom(
-    eb.selectFrom('library').selectAll('library').whereRef('library.id', '=', 'asset.libraryId'),
-  ).as('library');
-}
-
 export function withTags(eb: ExpressionBuilder<DB, 'asset'>) {
   return jsonArrayFrom(
     eb

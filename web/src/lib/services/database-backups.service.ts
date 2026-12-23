@@ -6,7 +6,7 @@ import { uploadRequest } from '#lib/utils.ts';
 import { openFilePicker } from '#lib/utils/file-uploader.ts';
 import { handleError } from '#lib/utils/handle-error.ts';
 import { getFormatter } from '#lib/utils/i18n.ts';
-import { MaintenanceAction, getBaseUrl, type DatabaseBackupDto, type DatabaseBackupUploadDto } from '@immich/sdk';
+import { MaintenanceAction, getBaseUrl, type DatabaseBackupUploadDto } from '@immich/sdk';
 import type { ActionItem } from '@immich/ui';
 import { mdiDownload, mdiTrashCanOutline } from '@mdi/js';
 import { DateTime } from 'luxon';
@@ -19,16 +19,6 @@ export const getDatabaseBackupDateTime = (filename: string, zone?: string): Date
   }
 
   return DateTime.fromFormat(dateMatch[0], "yyyyMMdd'T'HHmmss", { zone });
-};
-
-const getBackupTimestamp = (backup: DatabaseBackupDto): number =>
-  getDatabaseBackupDateTime(backup.filename, backup.timezone)?.toMillis() ?? 0;
-
-export const getLatestBackup = (backups: DatabaseBackupDto[]): DatabaseBackupDto | undefined => {
-  if (backups.length === 0) {
-    return undefined;
-  }
-  return [...backups].sort((a, b) => getBackupTimestamp(b) - getBackupTimestamp(a))[0];
 };
 
 export const getDatabaseBackupActions = ($t: MessageFormatter, filename: string) => {

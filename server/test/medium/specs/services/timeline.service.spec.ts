@@ -1,11 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { Kysely } from 'kysely';
-import { AssetOrderBy, AssetVisibility, SharedLinkType } from 'src/enum.js';
+import { AssetOrderBy, AssetVisibility } from 'src/enum.js';
 import { AccessRepository } from 'src/repositories/access.repository.js';
 import { AssetRepository } from 'src/repositories/asset.repository.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { PartnerRepository } from 'src/repositories/partner.repository.js';
-import { SharedLinkRepository } from 'src/repositories/shared-link.repository.js';
 import { DB } from 'src/schema/index.js';
 import { TimelineService } from 'src/services/timeline.service.js';
 import { newMediumService } from 'test/medium.factory.js';
@@ -122,14 +121,6 @@ describe(TimelineService.name, () => {
       await expect(response).rejects.toThrow(
         'Only non-archived, non-trashed, non-favorited, non-locked assets can be requested for other users',
       );
-    });
-
-    it('should not allow access for unrelated shared links', async () => {
-      const { sut } = setup();
-      const auth = factory.auth({ sharedLink: {} });
-      const response = sut.getTimeBuckets(auth, {});
-      await expect(response).rejects.toBeInstanceOf(BadRequestException);
-      await expect(response).rejects.toThrow('Not found or no timeline.read access');
     });
   });
 
@@ -296,56 +287,5 @@ describe(TimelineService.name, () => {
       const response2 = JSON.parse(rawResponse2);
       expect(response2).toEqual(expect.objectContaining({ id: [asset2.id, asset1.id], isFavorite: [true, false] }));
     });
-  });
-
-  it('should strip geodata metadata if shared link without exif', async () => {
-    const { sut, ctx } = setup();
-    const sharedLinkRepo = ctx.get(SharedLinkRepository);
-
-    const { user } = await ctx.newUser();
-    const { asset } = await ctx.newAsset({
-      ownerId: user.id,
-      localDateTime: new Date('1970-02-12'),
-      deletedAt: new Date(),
-    });
-    const { album } = await ctx.newAlbum({ ownerId: user.id });
-    await ctx.newAlbumAsset({ albumId: album.id, assetId: asset.id });
-
-    const { id: sharedLinkId } = await sharedLinkRepo.create({
-      allowUpload: false,
-      key: Buffer.from('123'),
-      type: SharedLinkType.Album,
-      userId: user.id,
-      albumId: album.id,
-    });
-
-    await ctx.newExif({ assetId: asset.id, city: 'Austin', country: 'USA' });
-    const auth = factory.auth({ sharedLink: { id: sharedLinkId, showExif: false } });
-    const rawResponse = await sut.getTimeBucket(auth, { albumId: album.id, timeBucket: '1970-02-01', isTrashed: true });
-    const response = JSON.parse(rawResponse);
-    expect(response).not.toEqual(expect.objectContaining({ city: expect.any(Array), country: expect.any(Array) }));
-  });
-
-  it('should ignore hasCoordinates if shared link without exif', async () => {
-    const { sut, ctx } = setup();
-    const sharedLinkRepo = ctx.get(SharedLinkRepository);
-    const { user } = await ctx.newUser();
-    const { album } = await ctx.newAlbum({ ownerId: user.id });
-    for (const coordinates of [{ latitude: 10, longitude: 20 }, {}]) {
-      const { asset } = await ctx.newAsset({ ownerId: user.id, localDateTime: new Date('1970-01-01') });
-      await ctx.newExif({ assetId: asset.id, make: 'Canon', ...coordinates });
-      await ctx.newAlbumAsset({ albumId: album.id, assetId: asset.id });
-    }
-    const { id: sharedLinkId } = await sharedLinkRepo.create({
-      allowUpload: false,
-      key: Buffer.from('456'),
-      type: SharedLinkType.Album,
-      userId: user.id,
-      albumId: album.id,
-    });
-    const auth = factory.auth({ sharedLink: { id: sharedLinkId, showExif: false } });
-
-    const response = sut.getTimeBuckets(auth, { albumId: album.id, hasCoordinates: true });
-    await expect(response).resolves.toEqual([{ count: 2, timeBucket: '1970-01-01' }]);
   });
 });

@@ -29,21 +29,3 @@ test('person page goes to the people list when the person is merged elsewhere', 
   expect(new URL(page.url()).pathname).toBe(Route.people());
   expect(api.getPerson.calls).toHaveLength(1);
 });
-
-test('workflow page goes to the workflow list when the workflow is deleted elsewhere', async ({
-  page,
-  data,
-  api,
-  app,
-}) => {
-  const workflow = factory.workflow();
-  data.addWorkflows(workflow);
-  await page.goto(Route.viewWorkflow(workflow));
-  await expect(app.workflow.nameInput).toBeVisible();
-
-  data.deleteWorkflow(workflow.id);
-  await api.emitResourceEvent({ deleted: [`/workflows/${workflow.id}`] });
-
-  await expect(app.workflows.emptyPlaceholder).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe(Route.workflows());
-});

@@ -21,18 +21,18 @@ describe('/system-config', () => {
       const response1 = await request(app)
         .put('/system-config')
         .set('Authorization', `Bearer ${admin.accessToken}`)
-        .send({ ...config, newVersionCheck: { enabled: false, channel: 'stable' } });
+        .send({ ...config, trash: { ...config.trash, enabled: false } });
 
       expect(response1.status).toBe(200);
-      expect(response1.body).toEqual({ ...config, newVersionCheck: { enabled: false, channel: 'stable' } });
+      expect(response1.body).toEqual({ ...config, trash: { ...config.trash, enabled: false } });
 
       const response2 = await request(app)
         .put('/system-config')
         .set('Authorization', `Bearer ${admin.accessToken}`)
-        .send({ ...config, newVersionCheck: { enabled: true, channel: 'stable' } });
+        .send({ ...config, trash: { ...config.trash, enabled: true } });
 
       expect(response2.status).toBe(200);
-      expect(response2.body).toEqual({ ...config, newVersionCheck: { enabled: true, channel: 'stable' } });
+      expect(response2.body).toEqual({ ...config, trash: { ...config.trash, enabled: true } });
     });
 
     it('should reject an invalid config entry', async () => {
@@ -55,13 +55,17 @@ describe('/system-config', () => {
       const { status, body } = await request(app)
         .put('/system-config')
         .set('Authorization', `Bearer ${admin.accessToken}`)
-        .send({ ...config, oauth: { ...config.oauth, clientSecret: secret, timeout: 0, issuerUrl: secret } });
+        .send({
+          ...config,
+          trash: { ...config.trash, days: -1 },
+          server: { ...config.server, externalDomain: secret },
+        });
 
       expect(status).toBe(400);
       expect(body).toEqual(
         errorDto.validationError([
-          { code: ValidationIssueCode.TooSmall, path: ['oauth', 'timeout'], minimum: 1, inclusive: true },
-          { code: ValidationIssueCode.Custom, path: ['oauth', 'issuerUrl'] },
+          { code: ValidationIssueCode.TooSmall, path: ['trash', 'days'], minimum: 0, inclusive: true },
+          { code: ValidationIssueCode.Custom, path: ['server', 'externalDomain'] },
         ]),
       );
       expect(JSON.stringify(body)).not.toContain(secret);

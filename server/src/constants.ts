@@ -39,8 +39,6 @@ export const JOBS_ASSET_PAGINATION_SIZE = 1000;
 export const JOBS_CLEAN_BATCH_SIZE = 1000;
 export const JOBS_LIBRARY_PAGINATION_SIZE = 10_000;
 
-export const UTF16_SURROGATE_OR_ABOVE = /[\u{D800}-\u{10FFFF}]/u;
-
 export const EXTENSION_NAMES: Record<DatabaseExtension, string> = {
   cube: 'cube',
   earthdistance: 'earthdistance',
@@ -66,11 +64,7 @@ export const IWorker = 'IWorker';
 
 export const CONFIG_ENV_PREFIX = 'IMMICH_CONFIG_';
 export const CONFIG_FILE_ENV = 'IMMICH_CONFIG_FILE';
-export const CONFIG_SECRET_KEYS = new Set([
-  'oauth.clientSecret',
-  'notifications.smtp.transport.password',
-  'notifications.apprise.password',
-]);
+export const CONFIG_SECRET_KEYS = new Set<string>();
 export const CONFIG_ERROR_VALUE_MAX_LENGTH = 100;
 export const DEPRECATED_CONFIG_VARIABLES: Record<string, string> = {
   IMMICH_LOG_LEVEL: 'IMMICH_CONFIG_LOGGING_LEVEL',
@@ -86,10 +80,9 @@ export const serverVersion = new SemVer(version);
 export const citiesFile = 'cities500.txt';
 export const reverseGeocodeMaxDistance = 25_000;
 
-export const MOBILE_REDIRECT = 'app.immich:///oauth-callback';
 export const LOGIN_URL = '/auth/login?autoLaunch=0';
 
-export const excludePaths = ['/.well-known/immich', '/.well-known/webauthn', '/custom.css', '/favicon.ico'];
+export const excludePaths = ['/.well-known/immich', '/custom.css', '/favicon.ico'];
 
 export const FACE_THUMBNAIL_SIZE = 250;
 
@@ -159,13 +152,11 @@ export const CLIP_MODEL_INFO: Record<string, ModelInfo> = {
 };
 
 export const endpointTags: Record<ApiTag, string> = {
-  [ApiTag.Activities]: 'An activity is a like or a comment made by a user on an asset or album.',
   [ApiTag.Albums]: 'An album is a collection of assets that can be shared with other users or via shared links.',
   [ApiTag.ApiKeys]: 'An api key can be used to programmatically access the Immich API.',
   [ApiTag.Assets]: 'An asset is an image or video that has been uploaded to Immich.',
   [ApiTag.AssetFiles]: 'An asset file is a file associated with an asset, including edited versions, thumbnails, etc.',
-  [ApiTag.Authentication]: 'Endpoints related to user authentication, including OAuth.',
-  [ApiTag.AuthenticationAdmin]: 'Administrative endpoints related to authentication.',
+  [ApiTag.Authentication]: 'Endpoints related to user authentication.',
   [ApiTag.ClusterGroups]:
     'A cluster group is a set of users whose faces are clustered together, so that a person can be shared between them.',
   [ApiTag.ConfigUser]: 'The system configuration properties that are visible to logged in users.',
@@ -180,8 +171,6 @@ export const endpointTags: Record<ApiTag, string> = {
   [ApiTag.Integrity]: 'Endpoints for viewing and managing integrity reports.',
   [ApiTag.Jobs]:
     'Queues and background jobs are used for processing tasks asynchronously. Queues can be paused and resumed as needed.',
-  [ApiTag.Libraries]:
-    'An external library is made up of input file paths or expressions that are scanned for asset files. Discovered files are automatically imported. Assets much be unique within a library, but can be duplicated across libraries. Each user has a default upload library, and can have one or more external libraries.',
   [ApiTag.Maintenance]: 'Maintenance mode allows you to put Immich in a read-only state to perform various operations.',
   [ApiTag.Map]:
     'Map endpoints include supplemental functionality related to geolocation, such as reverse geocoding and retrieving map markers for assets with geolocation data.',
@@ -191,11 +180,8 @@ export const endpointTags: Record<ApiTag, string> = {
     'A notification is a specialized message sent to users to inform them of important events. Currently, these notifications are only shown in the Immich web application.',
   [ApiTag.NotificationsAdmin]: 'Notification administrative endpoints.',
   [ApiTag.Partners]: 'A partner is a link with another user that allows sharing of assets between two users.',
-  [ApiTag.Passkeys]: 'A passkey is a WebAuthn credential that can be used to login without a password.',
   [ApiTag.People]:
     'A person is a collection of faces, which can be favorited and named. A person can also be merged into another person. People are automatically created via the face recognition job.',
-  [ApiTag.Plugins]:
-    'A plugin is an installed module that makes filters and actions available for the workflow feature.',
   [ApiTag.Queues]:
     'Queues and background jobs are used for processing tasks asynchronously. Queues can be paused and resumed as needed.',
   [ApiTag.Search]:
@@ -204,8 +190,6 @@ export const endpointTags: Record<ApiTag, string> = {
     'Information about the current server deployment, including version and build information, available features, supported media types, and more.',
   [ApiTag.Sessions]:
     'A session represents an authenticated login session for a user. Sessions also appear in the web application as "Authorized devices".',
-  [ApiTag.SharedLinks]:
-    'A shared link is a public url that provides access to a specific album, asset, or collection of assets. A shared link can be protected with a password, include a specific slug, allow or disallow downloads, and optionally include an expiration date.',
   [ApiTag.Stacks]:
     'A stack is a group of related assets. One asset is the "primary" asset, and the rest are "child" assets. On the main timeline, stack parents are included by default, while child assets are hidden.',
   [ApiTag.Sync]: 'A collection of endpoints for the new mobile synchronization implementation.',
@@ -223,10 +207,8 @@ export const endpointTags: Record<ApiTag, string> = {
   [ApiTag.UsersAdmin]:
     'Administrative endpoints for managing users, including creating, updating, deleting, and restoring users. Also includes endpoints for resetting passwords and PIN codes.',
   [ApiTag.Users]:
-    'Endpoints for viewing and updating the current users, including product key information, profile picture data, onboarding progress, and more.',
+    'Endpoints for viewing and updating the current users, including profile picture data, onboarding progress, and more.',
   [ApiTag.Views]: 'Endpoints for specialized views, such as the folder view.',
-  [ApiTag.Workflows]:
-    'A workflow is a set of actions that run whenever a triggering event occurs. Workflows also can include filters to further limit execution.',
 };
 
 export const AUDIO_ENCODER: Record<AudioCodec, string> = {

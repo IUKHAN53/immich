@@ -10,9 +10,7 @@ import {
   ImageEffort,
   ImageFormat,
   LogLevel,
-  OAuthTokenEndpointAuthMethod,
   QueueName,
-  ReleaseChannel,
   SystemMetadataKey,
   ToneMapping,
   TranscodeHardwareAcceleration,
@@ -29,7 +27,7 @@ import { ServiceMocks, expectResourceEvents, newTestService } from 'test/utils.j
 
 const partialConfig = {
   ffmpeg: { crf: 30 },
-  oauth: { autoLaunch: true },
+  oauth: { buttonText: 'Sign in' },
   trash: { days: 10 },
   user: { deleteDelay: 15 },
 } satisfies DeepPartial<SystemConfig>;
@@ -42,13 +40,11 @@ const updatedConfig = Object.freeze<SystemConfig>({
     [QueueName.FaceDetection]: { concurrency: 2 },
     [QueueName.Search]: { concurrency: 5 },
     [QueueName.Sidecar]: { concurrency: 5 },
-    [QueueName.Library]: { concurrency: 5 },
     [QueueName.Migration]: { concurrency: 5 },
     [QueueName.ThumbnailGeneration]: { concurrency: 3 },
     [QueueName.VideoConversion]: { concurrency: 1 },
     [QueueName.Notification]: { concurrency: 5 },
     [QueueName.Ocr]: { concurrency: 1 },
-    [QueueName.Workflow]: { concurrency: 5 },
     [QueueName.IntegrityCheck]: { concurrency: 1 },
     [QueueName.Editor]: { concurrency: 2 },
   },
@@ -168,33 +164,12 @@ const updatedConfig = Object.freeze<SystemConfig>({
     enabled: true,
   },
   oauth: {
-    accountManagementUrl: '',
-    autoLaunch: true,
-    autoRegister: true,
-    buttonText: 'Login with OAuth',
-    clientId: '',
-    clientSecret: '',
-    defaultStorageQuota: null,
+    autoLaunch: false,
+    buttonText: 'Sign in',
     enabled: false,
-    issuerUrl: '',
-    endSessionEndpoint: '',
-    mobileOverrideEnabled: false,
-    mobileRedirectUri: '',
-    prompt: '',
-    scope: 'openid email profile',
-    signingAlgorithm: 'RS256',
-    profileSigningAlgorithm: 'none',
-    tokenEndpointAuthMethod: OAuthTokenEndpointAuthMethod.ClientSecretPost,
-    timeout: 30_000,
-    allowInsecureRequests: false,
-    storageLabelClaim: 'preferred_username',
-    storageQuotaClaim: 'immich_quota',
-    roleClaim: 'immich_role',
   },
   passkey: {
-    enabled: true,
-    domain: null,
-    additionalDomains: [],
+    enabled: false,
   },
   passwordLogin: {
     enabled: true,
@@ -228,10 +203,6 @@ const updatedConfig = Object.freeze<SystemConfig>({
     colorspace: Colorspace.P3,
     extractEmbedded: false,
   },
-  newVersionCheck: {
-    enabled: true,
-    channel: ReleaseChannel.Stable,
-  },
   trash: {
     enabled: true,
     days: 10,
@@ -239,47 +210,8 @@ const updatedConfig = Object.freeze<SystemConfig>({
   theme: {
     customCss: '',
   },
-  library: {
-    scan: {
-      enabled: true,
-      cronExpression: '0 0 * * *',
-    },
-    watch: {
-      enabled: false,
-    },
-  },
   user: {
     deleteDelay: 15,
-  },
-  notifications: {
-    smtp: {
-      enabled: false,
-      from: '',
-      replyTo: '',
-      transport: {
-        host: '',
-        port: 587,
-        secure: false,
-        username: '',
-        password: '',
-        ignoreCert: false,
-      },
-    },
-    apprise: {
-      enabled: false,
-      url: '',
-      configId: '',
-      username: '',
-      password: '',
-      timeout: 20,
-    },
-  },
-  templates: {
-    email: {
-      albumInviteTemplate: '',
-      welcomeTemplate: '',
-      albumUpdateTemplate: '',
-    },
   },
 });
 
@@ -315,7 +247,7 @@ describe(SystemConfigService.name, () => {
     it('should merge the overrides', async () => {
       mocks.systemMetadata.get.mockResolvedValue({
         ffmpeg: { crf: 30 },
-        oauth: { autoLaunch: true },
+        oauth: { buttonText: 'Sign in' },
         trash: { days: 10 },
         user: { deleteDelay: 15 },
       });
@@ -390,11 +322,11 @@ describe(SystemConfigService.name, () => {
     });
 
     it.each(['123', '"123"'])('keeps %s as is for a string property', async (value) => {
-      mocks.config.getEnv.mockReturnValue(mockEnvData({ configOverrides: { IMMICH_CONFIG_OAUTH_CLIENT_ID: value } }));
+      mocks.config.getEnv.mockReturnValue(mockEnvData({ configOverrides: { IMMICH_CONFIG_OAUTH_BUTTON_TEXT: value } }));
 
       const config = await sut.getAdminConfig();
 
-      expect(config.oauth.clientId).toBe(value);
+      expect(config.oauth.buttonText).toBe(value);
     });
 
     it.each([
@@ -436,6 +368,18 @@ describe(SystemConfigService.name, () => {
       expect(mocks.logger.warn).toHaveBeenCalledWith('Unknown configuration environment variable: IMMICH_CONFIG_NOPE');
     });
 
+    it('should keep password login on and OAuth off whatever the database says', async () => {
+      mocks.systemMetadata.get.mockResolvedValue({
+        oauth: { enabled: true, clientId: 'client' },
+        passwordLogin: { enabled: false },
+      } as never);
+
+      const config = await sut.getAdminConfig();
+
+      expect(config.passwordLogin.enabled).toBe(true);
+      expect(config.oauth.enabled).toBe(false);
+    });
+
     it('should drop and log an invalid database value', async () => {
       mocks.systemMetadata.get.mockResolvedValue({ user: { deleteDelay: 0 }, trash: { days: 10 } });
 
@@ -470,19 +414,6 @@ describe(SystemConfigService.name, () => {
       );
     });
 
-    it('masks a secret in a config file error', async () => {
-      mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
-      mocks.systemMetadata.readFile.mockResolvedValue(
-        JSON.stringify({ notifications: { smtp: { transport: { password: 5 } } } }),
-      );
-
-      await expect(sut.getAdminConfig()).rejects.toThrow(
-        new Error(
-          'Invalid config file immich-config.json:\n  notifications.smtp.transport.password=****: Invalid input: expected string, received number',
-        ),
-      );
-    });
-
     it('truncates a long value in a config file error', async () => {
       mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
       mocks.systemMetadata.readFile.mockResolvedValue(JSON.stringify({ ffmpeg: { crf: 'x'.repeat(200) } }));
@@ -490,21 +421,6 @@ describe(SystemConfigService.name, () => {
       await expect(sut.getAdminConfig()).rejects.toThrow(
         new Error(
           `Invalid config file immich-config.json:\n  ffmpeg.crf="${'x'.repeat(99)}…: Invalid input: expected number, received NaN`,
-        ),
-      );
-    });
-
-    it('throws for an invalid combination of config file values', async () => {
-      mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
-      mocks.systemMetadata.readFile.mockResolvedValue(
-        JSON.stringify({
-          passkey: { domain: 'https://immich.example', additionalDomains: ['https://immich.example'] },
-        }),
-      );
-
-      await expect(sut.getAdminConfig()).rejects.toThrow(
-        new Error(
-          'Invalid config:\n  passkey: The passkey domain is always allowed and must not be listed as an additional domain',
         ),
       );
     });
@@ -539,12 +455,12 @@ describe(SystemConfigService.name, () => {
     it('should accept valid cron expressions', async () => {
       mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
       mocks.systemMetadata.readFile.mockResolvedValue(
-        JSON.stringify({ library: { scan: { cronExpression: '0 0 */3 * *' } } }),
+        JSON.stringify({ backup: { database: { cronExpression: '0 0 */3 * *' } } }),
       );
 
       await expect(sut.getAdminConfig()).resolves.toMatchObject({
-        library: {
-          scan: {
+        backup: {
+          database: {
             enabled: true,
             cronExpression: '0 0 */3 * *',
           },
@@ -552,20 +468,24 @@ describe(SystemConfigService.name, () => {
       });
     });
 
-    it('should reject an invalid issuer URL', async () => {
+    it('should reject an invalid external domain', async () => {
       mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
-      mocks.systemMetadata.readFile.mockResolvedValue(JSON.stringify({ oauth: { issuerUrl: 'accounts.google.com' } }));
+      mocks.systemMetadata.readFile.mockResolvedValue(JSON.stringify({ server: { externalDomain: 'example.com' } }));
 
       await expect(sut.getAdminConfig()).rejects.toThrow(
-        'oauth.issuerUrl="accounts.google.com": Issuer URL must be an empty string or a valid URL',
+        'server.externalDomain="example.com": External domain must be an empty string or a valid URL',
       );
     });
 
     it('should reject invalid cron expressions', async () => {
       mocks.config.getEnv.mockReturnValue(mockEnvData({ configFile: 'immich-config.json' }));
-      mocks.systemMetadata.readFile.mockResolvedValue(JSON.stringify({ library: { scan: { cronExpression: 'foo' } } }));
+      mocks.systemMetadata.readFile.mockResolvedValue(
+        JSON.stringify({ backup: { database: { cronExpression: 'foo' } } }),
+      );
 
-      await expect(sut.getAdminConfig()).rejects.toThrow('library.scan.cronExpression="foo": Invalid cron expression');
+      await expect(sut.getAdminConfig()).rejects.toThrow(
+        'backup.database.cronExpression="foo": Invalid cron expression',
+      );
     });
 
     it('should log errors with the config file', async () => {
@@ -589,7 +509,7 @@ describe(SystemConfigService.name, () => {
         ffmpeg:
           crf: 30
         oauth:
-          autoLaunch: true
+          buttonText: Sign in
         trash:
           days: 10
         user:
@@ -662,6 +582,18 @@ describe(SystemConfigService.name, () => {
       );
     });
 
+    it('should ignore a stored section of a removed feature', async () => {
+      mocks.systemMetadata.get.mockResolvedValue({
+        notifications: { smtp: { enabled: true, transport: { host: 'smtp.example.com' } } },
+        templates: { email: { welcomeTemplate: 'Hello' } },
+      } as never);
+
+      await expect(sut.getAdminConfig()).resolves.toEqual(defaults);
+      expect(mocks.logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('Unknown keys found in database config: '),
+      );
+    });
+
     const tests = [
       {
         should: 'validate numbers',
@@ -670,21 +602,16 @@ describe(SystemConfigService.name, () => {
       },
       {
         should: 'validate booleans',
-        config: { oauth: { enabled: 'invalid' } },
-        throws: 'oauth.enabled="invalid": Invalid input: expected boolean, received string',
+        config: { trash: { enabled: 'invalid' } },
+        throws: 'trash.enabled="invalid": Invalid input: expected boolean, received string',
       },
       {
         should: 'validate enums',
         config: { ffmpeg: { transcode: 'unknown' } },
         throws: 'ffmpeg.transcode="unknown": Invalid option: expected one of',
       },
-      {
-        should: 'validate required oauth fields',
-        config: { oauth: { enabled: true } },
-        check: (c: SystemConfig) => expect(c.oauth.enabled).toBe(true),
-      },
-      { should: 'warn for top level unknown options', warn: true, config: { unknownOption: true } },
-      { should: 'warn for nested unknown options', warn: true, config: { ffmpeg: { unknownOption: true } } },
+      { should: 'warn for top level unknown options', config: { unknownOption: true } },
+      { should: 'warn for nested unknown options', config: { ffmpeg: { unknownOption: true } } },
     ];
 
     for (const test of tests) {
@@ -694,14 +621,11 @@ describe(SystemConfigService.name, () => {
 
         if (test.throws) {
           await expect(sut.getAdminConfig()).rejects.toThrow(test.throws);
-        } else if (test.warn) {
+        } else {
           await sut.getAdminConfig();
           expect(mocks.logger.warn).toHaveBeenCalledWith(
             expect.stringContaining('Unknown keys found in file config: '),
           );
-        } else {
-          const config = await sut.getAdminConfig();
-          test.check!(config);
         }
       });
     }

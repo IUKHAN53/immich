@@ -88,7 +88,6 @@ test('lists the database backups to restore from', async ({ data, render, settle
   data.setMaintenanceStatus({ action: MaintenanceAction.SelectDatabaseRestore, active: true });
   history.replaceState({}, '', '?token=secret');
   await render(Page, load);
-  await app.maintenanceMode.databaseBackupButton.click();
 
   await app.maintenanceMode.nextButton.click();
   await settle();
@@ -105,7 +104,6 @@ test('accepts backups from the current server version', async ({ data, render, s
   data.setMaintenanceStatus({ action: MaintenanceAction.SelectDatabaseRestore, active: true });
   history.replaceState({}, '', '?token=secret');
   await render(Page, load);
-  await app.maintenanceMode.databaseBackupButton.click();
 
   await app.maintenanceMode.nextButton.click();
   await settle();
@@ -121,7 +119,6 @@ test('flags every backup when the server version is unknown', async ({ data, ren
   data.setMaintenanceStatus({ action: MaintenanceAction.SelectDatabaseRestore, active: true });
   history.replaceState({}, '', '?token=secret');
   await render(Page, load);
-  await app.maintenanceMode.databaseBackupButton.click();
 
   await app.maintenanceMode.nextButton.click();
   await settle();

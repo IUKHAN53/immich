@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
-  import { dragAndDropFilesStore } from '#lib/stores/drag-and-drop-files.store.ts';
   import { fileUploadHandler } from '#lib/utils/file-uploader.ts';
   import { isAlbumsRoute, isLockedFolderRoute } from '#lib/utils/navigation.ts';
   import { Logo, shouldIgnoreEvent } from '@immich/ui';
@@ -124,11 +122,7 @@
     }
 
     const filesArray: File[] = Array.from<File>(files);
-    if (authManager.isSharedLink) {
-      dragAndDropFilesStore.set({ isDragging: true, files: filesArray });
-    } else {
-      await fileUploadHandler({ files: filesArray, albumId, isLockedAssets: isInLockedFolder });
-    }
+    await fileUploadHandler({ files: filesArray, albumId, isLockedAssets: isInLockedFolder });
   };
 
   const ondragstart = () => {

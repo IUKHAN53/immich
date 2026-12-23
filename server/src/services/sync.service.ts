@@ -482,7 +482,7 @@ export class SyncService extends BaseService {
       await send(response, {
         type: upsertType,
         ids: [updateId],
-        data: syncAlbumV3ToV2({ ...data, description: data.description ?? '' }),
+        data: syncAlbumV3ToV2({ ...data, description: data.description ?? '', isActivityEnabled: false }),
       });
     }
   }
@@ -501,7 +501,7 @@ export class SyncService extends BaseService {
       await send(response, {
         type: upsertType,
         ids: [updateId],
-        data: { ...data, description: data.description ?? '' },
+        data: { ...data, description: data.description ?? '', isActivityEnabled: false },
       });
     }
   }

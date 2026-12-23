@@ -70,29 +70,6 @@ describe(DownloadService.name, () => {
       expect(archiveMock.addFile).toHaveBeenCalledWith(asset.originalPath, asset.originalFileName);
     });
 
-    it('should not return the unedited version when requested using a shared link', async () => {
-      const archiveMock = {
-        addFile: vitest.fn(),
-        finalize: vitest.fn(),
-        stream: new Readable(),
-      };
-      const asset = AssetFactory.create({ originalFileName: 'foo.heic' });
-      const editedPath = '/data/edited.jpg';
-
-      mocks.access.asset.checkSharedLinkAccess.mockResolvedValue(new Set([asset.id]));
-      mocks.asset.getForOriginals.mockResolvedValue([{ ...asset, editedPath }]);
-      mocks.storage.createZipStream.mockReturnValue(archiveMock);
-
-      await expect(
-        sut.downloadArchive(authStub.adminSharedLink, { assetIds: [asset.id], edited: false }),
-      ).resolves.toEqual({
-        stream: archiveMock.stream,
-      });
-
-      expect(mocks.asset.getForOriginals).toHaveBeenCalledWith([asset.id], true);
-      expect(archiveMock.addFile).toHaveBeenCalledWith(editedPath, 'foo.jpg');
-    });
-
     it('should log a warning if the original path could not be resolved', async () => {
       const archiveMock = {
         addFile: vitest.fn(),

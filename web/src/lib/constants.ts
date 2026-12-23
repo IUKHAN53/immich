@@ -1,7 +1,5 @@
 export const UUID_REGEX = /^[\dA-Fa-f]{8}(?:\b-[\dA-Fa-f]{4}){3}\b-[\dA-Fa-f]{12}$/;
 
-export type SharedLinkTab = 'all' | 'album' | 'individual';
-
 export enum ProjectionType {
   EQUIRECTANGULAR = 'EQUIRECTANGULAR',
   CUBEMAP = 'CUBEMAP',
@@ -58,11 +56,8 @@ export enum SessionStorageKey {
 
 // TODO split into user settings vs system settings
 export enum OpenQueryParam {
-  OAUTH = 'oauth',
   JOB = 'job',
   STORAGE_TEMPLATE = 'storage-template',
-  NOTIFICATIONS = 'notifications',
-  PURCHASE_SETTINGS = 'user-purchase-settings',
   SHARING = 'sharing',
 }
 
@@ -76,7 +71,6 @@ export const timeBeforeShowLoadingSpinner: number = 100;
 export const timeDebounceOnSearch: number = 300;
 export const resourceUpdateBatchDelay = 500;
 export const correlationIdHeader = 'X-Correlation-ID';
-export const workflowLogsPageSize = 50;
 export const tagChangeConfirmationThreshold = 40;
 
 export const fallbackLocale = {
@@ -304,12 +298,3 @@ export enum BackupFileStatus {
 }
 
 export const assetViewerFadeDuration: number = 150;
-
-export const libraryTableClasses = {
-  column1: 'w-4/12',
-  column2: 'w-4/12',
-  column3: 'w-1/12',
-  column4: 'w-1/12',
-  column5: 'w-1/12',
-  column6: 'w-1/12 flex justify-end',
-};
