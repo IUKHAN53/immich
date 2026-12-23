@@ -2528,6 +2528,8 @@ export type ServerAboutResponseDto = {
     imagemagick?: string;
     /** libvips version */
     libvips?: string;
+    /** Always false: licences are removed. Kept because Home Assistant requires the field */
+    licensed: boolean;
     /** Node.js version */
     nodejs?: string;
     /** Repository name */
@@ -2695,6 +2697,12 @@ export type ServerVersionResponseDto = {
     patch: number;
     /** Pre-release version number */
     prerelease: number | null;
+};
+export type VersionCheckStateResponseDto = {
+    /** Last check timestamp */
+    checkedAt: string | null;
+    /** Release version */
+    releaseVersion: string | null;
 };
 export type ServerVersionHistoryResponseDto = {
     /** When this version was first seen */
@@ -6118,6 +6126,17 @@ export function getServerVersion(opts?: Oazapfts.RequestOpts) {
         status: 200;
         data: ServerVersionResponseDto;
     }>("/server/version", {
+        ...opts
+    }));
+}
+/**
+ * Get version check status
+ */
+export function getVersionCheck(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: VersionCheckStateResponseDto;
+    }>("/server/version-check", {
         ...opts
     }));
 }

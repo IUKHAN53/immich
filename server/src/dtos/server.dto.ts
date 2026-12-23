@@ -58,6 +58,7 @@ export class ServerAboutResponseDto extends createZodDto({
   imagemagick: z.string().optional().describe('ImageMagick version'),
   libvips: z.string().optional().describe('libvips version'),
   exiftool: z.string().optional().describe('ExifTool version'),
+  licensed: z.boolean().describe('Always false: licences are removed. Kept because Home Assistant requires the field'),
   thirdPartySourceUrl: z.string().optional().describe('Third-party source URL'),
   thirdPartyBugFeatureUrl: z.string().optional().describe('Third-party bug/feature URL'),
   thirdPartyDocumentationUrl: z.string().optional().describe('Third-party documentation URL'),
@@ -155,3 +156,9 @@ export class ServerFeaturesDto extends createZodDto({
 
 @ExtraModel()
 export class ServerFeatureLevelDto extends createZodDto(ServerFeatureLevelSchema as unknown as z.ZodObject) {}
+
+// Same shape as upstream; both values are always null here because the version check is removed.
+export class VersionCheckStateResponseDto extends createZodDto({
+  checkedAt: z.string().nullable().describe('Last check timestamp'),
+  releaseVersion: z.string().nullable().describe('Release version'),
+}) {}

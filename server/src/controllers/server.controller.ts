@@ -12,6 +12,7 @@ import {
   ServerStorageResponseDto,
   ServerVersionHistoryResponseDto,
   ServerVersionResponseDto,
+  VersionCheckStateResponseDto,
 } from 'src/dtos/server.dto.js';
 import { ApiTag, Permission } from 'src/enum.js';
 import { Authenticated } from 'src/middleware/auth.guard.js';
@@ -142,5 +143,18 @@ export class ServerController {
   })
   getSupportedMediaTypes(): ServerMediaTypesResponseDto {
     return this.service.getSupportedMediaTypes();
+  }
+
+  // Home Assistant's Immich integration reads this on every refresh and fails without it.
+  // The check itself is removed (no calls to GitHub), so the answer is always empty.
+  @Get('version-check')
+  @Authenticated({ permission: Permission.ServerAbout })
+  @Endpoint({
+    summary: 'Get version check status',
+    description: 'Always empty: the version check is removed. Kept for clients that still read it.',
+    history: new HistoryBuilder().added('v1').beta('v1').stable('v2'),
+  })
+  getVersionCheck(): VersionCheckStateResponseDto {
+    return { checkedAt: null, releaseVersion: null };
   }
 }

@@ -128,6 +128,7 @@ const aboutInfo = (overrides: Partial<ResponseOf<'getAboutInfo'>> = {}): Respons
   ffmpeg: '7.1.1-6',
   libvips: '8.17.2',
   imagemagick: '7.1.2-2',
+  licensed: false,
   ...overrides,
 });
 

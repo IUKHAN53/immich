@@ -11883,6 +11883,56 @@
         "x-immich-state": "Stable"
       }
     },
+    "/server/version-check": {
+      "get": {
+        "description": "Always empty: the version check is removed. Kept for clients that still read it.",
+        "operationId": "getVersionCheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionCheckStateResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get version check status",
+        "tags": [
+          "Server"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "server.about",
+        "x-immich-state": "Stable"
+      }
+    },
     "/server/version-history": {
       "get": {
         "description": "Retrieve a list of past versions the server has been on.",
@@ -24936,6 +24986,10 @@
             "description": "libvips version",
             "type": "string"
           },
+          "licensed": {
+            "description": "Always false: licences are removed. Kept because Home Assistant requires the field",
+            "type": "boolean"
+          },
           "nodejs": {
             "description": "Node.js version",
             "type": "string"
@@ -24986,6 +25040,7 @@
           }
         },
         "required": [
+          "licensed",
           "version",
           "versionUrl"
         ],
@@ -31459,6 +31514,29 @@
           "code",
           "message",
           "path"
+        ],
+        "type": "object"
+      },
+      "VersionCheckStateResponseDto": {
+        "properties": {
+          "checkedAt": {
+            "description": "Last check timestamp",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "releaseVersion": {
+            "description": "Release version",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "checkedAt",
+          "releaseVersion"
         ],
         "type": "object"
       },

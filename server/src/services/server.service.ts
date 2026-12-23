@@ -47,6 +47,7 @@ export class ServerService extends BaseService {
     return {
       version,
       versionUrl: `https://github.com/immich-app/immich/releases/tag/${version}`,
+      licensed: false,
       ...buildMetadata,
       ...buildVersions,
     };
